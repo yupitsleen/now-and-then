@@ -17,7 +17,8 @@ concurrency:
 
 jobs:
   build:
-    runs-on: ubuntu-latest
+    # ponytail: pinned because Playwright's Chromium doesn't support ubuntu-latest (26.04) yet; unpin after a Playwright upgrade
+    runs-on: ubuntu-24.04
     steps:
       - name: Checkout
         uses: actions/checkout@v4
