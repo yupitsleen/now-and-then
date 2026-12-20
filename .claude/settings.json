@@ -3,7 +3,6 @@
     "allow": [
       "Bash(npm test*)",
       "Bash(npm run *)",
-      "Bash(npm install*)",
       "Bash(npx tsc*)",
       "Bash(npx vite*)",
       "Bash(git status*)",
@@ -12,8 +11,7 @@
       "Bash(git show*)",
       "Bash(git add *)",
       "Bash(git branch*)",
-      "Bash(git stash list*)",
-      "Bash(node .claude/*)"
+      "Bash(git stash list*)"
     ],
     "deny": []
   },
