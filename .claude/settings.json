@@ -13,7 +13,10 @@
       "Bash(git branch*)",
       "Bash(git stash list*)"
     ],
-    "deny": []
+    "deny": [
+      "Read(.env.development)",
+      "Read(.env.production)"
+    ]
   },
   "hooks": {
     "PreToolUse": [
