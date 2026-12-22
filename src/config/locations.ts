@@ -12,6 +12,19 @@ export interface LocationConfig {
   zoom: number;
   /** Small locator map beside the timeline */
   miniMap: { center: [number, number]; zoom: number };
+  /** From the flag. Reach components as Tailwind classes (bg-brand, text-accent, ...) */
+  colors: {
+    /** Buttons, focus rings, footer, "before" imagery */
+    brand: string;
+    brandHover: string;
+    /** `brand` for dark mode and the always-black header. Aim for 3:1 or better on both. */
+    brandOnDark: string;
+    /** Dark-mode footer and pressed toggles */
+    brandMuted: string;
+    /** Triangle, timeline dots, "after" imagery */
+    accent: string;
+    accentMuted: string;
+  };
 }
 
 export const LOCATIONS = {
@@ -22,6 +35,14 @@ export const LOCATIONS = {
     zoom: 10.5,
     // Shifted east of the main center to show less sea
     miniMap: { center: [31.4, 34.4], zoom: 8.5 },
+    colors: {
+      brand: "#009639",
+      brandHover: "#007b2f",
+      brandOnDark: "#009639",
+      brandMuted: "#2d5a38",
+      accent: "#ed3039",
+      accentMuted: "#8b2a30",
+    },
   },
 } satisfies Record<string, LocationConfig>;
 
@@ -50,3 +71,14 @@ export function resolveLocation(pathname: string): { id: LocationId; basename: s
 export const { id: LOCATION_ID, basename: BASENAME } = resolveLocation(window.location.pathname);
 
 export const LOCATION: LocationConfig = LOCATIONS[LOCATION_ID];
+
+/** Hand the location's colors to the theme tokens in index.css */
+export function applyLocationColors({ colors }: LocationConfig): void {
+  const { style } = document.documentElement;
+  style.setProperty("--location-brand", colors.brand);
+  style.setProperty("--location-brand-hover", colors.brandHover);
+  style.setProperty("--location-brand-on-dark", colors.brandOnDark);
+  style.setProperty("--location-brand-muted", colors.brandMuted);
+  style.setProperty("--location-accent", colors.accent);
+  style.setProperty("--location-accent-muted", colors.accentMuted);
+}

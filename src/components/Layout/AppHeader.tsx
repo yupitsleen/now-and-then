@@ -8,7 +8,7 @@ import logo from "../../assets/HeritageTrackerLogo.png";
 
 /**
  * Application header: a single left-aligned lockup — logo, place, then the
- * framing. Black background with Palestinian flag colors.
+ * framing. Black background with the location's flag colors.
  */
 export function AppHeader({
   leading,
@@ -40,7 +40,7 @@ export function AppHeader({
       style={{ zIndex: Z_INDEX.STICKY }}
       dir="ltr"
     >
-      <header className="relative h-10 bg-[#121212] text-[#fefefe] shadow-lg">
+      <header className="on-dark relative h-10 bg-[#121212] text-[#fefefe] shadow-lg">
         {/* Top-left square slot — absolute so it never shifts the lockup. */}
         {leading && <div className="absolute inset-y-0 left-0">{leading}</div>}
 
@@ -68,7 +68,7 @@ export function AppHeader({
             <span className="text-[15px] font-medium tracking-wide">
               <span className="text-brand">{then.trim()}</span>
               <span className="text-[#fefefe]/60"> &amp; </span>
-              <span className="text-flag-red">{now?.trim()}</span>
+              <span className="text-accent">{now?.trim()}</span>
             </span>
           </h1>
         </button>

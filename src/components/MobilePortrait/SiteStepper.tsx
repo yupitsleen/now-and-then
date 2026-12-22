@@ -57,7 +57,7 @@ export function SiteStepper({
       <button
         type="button"
         className={btn}
-        style={{ backgroundColor: COLORS.FLAG_GREEN }}
+        style={{ backgroundColor: COLORS.BRAND }}
         disabled={prev === null}
         onClick={() => prev !== null && onSelect(prev === -1 ? null : sites[prev].id)}
         aria-label={translate("common.previous")}
@@ -67,7 +67,7 @@ export function SiteStepper({
       <button
         type="button"
         className={btn}
-        style={{ backgroundColor: COLORS.FLAG_RED }}
+        style={{ backgroundColor: COLORS.ACCENT }}
         disabled={next === null}
         onClick={() => next !== null && onSelect(sites[next].id)}
         aria-label={translate("common.next")}

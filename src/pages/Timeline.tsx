@@ -28,7 +28,7 @@ import { DEFAULT_COMPARISON_INTERVAL } from "../config/comparisonIntervals";
 import { calculateBeforeDate, findClosestReleaseIndex } from "../utils/intervalCalculations";
 import { BREAKPOINTS, CONTENT_GAP_PX, Z_INDEX } from "../constants/layout";
 import { useActiveFilters } from "../hooks/useActiveFilters";
-import { PalestinianFlagTriangle } from "../components/Decorative";
+import { FlagTriangle } from "../components/Decorative";
 import { useMediaQuery } from "../hooks/useMediaQuery";
 import { TimelineMobilePortrait } from "../components/MobilePortrait/TimelineMobilePortrait";
 import { TimelineMobileLandscape } from "../components/MobilePortrait/TimelineMobileLandscape";
@@ -471,8 +471,8 @@ export function Timeline() {
       data-theme={isDark ? "dark" : "light"}
       className={`min-h-screen relative transition-colors duration-200 ${t.layout.appBackground}`}
     >
-      {/* Palestinian Flag Red Triangle - Background Element */}
-      <PalestinianFlagTriangle width={800} zIndex={Z_INDEX.BASE} />
+      {/* Flag triangle - Background Element */}
+      <FlagTriangle width={800} zIndex={Z_INDEX.BASE} />
 
       {/* Header - shared across all pages */}
       <AppHeader

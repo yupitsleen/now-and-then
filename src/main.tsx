@@ -2,7 +2,7 @@ import { StrictMode } from 'react'
 import { createRoot } from 'react-dom/client'
 import './index.css'
 import { App } from './App.tsx'
-import { LOCATION } from './config/locations'
+import { LOCATION, applyLocationColors } from './config/locations'
 
 /**
  * Note: Using adapter pattern for backend abstraction
@@ -11,6 +11,7 @@ import { LOCATION } from './config/locations'
  * Mode is controlled by environment variables (see .env files)
  */
 
+applyLocationColors(LOCATION)
 document.title = `Then & Now: ${LOCATION.name.en}`
 
 createRoot(document.getElementById('root')!).render(

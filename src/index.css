@@ -1,12 +1,19 @@
 @import "tailwindcss";
 
-/* Palestinian flag brand tokens — single source of truth for Tailwind classes
-   (text-brand, bg-brand, ring-brand, border-brand, ...). JS/D3/SVG code that
-   needs the raw hex uses COLORS in config/colorThemes.ts; keep the two in sync. */
+/* Flag color tokens (text-brand, bg-brand, border-accent, ...). The values come from
+   the current location in config/locations.ts, set on <html> at startup. */
 @theme {
-  --color-brand: #009639;       /* flag green */
-  --color-brand-hover: #007b2f; /* darker green for hover */
-  --color-flag-red: #ed3039;    /* flag red */
+  --color-brand: var(--location-brand);
+  --color-brand-hover: var(--location-brand-hover);
+  --color-brand-muted: var(--location-brand-muted);
+  --color-accent: var(--location-accent);
+  --color-accent-muted: var(--location-accent-muted);
+}
+
+/* A flag's dark blue or green can vanish on black, so dark surfaces use a lighter one. */
+[data-theme="dark"],
+.on-dark {
+  --color-brand: var(--location-brand-on-dark);
 }
 
 /* Apply Inter font globally */
@@ -25,7 +32,7 @@
 }
 
 /* Accessibility: Visible focus rings for keyboard navigation */
-/* Palestinian flag green focus ring for all interactive elements */
+/* Brand-colored focus ring for all interactive elements */
 button:focus-visible,
 a:focus-visible,
 input:focus-visible,
@@ -128,9 +135,8 @@ html {
 }
 
 /* Leaflet marker cluster customization */
-/* Palestinian flag color scheme for clusters */
 .marker-cluster-custom {
-  background: rgba(185, 28, 28, 0.6); /* Palestine red with transparency */
+  background: rgba(185, 28, 28, 0.6); /* Red with transparency */
   border-radius: 50%;
   text-align: center;
   box-shadow: 0 2px 4px rgba(0, 0, 0, 0.3);
