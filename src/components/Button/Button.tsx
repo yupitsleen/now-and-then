@@ -104,10 +104,14 @@ export function Button({
 
   // Disabled state (overrides all variants)
   if (disabled) {
+    // Must recede in both themes: a light fill on a dark panel reads as the active button.
+    const disabledClasses = isDark
+      ? "bg-transparent text-gray-600 border-gray-800"
+      : "bg-gray-300 text-gray-500";
     return (
       <button
         disabled
-        className={`${baseClasses} bg-gray-300 text-gray-500 cursor-not-allowed shadow-none ${className}`}
+        className={`${baseClasses} ${disabledClasses} cursor-not-allowed shadow-none ${className}`}
         {...props}
       >
         {icon && <span className="flex-shrink-0">{icon}</span>}
