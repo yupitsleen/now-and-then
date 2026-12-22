@@ -10,10 +10,11 @@
   --color-accent-muted: var(--location-accent-muted);
 }
 
-/* A flag's dark blue or green can vanish on black, so dark surfaces use a lighter one. */
+/* A flag's dark blue can vanish on black, so dark surfaces use lighter shades. */
 [data-theme="dark"],
 .on-dark {
   --color-brand: var(--location-brand-on-dark);
+  --color-accent: var(--location-accent-on-dark);
 }
 
 /* Apply Inter font globally */

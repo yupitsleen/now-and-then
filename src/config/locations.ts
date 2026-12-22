@@ -12,17 +12,20 @@ export interface LocationConfig {
   zoom: number;
   /** Small locator map beside the timeline */
   miniMap: { center: [number, number]; zoom: number };
+  /** Destruction dates shown on first load; null bounds show every site */
+  defaultDates: { start: Date | null; end: Date | null };
   /** From the flag. Reach components as Tailwind classes (bg-brand, text-accent, ...) */
   colors: {
     /** Buttons, focus rings, footer, "before" imagery */
     brand: string;
     brandHover: string;
-    /** `brand` for dark mode and the always-black header. Aim for 3:1 or better on both. */
+    /** `brand` for dark mode and the always-black header. Aim for 4.5:1 on #121212. */
     brandOnDark: string;
     /** Dark-mode footer and pressed toggles */
     brandMuted: string;
     /** Triangle, timeline dots, "after" imagery */
     accent: string;
+    accentOnDark: string;
     accentMuted: string;
   };
 }
@@ -35,13 +38,32 @@ export const LOCATIONS = {
     zoom: 10.5,
     // Shifted east of the main center to show less sea
     miniMap: { center: [31.4, 34.4], zoom: 8.5 },
+    defaultDates: { start: new Date("2023-10-01"), end: new Date("2024-10-01") },
     colors: {
       brand: "#009639",
       brandHover: "#007b2f",
       brandOnDark: "#009639",
       brandMuted: "#2d5a38",
       accent: "#ed3039",
+      accentOnDark: "#ed3039",
       accentMuted: "#8b2a30",
+    },
+  },
+  cuba: {
+    name: { en: "Cuba", ar: "كوبا", it: "Cuba" },
+    // Havana
+    center: [23.12, -82.37],
+    zoom: 12,
+    miniMap: { center: [23.05, -82.36], zoom: 8.5 },
+    defaultDates: { start: null, end: null },
+    colors: {
+      brand: "#002a8f",
+      brandHover: "#001f6b",
+      brandOnDark: "#3b7ddd",
+      brandMuted: "#1f3a6e",
+      accent: "#cb1515",
+      accentOnDark: "#ed3039",
+      accentMuted: "#7d1f24",
     },
   },
 } satisfies Record<string, LocationConfig>;
@@ -80,5 +102,6 @@ export function applyLocationColors({ colors }: LocationConfig): void {
   style.setProperty("--location-brand-on-dark", colors.brandOnDark);
   style.setProperty("--location-brand-muted", colors.brandMuted);
   style.setProperty("--location-accent", colors.accent);
+  style.setProperty("--location-accent-on-dark", colors.accentOnDark);
   style.setProperty("--location-accent-muted", colors.accentMuted);
 }

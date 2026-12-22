@@ -5,6 +5,8 @@ describe("resolveLocation", () => {
   it.each([
     ["/now-and-then/gaza/", "gaza", "/now-and-then/gaza"],
     ["/gaza", "gaza", "/gaza"],
+    ["/now-and-then/cuba/", "cuba", "/now-and-then/cuba"],
+    ["/cuba", "cuba", "/cuba"],
   ])("%s → %s", (pathname, id, basename) => {
     expect(resolveLocation(pathname)).toEqual({ id, basename });
   });

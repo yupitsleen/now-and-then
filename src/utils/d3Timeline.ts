@@ -246,14 +246,18 @@ export class D3TimelineRenderer {
     // when the timeline is narrow — see axisTickCount.
     const [rangeStart, rangeEnd] = this.timeScale.range();
 
+    const tickCount = axisTickCount(Math.abs(rangeEnd - rangeStart));
+
+    // Ticks closer than a month would all read "May 2022", so label the days.
+    const [firstDate, lastDate] = this.timeScale.domain();
+    const daysPerTick = (lastDate.getTime() - firstDate.getTime()) / 86_400_000 / tickCount;
+    const formatTick = utcFormat(daysPerTick < 28 ? "%b %d" : "%b %Y");
+
     const xAxis = axisBottom(this.timeScale)
-      .ticks(axisTickCount(Math.abs(rangeEnd - rangeStart)))
+      .ticks(tickCount)
       .tickSizeInner(MONTH_LANE_H + 3)
       .tickSizeOuter(0)
-      .tickFormat((d) => {
-        const date = d as Date;
-        return utcFormat("%b %Y")(date);
-      });
+      .tickFormat((d) => formatTick(d as Date));
 
     const axisGroup = this.svg
       .append("g")

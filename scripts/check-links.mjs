@@ -1,12 +1,15 @@
-// Live-link check for every source URL in mockSites.ts.
+// Live-link check for every source URL in the site data.
 // Network-dependent by design, so it is NOT part of the vitest suite — run on demand
 // (npm run test:links) or on a schedule. Exit 1 on dead links (404/5xx, or a network
 // failure that survives a retry); 403/429 are reported but tolerated (bot-blocking and
 // rate-limiting that a real browser gets past).
+import { cubaSites } from "../src/data/cubaSites.ts";
 import { mockSites } from "../src/data/mockSites.ts";
 
+const sites = [...mockSites, ...cubaSites];
+
 const urls = new Map(); // url -> [siteIds]
-for (const site of mockSites) {
+for (const site of sites) {
   for (const src of site.sources ?? []) {
     if (src.url) urls.set(src.url, [...(urls.get(src.url) ?? []), site.id]);
   }
@@ -40,7 +43,7 @@ const check = async (url) => {
 };
 
 const entries = [...urls.entries()];
-console.log(`Checking ${entries.length} unique URLs across ${mockSites.length} sites...`);
+console.log(`Checking ${entries.length} unique URLs across ${sites.length} sites...`);
 const results = [];
 for (let i = 0; i < entries.length; i += 8) {
   results.push(
