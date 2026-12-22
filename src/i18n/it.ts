@@ -317,6 +317,7 @@ export const it: Translations = {
     mapControl: "Controllo mappa",
     switchToLightMode: "Passa alla modalità chiara",
     switchToDarkMode: "Passa alla modalità scura",
+    changeLocation: "Cambia luogo",
     viewGithub: "Visualizza codice sorgente su GitHub",
     helpPalestineDonate: "Aiuta la Palestina - Dona per gli sforzi di soccorso",
     aboutHeritageTracker: "Informazioni su Now & Then",

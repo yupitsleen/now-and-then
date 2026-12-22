@@ -1,5 +1,5 @@
 import { describe, it, expect } from "vitest";
-import { resolveLocation } from "./locations";
+import { locationUrl, resolveLocation } from "./locations";
 
 describe("resolveLocation", () => {
   it.each([
@@ -13,5 +13,15 @@ describe("resolveLocation", () => {
 
   it.each(["/", "/atlantis", "/toString"])("%s falls back to Gaza at the root", (pathname) => {
     expect(resolveLocation(pathname)).toEqual({ id: "gaza", basename: "" });
+  });
+});
+
+describe("locationUrl", () => {
+  it.each([
+    ["/now-and-then/gaza", "/now-and-then/cuba/"],
+    ["/gaza", "/cuba/"],
+    ["", "/cuba/"],
+  ])("from basename '%s' → %s", (basename, url) => {
+    expect(locationUrl("cuba", basename)).toBe(url);
   });
 });

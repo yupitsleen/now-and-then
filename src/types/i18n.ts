@@ -353,6 +353,7 @@ export interface Translations {
     mapControl: string;
     switchToLightMode: string;
     switchToDarkMode: string;
+    changeLocation: string;
     viewGithub: string;
     helpPalestineDonate: string;
     aboutHeritageTracker: string;

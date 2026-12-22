@@ -94,6 +94,11 @@ export const { id: LOCATION_ID, basename: BASENAME } = resolveLocation(window.lo
 
 export const LOCATION: LocationConfig = LOCATIONS[LOCATION_ID];
 
+/** Where a location lives, next to the current one: "/now-and-then/cuba/", or "/cuba/" in dev */
+export function locationUrl(id: LocationId, basename: string = BASENAME): string {
+  return `${basename.slice(0, basename.lastIndexOf("/"))}/${id}/`;
+}
+
 /** Hand the location's colors to the theme tokens in index.css */
 export function applyLocationColors({ colors }: LocationConfig): void {
   const { style } = document.documentElement;

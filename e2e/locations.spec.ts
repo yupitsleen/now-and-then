@@ -19,4 +19,23 @@ test.describe('Locations', () => {
     );
     expect(brand).toBe('#002a8f');
   });
+
+  test('the header picker switches location, and the logo stays on it', async ({ page }) => {
+    await page.goto('/');
+    await page.getByRole('button', { name: 'Change location: Gaza' }).click();
+    const cuba = page.getByRole('menuitem', { name: 'Cuba' });
+    await expect(cuba.locator('[data-flag=cuba]')).toBeVisible();
+    await cuba.click();
+
+    await expect(page).toHaveURL(/\/cuba\/$/);
+    await expect(page.getByText('Hotel Saratoga').first()).toBeVisible({ timeout: 30000 });
+
+    await page.getByRole('button', { name: /go to home page/i }).click();
+    await expect(page).toHaveURL(/\/cuba\/?$/);
+
+    await page.getByRole('button', { name: 'Change location: Cuba' }).click();
+    await page.getByRole('menuitem', { name: 'Gaza' }).click();
+    await expect(page).toHaveURL(/\/gaza\/$/);
+    await expect(page.getByRole('heading', { name: 'Gaza Then & Now' })).toBeVisible();
+  });
 });

@@ -311,6 +311,7 @@ export const ar: Translations = {
     mapControl: "التحكم في الخريطة",
     switchToLightMode: "التبديل إلى الوضع النهاري",
     switchToDarkMode: "التبديل إلى الوضع الليلي",
+    changeLocation: "تغيير الموقع",
     viewGithub: "عرض الكود المصدري على جيت هاب",
     helpPalestineDonate: "ساعد فلسطين - تبرع لجهود الإغاثة",
     aboutHeritageTracker: "حول Now & Then",

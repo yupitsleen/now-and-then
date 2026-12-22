@@ -14,6 +14,7 @@
 [data-theme="dark"],
 .on-dark {
   --color-brand: var(--location-brand-on-dark);
+  --color-brand-hover: color-mix(in srgb, var(--location-brand-on-dark), black 18%);
   --color-accent: var(--location-accent-on-dark);
 }
 

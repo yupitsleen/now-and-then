@@ -23,9 +23,10 @@ describe("AppHeader", () => {
     expect(screen.getByRole("heading", { name: /Gaza\s+Then & Now/i })).toBeInTheDocument();
   });
 
-  it("renders nothing but the home button", () => {
+  it("renders nothing but the home button and the location picker", () => {
     renderWithTheme(<AppHeaderWithRouter />);
-    expect(screen.getAllByRole("button")).toHaveLength(1);
+    expect(screen.getAllByRole("button")).toHaveLength(2);
+    expect(screen.getByRole("button", { name: "Change location: Gaza" })).toBeInTheDocument();
     expect(screen.queryByRole("navigation")).not.toBeInTheDocument();
   });
 });

@@ -318,6 +318,7 @@ export const en: Translations = {
     mapControl: "Map control",
     switchToLightMode: "Switch to light mode",
     switchToDarkMode: "Switch to dark mode",
+    changeLocation: "Change location",
     viewGithub: "View source code on GitHub",
     helpPalestineDonate: "Help Palestine - Donate to relief efforts",
     aboutHeritageTracker: "About Now & Then",

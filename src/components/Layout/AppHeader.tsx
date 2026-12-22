@@ -4,6 +4,7 @@ import { useLocale } from "../../contexts/LocaleContext";
 import { LOCATION } from "../../config/locations";
 import { useNavigate } from "react-router-dom";
 import { Z_INDEX } from "../../constants/layout";
+import { LocationPicker } from "./LocationPicker";
 import logo from "../../assets/HeritageTrackerLogo.png";
 
 /**
@@ -72,6 +73,10 @@ export function AppHeader({
             </span>
           </h1>
         </button>
+
+        <div className="absolute inset-y-0 right-0">
+          <LocationPicker compact={centered} />
+        </div>
       </header>
     </div>
   );
