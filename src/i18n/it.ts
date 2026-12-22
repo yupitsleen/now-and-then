@@ -33,7 +33,6 @@ export const it: Translations = {
 
   header: {
     title: "Then & Now",
-    location: "Gaza",
     subtitle: "Uno sguardo dall'alto sul genocidio a Gaza: immagini satellitari prima e dopo",
     dashboard: "Cruscotto",
     data: "Dati",
@@ -357,12 +356,11 @@ export const it: Translations = {
   },
 
   footer: {
-    title: "Gaza: Then & Now",
+    title: "{location}: Then & Now",
     sources: "UNESCO, Forensic Architecture, Heritage for Peace",
     github: "Github",
     donate: "Dona",
     about: "Informazioni",
-    copyright: "© {year} Gaza: Then & Now",
     lastUpdated: "Ultimo Aggiornamento: {date}",
   },
 

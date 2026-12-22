@@ -1,6 +1,7 @@
 import { cn } from "../../styles/theme";
 import { useThemeClasses } from "../../hooks/useThemeClasses";
-import { useTranslation } from "../../contexts/LocaleContext";
+import { useLocale } from "../../contexts/LocaleContext";
+import { LOCATION } from "../../config/locations";
 import { Z_INDEX } from "../../constants/layout";
 
 interface AppFooterProps {
@@ -12,8 +13,9 @@ interface AppFooterProps {
  */
 export function AppFooter({ isMobile }: AppFooterProps) {
   const t = useThemeClasses();
-  const translate = useTranslation();
-  const currentYear = new Date().getFullYear();
+  const { t: translate, locale } = useLocale();
+  const title = translate("footer.title").replace("{location}", LOCATION.name[locale]);
+  const copyright = `© ${new Date().getFullYear()} ${title}`;
 
   return (
     <footer
@@ -25,7 +27,7 @@ export function AppFooter({ isMobile }: AppFooterProps) {
         <div className="py-1.5">
           <div className={cn("container mx-auto px-4")}>
             <p className="text-[10px] text-center">
-              {translate("footer.copyright").replace("{year}", currentYear.toString())} •{" "}
+              {copyright} •{" "}
               <a
                 href="https://github.com/yupitsleen/HeritageTracker"
                 target="_blank"
@@ -45,7 +47,7 @@ export function AppFooter({ isMobile }: AppFooterProps) {
         <div className="py-1.5">
           <div className={cn("container mx-auto px-4")}>
             <p className="text-[10px] text-center font-semibold">
-              {translate("footer.title")} •{" "}
+              {title} •{" "}
               <a
                 href="https://github.com/yupitsleen/HeritageTracker"
                 target="_blank"
@@ -57,7 +59,7 @@ export function AppFooter({ isMobile }: AppFooterProps) {
               </a>
             </p>
             <p className="text-[9px] text-center mt-1 opacity-80">
-              {translate("footer.copyright").replace("{year}", currentYear.toString())}
+              {copyright}
             </p>
           </div>
         </div>

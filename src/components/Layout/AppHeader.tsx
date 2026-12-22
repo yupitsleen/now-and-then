@@ -1,6 +1,7 @@
 import type { ReactNode } from "react";
 import { useTheme } from "../../contexts/ThemeContext";
-import { useTranslation } from "../../contexts/LocaleContext";
+import { useLocale } from "../../contexts/LocaleContext";
+import { LOCATION } from "../../config/locations";
 import { useNavigate } from "react-router-dom";
 import { Z_INDEX } from "../../constants/layout";
 import logo from "../../assets/HeritageTrackerLogo.png";
@@ -24,7 +25,8 @@ export function AppHeader({
   centered?: boolean;
 }) {
   const { isDark } = useTheme();
-  const t = useTranslation();
+  const { t, locale } = useLocale();
+  const place = LOCATION.name[locale];
   const navigate = useNavigate();
 
   // ponytail: split on "&" — every locale keeps the latin "Then & Now".
@@ -57,10 +59,10 @@ export function AppHeader({
               readers to run the words together — name the heading explicitly. */}
           <h1
             className="flex items-center gap-3 leading-none"
-            aria-label={`${t("header.location")} ${t("header.title")}`}
+            aria-label={`${place} ${t("header.title")}`}
           >
             <span className="text-xl font-bold uppercase tracking-[-0.01em]">
-              {t("header.location")}
+              {place}
             </span>
             <span className="h-4 w-px bg-[#fefefe]/25" aria-hidden="true" />
             <span className="text-[15px] font-medium tracking-wide">

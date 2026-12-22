@@ -33,7 +33,6 @@ export const ar: Translations = {
 
   header: {
     title: "Then & Now",
-    location: "غزة",
     subtitle: "نظرة من السماء على الإبادة الجماعية في غزة: صور الأقمار الصناعية قبل وبعد",
     dashboard: "لوحة التحكم",
     data: "البيانات",
@@ -349,12 +348,11 @@ export const ar: Translations = {
   },
 
   footer: {
-    title: "غزة: Then & Now",
+    title: "{location}: Then & Now",
     sources: "اليونسكو، العمارة الجنائية، التراث من أجل السلام",
     github: "جيت هاب",
     donate: "تبرع",
     about: "حول",
-    copyright: "© {year} غزة: Then & Now",
     lastUpdated: "آخر تحديث: {date}",
   },
 

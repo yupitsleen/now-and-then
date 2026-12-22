@@ -73,8 +73,6 @@ export interface Translations {
   /** Header navigation */
   header: {
     title: string;
-    /** Location shown in red after the brand name: "Now & Then: Gaza" */
-    location: string;
     subtitle: string;
     dashboard: string;
     data: string;
@@ -401,7 +399,6 @@ export interface Translations {
     github: string;
     donate: string;
     about: string;
-    copyright: string;
     lastUpdated: string;
   };
 
