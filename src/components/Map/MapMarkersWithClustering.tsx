@@ -101,7 +101,6 @@ function addPopupToMarker(
  * Features:
  * - Automatic clustering for 50+ sites
  * - Custom cluster icon with site count
- * - Palestinian flag color scheme
  * - Spiderfy on zoom for overlapping markers
  *
  * PERFORMANCE:

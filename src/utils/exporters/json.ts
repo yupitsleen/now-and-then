@@ -8,6 +8,7 @@
  * - Data exchange
  */
 
+import { LOCATION, LOCATION_ID } from "../../config/locations";
 import type { Site } from "../../types";
 import type { ExportConfig, ExportFunction } from "../../types/export";
 
@@ -36,10 +37,10 @@ interface JSONExport {
 export const exportJSON: ExportFunction = (sites: Site[]): string => {
   const jsonExport: JSONExport = {
     metadata: {
-      title: "Gaza Heritage Sites",
-      description: "Cultural heritage sites damaged or destroyed in Gaza",
+      title: `${LOCATION.name.en} Heritage Sites`,
+      description: `Cultural heritage sites damaged or destroyed in ${LOCATION.name.en}`,
       generated: new Date().toISOString(),
-      source: "Now & Then (https://yupitsleen.github.io/now-and-then/gaza/)",
+      source: `Now & Then (https://yupitsleen.github.io/now-and-then/${LOCATION_ID}/)`,
       license: "Educational Fair Use - Attribution Required",
       siteCount: sites.length,
       version: "1.0",

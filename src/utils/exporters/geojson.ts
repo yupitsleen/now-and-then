@@ -10,6 +10,7 @@
  * @see https://tools.ietf.org/html/rfc7946
  */
 
+import { LOCATION, LOCATION_ID } from "../../config/locations";
 import type { Site } from "../../types";
 import type { ExportConfig, ExportFunction } from "../../types/export";
 
@@ -109,10 +110,10 @@ export const exportGeoJSON: ExportFunction = (sites: Site[]): string => {
     type: "FeatureCollection",
     features: sites.map(siteToGeoJSONFeature),
     metadata: {
-      title: "Gaza Heritage Sites",
-      description: "Cultural heritage sites damaged or destroyed in Gaza",
+      title: `${LOCATION.name.en} Heritage Sites`,
+      description: `Cultural heritage sites damaged or destroyed in ${LOCATION.name.en}`,
       generated: new Date().toISOString(),
-      source: "Now & Then (https://yupitsleen.github.io/now-and-then/gaza/)",
+      source: `Now & Then (https://yupitsleen.github.io/now-and-then/${LOCATION_ID}/)`,
       license: "Educational Fair Use - Attribution Required",
       siteCount: sites.length,
     },

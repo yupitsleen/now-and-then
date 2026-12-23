@@ -2,6 +2,8 @@ import { describe, it, expect } from "vitest";
 import fs from "node:fs";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
+import { cubaSites } from "./cubaSites";
+import { LOCATION_SITES } from "./locationSites";
 import { mockSites } from "./mockSites";
 import type { Site } from "../types";
 
@@ -9,6 +11,8 @@ const CAPTURE_MANIFEST_PATH = path.join(
   path.dirname(fileURLToPath(import.meta.url)),
   "../../public/images/sites/capture-manifest.json"
 );
+
+const allSites = Object.values(LOCATION_SITES).flat();
 
 /**
  * Data validation tests to ensure all sites meet schema requirements
@@ -26,7 +30,7 @@ const PALESTINE_BOUNDS = {
 describe("Site Data Validation", () => {
   describe("Schema Validation", () => {
     it("all sites have required fields", () => {
-      mockSites.forEach((site) => {
+      allSites.forEach((site) => {
         expect(site.id, `Site ${site.name} missing id`).toBeDefined();
         expect(site.type, `Site ${site.name} missing type`).toBeDefined();
         expect(site.name, `Site ${site.name} missing name`).toBeDefined();
@@ -42,7 +46,7 @@ describe("Site Data Validation", () => {
     });
 
     it("all sites have unique IDs", () => {
-      const ids = mockSites.map((site) => site.id);
+      const ids = allSites.map((site) => site.id);
       const uniqueIds = new Set(ids);
       expect(uniqueIds.size).toBe(ids.length);
     });
@@ -61,7 +65,7 @@ describe("Site Data Validation", () => {
         "school",
       ];
 
-      mockSites.forEach((site) => {
+      allSites.forEach((site) => {
         expect(validTypes).toContain(site.type);
       });
     });
@@ -74,7 +78,7 @@ describe("Site Data Validation", () => {
         "abandoned",
       ];
 
-      mockSites.forEach((site) => {
+      allSites.forEach((site) => {
         expect(validStatuses, `Site ${site.name} has invalid status: ${site.status}`).toContain(
           site.status
         );
@@ -84,7 +88,7 @@ describe("Site Data Validation", () => {
 
   describe("Coordinate Validation", () => {
     it("all sites have valid coordinate format [lat, lng]", () => {
-      mockSites.forEach((site) => {
+      allSites.forEach((site) => {
         expect(Array.isArray(site.coordinates), `Site ${site.name} coordinates not an array`).toBe(
           true
         );
@@ -121,6 +125,13 @@ describe("Site Data Validation", () => {
         ).toBeLessThanOrEqual(PALESTINE_BOUNDS.maxLng);
       });
     });
+
+    it("Cuba sites are in Cuba", () => {
+      cubaSites.forEach(({ name, coordinates: [lat, lng] }) => {
+        expect(lat > 19.8 && lat < 23.3, `Site ${name} latitude ${lat}`).toBe(true);
+        expect(lng > -85 && lng < -74.1, `Site ${name} longitude ${lng}`).toBe(true);
+      });
+    });
   });
 
   describe("Date Validation", () => {
@@ -129,7 +140,7 @@ describe("Site Data Validation", () => {
       // only support the month — never an invented day.
       const isoDateRegex = /^\d{4}-\d{2}(-\d{2})?$/;
 
-      mockSites.forEach((site) => {
+      allSites.forEach((site) => {
         if (site.dateDestroyed) {
           expect(
             isoDateRegex.test(site.dateDestroyed),
@@ -147,7 +158,7 @@ describe("Site Data Validation", () => {
     });
 
     it("all destruction dates are between 1948 and today", () => {
-      mockSites.forEach((site) => {
+      allSites.forEach((site) => {
         if (site.dateDestroyed) {
           const date = new Date(site.dateDestroyed);
           const year = date.getFullYear();
@@ -164,7 +175,7 @@ describe("Site Data Validation", () => {
     });
 
     it("all sites have non-empty yearBuilt", () => {
-      mockSites.forEach((site) => {
+      allSites.forEach((site) => {
         expect(
           site.yearBuilt.trim().length,
           `Site ${site.name} has empty yearBuilt`
@@ -175,7 +186,7 @@ describe("Site Data Validation", () => {
 
   describe("Source Validation", () => {
     it("all sites have at least one source", () => {
-      mockSites.forEach((site) => {
+      allSites.forEach((site) => {
         expect(
           site.sources.length,
           `Site ${site.name} has no sources`
@@ -184,7 +195,7 @@ describe("Site Data Validation", () => {
     });
 
     it("all sources have required fields", () => {
-      mockSites.forEach((site) => {
+      allSites.forEach((site) => {
         site.sources.forEach((source, index) => {
           expect(
             source.organization,
@@ -205,7 +216,7 @@ describe("Site Data Validation", () => {
     it("all source URLs (if provided) are valid", () => {
       const urlRegex = /^https?:\/\/.+/;
 
-      mockSites.forEach((site) => {
+      allSites.forEach((site) => {
         site.sources.forEach((source, index) => {
           if (source.url) {
             expect(
@@ -220,7 +231,7 @@ describe("Site Data Validation", () => {
 
   describe("Text Content Validation", () => {
     it("all sites have meaningful descriptions (min 50 chars)", () => {
-      mockSites.forEach((site) => {
+      allSites.forEach((site) => {
         expect(
           site.description.length,
           `Site ${site.name} description too short (${site.description.length} chars, min 50)`
@@ -229,7 +240,7 @@ describe("Site Data Validation", () => {
     });
 
     it("all sites have verifiedBy array with at least one entry", () => {
-      mockSites.forEach((site) => {
+      allSites.forEach((site) => {
         expect(
           site.verifiedBy.length,
           `Site ${site.name} has no verification sources`
@@ -240,7 +251,7 @@ describe("Site Data Validation", () => {
 
   describe("Islamic Calendar Validation (Optional)", () => {
     it("if dateDestroyedIslamic exists, it should be non-empty", () => {
-      mockSites.forEach((site) => {
+      allSites.forEach((site) => {
         if (site.dateDestroyedIslamic) {
           expect(
             site.dateDestroyedIslamic.trim().length,
@@ -251,7 +262,7 @@ describe("Site Data Validation", () => {
     });
 
     it("if yearBuiltIslamic exists, it should be non-empty", () => {
-      mockSites.forEach((site) => {
+      allSites.forEach((site) => {
         if (site.yearBuiltIslamic) {
           expect(
             site.yearBuiltIslamic.trim().length,
@@ -293,7 +304,7 @@ describe("Site Data Validation", () => {
         return { d: get("day"), m: get("month"), y: get("year") };
       };
 
-      mockSites.forEach((site) => {
+      allSites.forEach((site) => {
         if (!site.dateDestroyed || !site.dateDestroyedIslamic) return;
         if (!/^\d{4}-\d{2}-\d{2}$/.test(site.dateDestroyed)) return;
 
@@ -325,7 +336,7 @@ describe("Site Data Validation", () => {
     });
 
     it("month-precision destruction dates carry no day-precision Islamic date", () => {
-      mockSites.forEach((site) => {
+      allSites.forEach((site) => {
         if (site.dateDestroyed && /^\d{4}-\d{2}$/.test(site.dateDestroyed)) {
           expect(
             site.dateDestroyedIslamic,
@@ -336,7 +347,7 @@ describe("Site Data Validation", () => {
     });
 
     it("sourceAssessmentDate is not before dateDestroyed", () => {
-      mockSites.forEach((site) => {
+      allSites.forEach((site) => {
         if (!site.dateDestroyed || !site.sourceAssessmentDate) return;
         expect(
           site.sourceAssessmentDate >= site.dateDestroyed,
@@ -361,7 +372,7 @@ describe("Site Data Validation", () => {
       );
 
       const byCoord = new Map<string, string[]>();
-      mockSites.forEach((site) => {
+      allSites.forEach((site) => {
         const key = site.coordinates.join(",");
         byCoord.set(key, [...(byCoord.get(key) ?? []), site.id]);
       });
@@ -388,7 +399,7 @@ describe("Site Data Validation", () => {
     );
 
     it("no site's images predate its last data update", () => {
-      mockSites.forEach((site) => {
+      allSites.forEach((site) => {
         if (!site.images) return;
 
         const entry = manifest[site.id];
@@ -415,12 +426,12 @@ describe("Site Data Validation", () => {
 
   describe("Data Quality Metrics", () => {
     it("reports total site count", () => {
-      console.log(`\n✓ Total sites validated: ${mockSites.length}`);
-      expect(mockSites.length).toBeGreaterThan(0);
+      console.log(`\n✓ Total sites validated: ${allSites.length}`);
+      expect(allSites.length).toBeGreaterThan(0);
     });
 
     it("reports sites by type", () => {
-      const typeCount = mockSites.reduce(
+      const typeCount = allSites.reduce(
         (acc, site) => {
           acc[site.type] = (acc[site.type] || 0) + 1;
           return acc;
@@ -437,7 +448,7 @@ describe("Site Data Validation", () => {
     });
 
     it("reports sites by status", () => {
-      const statusCount = mockSites.reduce(
+      const statusCount = allSites.reduce(
         (acc, site) => {
           acc[site.status] = (acc[site.status] || 0) + 1;
           return acc;
@@ -454,12 +465,12 @@ describe("Site Data Validation", () => {
     });
 
     it("reports Islamic calendar coverage", () => {
-      const withIslamicDate = mockSites.filter((site) => site.dateDestroyedIslamic).length;
-      const withIslamicYear = mockSites.filter((site) => site.yearBuiltIslamic).length;
+      const withIslamicDate = allSites.filter((site) => site.dateDestroyedIslamic).length;
+      const withIslamicYear = allSites.filter((site) => site.yearBuiltIslamic).length;
 
       console.log("\n✓ Islamic calendar coverage:");
-      console.log(`  - Sites with Islamic destruction date: ${withIslamicDate}/${mockSites.length}`);
-      console.log(`  - Sites with Islamic year built: ${withIslamicYear}/${mockSites.length}`);
+      console.log(`  - Sites with Islamic destruction date: ${withIslamicDate}/${allSites.length}`);
+      console.log(`  - Sites with Islamic year built: ${withIslamicYear}/${allSites.length}`);
 
       // No assertions - Islamic dates are optional
     });

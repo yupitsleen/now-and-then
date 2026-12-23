@@ -14,7 +14,8 @@ import { FilterBar } from "../components/FilterBar/FilterBar";
 import { FiltersToggleButton } from "../components/FilterBar/FiltersToggleButton";
 import { SitesTable } from "../components/SitesTable";
 import { TimelineHelpModal } from "../components/Help";
-import { mockSites } from "../data/mockSites";
+import { LOCATION_ID } from "../config/locations";
+import { LOCATION_SITES } from "../data/locationSites";
 import { SkeletonMap } from "../components/Loading/Skeleton";
 import { useWaybackReleases } from "../hooks/useWaybackReleases";
 import { WaybackSlider, WaybackSettings, WaybackNav } from "../components/AdvancedTimeline";
@@ -27,7 +28,7 @@ import { DEFAULT_COMPARISON_INTERVAL } from "../config/comparisonIntervals";
 import { calculateBeforeDate, findClosestReleaseIndex } from "../utils/intervalCalculations";
 import { BREAKPOINTS, CONTENT_GAP_PX, Z_INDEX } from "../constants/layout";
 import { useActiveFilters } from "../hooks/useActiveFilters";
-import { PalestinianFlagTriangle } from "../components/Decorative";
+import { FlagTriangle } from "../components/Decorative";
 import { useMediaQuery } from "../hooks/useMediaQuery";
 import { TimelineMobilePortrait } from "../components/MobilePortrait/TimelineMobilePortrait";
 import { TimelineMobileLandscape } from "../components/MobilePortrait/TimelineMobileLandscape";
@@ -47,6 +48,8 @@ const SiteDetailPanel = lazy(() =>
 const MiniMap = lazy(() =>
   import("../components/Map/MiniMap").then((m) => ({ default: m.MiniMap }))
 );
+
+const allSites = LOCATION_SITES[LOCATION_ID];
 
 /** Default "before" imagery baseline — pre-destruction reference point */
 const WAYBACK_BASELINE_DATE = new Date("2019-06-05");
@@ -83,7 +86,7 @@ export function Timeline() {
   const tableResize = useTableResize();
 
   // Get default filter ranges (calculated once from all sites)
-  const { dateRange: defaultDateRange, yearRange: defaultYearRange } = useDefaultFilterRanges(mockSites);
+  const { dateRange: defaultDateRange, yearRange: defaultYearRange } = useDefaultFilterRanges(allSites);
 
   // Site filtering state
   const [highlightedSiteId, setHighlightedSiteId] = useState<string | null>(null);
@@ -213,7 +216,7 @@ export function Timeline() {
   const beforeRelease = releases.length > 0 ? releases[beforeReleaseIndex] : null;
 
   // Apply filters to sites using shared hook
-  const { filteredSites } = useFilteredSites(mockSites, filters);
+  const { filteredSites } = useFilteredSites(allSites, filters);
   const { activeFilterCount } = useActiveFilters(filters);
 
   // Filter handlers
@@ -292,7 +295,7 @@ export function Timeline() {
   useEffect(() => {
     if (!syncMapOnDotClick || !highlightedSiteId || releases.length === 0) return;
 
-    const site = mockSites.find((s: Site) => s.id === highlightedSiteId);
+    const site = allSites.find((s: Site) => s.id === highlightedSiteId);
     if (!site?.dateDestroyed) return;
 
     const destructionDate = new Date(site.dateDestroyed);
@@ -468,8 +471,8 @@ export function Timeline() {
       data-theme={isDark ? "dark" : "light"}
       className={`min-h-screen relative transition-colors duration-200 ${t.layout.appBackground}`}
     >
-      {/* Palestinian Flag Red Triangle - Background Element */}
-      <PalestinianFlagTriangle width={800} zIndex={Z_INDEX.BASE} />
+      {/* Flag triangle - Background Element */}
+      <FlagTriangle width={800} zIndex={Z_INDEX.BASE} />
 
       {/* Header - shared across all pages */}
       <AppHeader
@@ -542,11 +545,11 @@ export function Timeline() {
                   variant="sidebar"
                   filters={filters}
                   onFilterChange={handleFilterChange}
-                  sites={mockSites}
+                  sites={allSites}
                   defaultDateRange={defaultDateRange}
                   defaultYearRange={defaultYearRange}
                   showActions={true}
-                  totalSites={mockSites.length}
+                  totalSites={allSites.length}
                   filteredSites={filteredSites.length}
                   onClearAll={clearAllFilters}
                   resize={{

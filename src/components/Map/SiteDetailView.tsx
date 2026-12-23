@@ -1,7 +1,8 @@
 import { useMemo, useState, useEffect } from "react";
 import { MapContainer, TileLayer, Marker, Popup } from "react-leaflet";
 import type { Site } from "../../types";
-import { GAZA_CENTER, DEFAULT_ZOOM, SITE_DETAIL_ZOOM, HISTORICAL_IMAGERY, MARKER_CLASSNAMES, type TimePeriod } from "../../constants/map";
+import { LOCATION } from "../../config/locations";
+import { SITE_DETAIL_ZOOM, HISTORICAL_IMAGERY, MARKER_CLASSNAMES, type TimePeriod } from "../../constants/map";
 import { SITE_MARKER_CONFIG } from "../../constants/timeline";
 import { MapUpdater, ScrollWheelHandler, MapResizeHandler } from "./MapHelperComponents";
 import { TimeToggle } from "./TimeToggle";
@@ -46,7 +47,7 @@ interface SiteDetailViewProps {
 
 /**
  * Satellite aerial view that zooms in on selected heritage sites
- * Shows Gaza overview when no site is selected
+ * Shows the location overview when no site is selected
  * Desktop only - always displays satellite imagery
  * Supports historical imagery comparison (2014, Aug 2023, Current)
  * Can sync imagery periods with timeline playback when enabled
@@ -142,10 +143,10 @@ export function SiteDetailView({
         zoom: Math.min(targetZoom, periodMaxZoom),
       };
     }
-    // Default: Gaza overview (or keep current position if zoomToSite is OFF)
+    // Default: location overview (or keep current position if zoomToSite is OFF)
     return {
-      center: GAZA_CENTER,
-      zoom: DEFAULT_ZOOM,
+      center: LOCATION.center,
+      zoom: LOCATION.zoom,
     };
   }, [highlightedSite, periodMaxZoom, zoomToSiteEnabled, comparisonModeActive, dateLabel]);
 
@@ -154,7 +155,7 @@ export function SiteDetailView({
     return L.divIcon({
       className: MARKER_CLASSNAMES.CUSTOM_ICON,
       html: `
-        <div class="w-5 h-5 bg-flag-red border-[3px] border-white rounded-full shadow-md"></div>
+        <div class="w-5 h-5 bg-accent border-[3px] border-white rounded-full shadow-md"></div>
       `,
       iconSize: SITE_MARKER_CONFIG.ICON_SIZE,
       iconAnchor: SITE_MARKER_CONFIG.ICON_ANCHOR,
