@@ -5,8 +5,9 @@
 // rate-limiting that a real browser gets past).
 import { cubaSites } from "../src/data/cubaSites.ts";
 import { mockSites } from "../src/data/mockSites.ts";
+import { westBankSites } from "../src/data/westBankSites.ts";
 
-const sites = [...mockSites, ...cubaSites];
+const sites = [...mockSites, ...westBankSites, ...cubaSites];
 
 const urls = new Map(); // url -> [siteIds]
 for (const site of sites) {

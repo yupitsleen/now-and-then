@@ -30,6 +30,16 @@ export interface LocationConfig {
   };
 }
 
+const PALESTINE_COLORS: LocationConfig["colors"] = {
+  brand: "#009639",
+  brandHover: "#007b2f",
+  brandOnDark: "#009639",
+  brandMuted: "#2d5a38",
+  accent: "#ed3039",
+  accentOnDark: "#ed3039",
+  accentMuted: "#8b2a30",
+};
+
 export const LOCATIONS = {
   gaza: {
     name: { en: "Gaza", ar: "غزة", it: "Gaza" },
@@ -39,15 +49,15 @@ export const LOCATIONS = {
     // Shifted east of the main center to show less sea
     miniMap: { center: [31.4, 34.4], zoom: 8.5 },
     defaultDates: { start: new Date("2023-10-01"), end: new Date("2024-10-01") },
-    colors: {
-      brand: "#009639",
-      brandHover: "#007b2f",
-      brandOnDark: "#009639",
-      brandMuted: "#2d5a38",
-      accent: "#ed3039",
-      accentOnDark: "#ed3039",
-      accentMuted: "#8b2a30",
-    },
+    colors: PALESTINE_COLORS,
+  },
+  "west-bank": {
+    name: { en: "West Bank", ar: "الضفة الغربية", it: "Cisgiordania" },
+    center: [31.95, 35.25],
+    zoom: 9,
+    miniMap: { center: [31.95, 35.25], zoom: 7 },
+    defaultDates: { start: null, end: null },
+    colors: PALESTINE_COLORS,
   },
   cuba: {
     name: { en: "Cuba", ar: "كوبا", it: "Cuba" },

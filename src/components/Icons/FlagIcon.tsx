@@ -2,15 +2,18 @@ import type { ReactNode } from "react";
 import type { LocationId } from "../../config/locations";
 
 // Drawn rather than emoji: Windows shows flag emoji as two letters.
+const PALESTINE_FLAG = (
+  <>
+    <path fill="#000" d="M0 0h60v10H0z" />
+    <path fill="#fff" d="M0 10h60v10H0z" />
+    <path fill="#009639" d="M0 20h60v10H0z" />
+    <path fill="#ed2e38" d="M0 0l20 15L0 30z" />
+  </>
+);
+
 const FLAGS: Record<LocationId, ReactNode> = {
-  gaza: (
-    <>
-      <path fill="#000" d="M0 0h60v10H0z" />
-      <path fill="#fff" d="M0 10h60v10H0z" />
-      <path fill="#009639" d="M0 20h60v10H0z" />
-      <path fill="#ed2e38" d="M0 0l20 15L0 30z" />
-    </>
-  ),
+  gaza: PALESTINE_FLAG,
+  "west-bank": PALESTINE_FLAG,
   cuba: (
     <>
       <path fill="#002a8f" d="M0 0h60v30H0z" />

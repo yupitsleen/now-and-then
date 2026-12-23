@@ -3,7 +3,7 @@ import { test, expect } from '@playwright/test';
 /**
  * E2E Tests - Locations
  *
- * Each location is its own URL (/gaza, /cuba) with its own name, sites and flag colors.
+ * Each location is its own URL (/gaza, /west-bank, /cuba) with its own name, sites and flag colors.
  */
 
 test.describe('Locations', () => {
@@ -18,6 +18,13 @@ test.describe('Locations', () => {
       getComputedStyle(document.documentElement).getPropertyValue('--color-brand').trim()
     );
     expect(brand).toBe('#002a8f');
+  });
+
+  test('/west-bank shows the West Bank and its site', async ({ page }) => {
+    await page.goto('/west-bank');
+
+    await expect(page.getByRole('heading', { name: 'West Bank Then & Now' })).toBeVisible();
+    await expect(page.getByText('Al-Khadra Mosque').first()).toBeVisible({ timeout: 30000 });
   });
 
   test('the header picker switches location, and the logo stays on it', async ({ page }) => {
