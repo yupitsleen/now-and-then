@@ -30,6 +30,16 @@ export interface LocationConfig {
   };
 }
 
+const PALESTINE_COLORS: LocationConfig["colors"] = {
+  brand: "#009639",
+  brandHover: "#007b2f",
+  brandOnDark: "#009639",
+  brandMuted: "#2d5a38",
+  accent: "#ed3039",
+  accentOnDark: "#ed3039",
+  accentMuted: "#8b2a30",
+};
+
 export const LOCATIONS = {
   gaza: {
     name: { en: "Gaza", ar: "غزة", it: "Gaza" },
@@ -39,14 +49,31 @@ export const LOCATIONS = {
     // Shifted east of the main center to show less sea
     miniMap: { center: [31.4, 34.4], zoom: 8.5 },
     defaultDates: { start: new Date("2023-10-01"), end: new Date("2024-10-01") },
+    colors: PALESTINE_COLORS,
+  },
+  "west-bank": {
+    name: { en: "West Bank", ar: "الضفة الغربية", it: "Cisgiordania" },
+    center: [31.95, 35.25],
+    zoom: 9,
+    miniMap: { center: [31.95, 35.25], zoom: 7 },
+    defaultDates: { start: null, end: null },
+    colors: PALESTINE_COLORS,
+  },
+  lebanon: {
+    name: { en: "Lebanon", ar: "لبنان", it: "Libano" },
+    center: [33.87, 35.85],
+    zoom: 8,
+    miniMap: { center: [33.87, 35.85], zoom: 6 },
+    defaultDates: { start: null, end: null },
     colors: {
-      brand: "#009639",
-      brandHover: "#007b2f",
-      brandOnDark: "#009639",
-      brandMuted: "#2d5a38",
-      accent: "#ed3039",
-      accentOnDark: "#ed3039",
-      accentMuted: "#8b2a30",
+      // The cedar's green, darkened for white text
+      brand: "#007a3d",
+      brandHover: "#006231",
+      brandOnDark: "#009a4b",
+      brandMuted: "#2a5a40",
+      accent: "#ed1c24",
+      accentOnDark: "#f0353c",
+      accentMuted: "#8b2228",
     },
   },
   cuba: {

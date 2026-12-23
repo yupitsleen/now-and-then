@@ -4,7 +4,9 @@ import path from "node:path";
 import { fileURLToPath } from "node:url";
 import { cubaSites } from "./cubaSites";
 import { LOCATION_SITES } from "./locationSites";
+import { lebanonSites } from "./lebanonSites";
 import { mockSites } from "./mockSites";
+import { westBankSites } from "./westBankSites";
 import type { Site } from "../types";
 
 const CAPTURE_MANIFEST_PATH = path.join(
@@ -123,6 +125,20 @@ describe("Site Data Validation", () => {
           lng,
           `Site ${site.name} longitude ${lng} outside bounds (${PALESTINE_BOUNDS.minLng}-${PALESTINE_BOUNDS.maxLng})`
         ).toBeLessThanOrEqual(PALESTINE_BOUNDS.maxLng);
+      });
+    });
+
+    it("West Bank sites are in the West Bank", () => {
+      westBankSites.forEach(({ name, coordinates: [lat, lng] }) => {
+        expect(lat > 31.3 && lat < 32.6, `Site ${name} latitude ${lat}`).toBe(true);
+        expect(lng > 34.85 && lng < 35.6, `Site ${name} longitude ${lng}`).toBe(true);
+      });
+    });
+
+    it("Lebanon sites are in Lebanon", () => {
+      lebanonSites.forEach(({ name, coordinates: [lat, lng] }) => {
+        expect(lat > 33.05 && lat < 34.7, `Site ${name} latitude ${lat}`).toBe(true);
+        expect(lng > 35.1 && lng < 36.65, `Site ${name} longitude ${lng}`).toBe(true);
       });
     });
 

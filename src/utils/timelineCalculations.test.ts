@@ -9,7 +9,7 @@ import {
   filterEventsByDateRange,
   calculateAdjustedDateRange,
 } from "./timelineCalculations";
-import type { TimelineEvent } from "./d3Timeline";
+import { withMarkDates, type TimelineEvent } from "./d3Timeline";
 
 describe("calculateDefaultDateRange", () => {
   const fallbackStart = new Date("2023-01-01");
@@ -223,6 +223,16 @@ describe("calculateAdjustedDateRange", () => {
 
       expect(result.adjustedStartDate).toEqual(expectedStart);
       expect(result.adjustedEndDate).toEqual(expectedEnd);
+    });
+
+    it("keeps a lone month-only event's mark inside the range", () => {
+      const [event] = withMarkDates([
+        { date: new Date("2002-04"), siteName: "Site", siteId: "site-1", datePrecision: "month" },
+      ]);
+
+      const result = calculateAdjustedDateRange([event], true, fallbackStart, fallbackEnd);
+
+      expect(event.markDate!.getTime()).toBeLessThan(result.adjustedEndDate.getTime());
     });
 
     it("applies 7-day buffer to multiple events", () => {
