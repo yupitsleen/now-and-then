@@ -59,6 +59,23 @@ export const LOCATIONS = {
     defaultDates: { start: null, end: null },
     colors: PALESTINE_COLORS,
   },
+  lebanon: {
+    name: { en: "Lebanon", ar: "لبنان", it: "Libano" },
+    center: [33.87, 35.85],
+    zoom: 8,
+    miniMap: { center: [33.87, 35.85], zoom: 6 },
+    defaultDates: { start: null, end: null },
+    colors: {
+      // The cedar's green, darkened for white text
+      brand: "#007a3d",
+      brandHover: "#006231",
+      brandOnDark: "#009a4b",
+      brandMuted: "#2a5a40",
+      accent: "#ed1c24",
+      accentOnDark: "#f0353c",
+      accentMuted: "#8b2228",
+    },
+  },
   cuba: {
     name: { en: "Cuba", ar: "كوبا", it: "Cuba" },
     // Havana

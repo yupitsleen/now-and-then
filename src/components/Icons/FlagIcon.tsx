@@ -14,6 +14,13 @@ const PALESTINE_FLAG = (
 const FLAGS: Record<LocationId, ReactNode> = {
   gaza: PALESTINE_FLAG,
   "west-bank": PALESTINE_FLAG,
+  lebanon: (
+    <>
+      <path fill="#ed1c24" d="M0 0h60v30H0z" />
+      <path fill="#fff" d="M0 7.5h60v15H0z" />
+      <path fill="#00a651" d="M30 8l3.5 4h-2l3.5 3.5h-2l4 4h-6V22h-2v-2.5h-6l4-4h-2l3.5-3.5h-2z" />
+    </>
+  ),
   cuba: (
     <>
       <path fill="#002a8f" d="M0 0h60v30H0z" />

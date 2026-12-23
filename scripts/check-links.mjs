@@ -4,10 +4,11 @@
 // failure that survives a retry); 403/429 are reported but tolerated (bot-blocking and
 // rate-limiting that a real browser gets past).
 import { cubaSites } from "../src/data/cubaSites.ts";
+import { lebanonSites } from "../src/data/lebanonSites.ts";
 import { mockSites } from "../src/data/mockSites.ts";
 import { westBankSites } from "../src/data/westBankSites.ts";
 
-const sites = [...mockSites, ...westBankSites, ...cubaSites];
+const sites = [...mockSites, ...westBankSites, ...lebanonSites, ...cubaSites];
 
 const urls = new Map(); // url -> [siteIds]
 for (const site of sites) {
