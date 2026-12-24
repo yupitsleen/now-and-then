@@ -135,12 +135,23 @@ const AXIS_LABEL_PX = 70;
 
 /**
  * How many axis labels a chart this wide can hold without them colliding —
- * ~70px each, never fewer than two (one label reads as a broken axis). It's a
- * hint: d3 snaps it to a nice month cadence (1/2/3/6), so a smaller number just
- * asks for a coarser one.
+ * ~70px each, never fewer than two (one label reads as a broken axis).
  */
 export function axisTickCount(axisWidth: number): number {
   return Math.max(2, Math.floor(axisWidth / AXIS_LABEL_PX));
+}
+
+/**
+ * The count to request so that the labels fit. d3 treats it as a hint and snaps
+ * to the nearest cadence, which over a few years means quarterly ticks where only
+ * half would fit, so ask for fewer until the ticks it returns do.
+ */
+export function fittedTickCount(scale: ScaleTime<number, number>): number {
+  const [rangeStart, rangeEnd] = scale.range();
+  const max = axisTickCount(Math.abs(rangeEnd - rangeStart));
+  let count = max;
+  while (count > 2 && scale.ticks(count).length > max) count--;
+  return count;
 }
 
 /**
@@ -243,10 +254,8 @@ export class D3TimelineRenderer {
     // tickSizeOuter(0): the domain path otherwise ends in a bare downward stub
     // at each end, which reads as the axis breaking off mid-render
     // Thin the labels to the chart's width so "MMM YYYY" ticks don't collide
-    // when the timeline is narrow — see axisTickCount.
-    const [rangeStart, rangeEnd] = this.timeScale.range();
-
-    const tickCount = axisTickCount(Math.abs(rangeEnd - rangeStart));
+    // — see fittedTickCount.
+    const tickCount = fittedTickCount(this.timeScale);
 
     // Ticks closer than a month would all read "May 2022", so label the days.
     const [firstDate, lastDate] = this.timeScale.domain();
