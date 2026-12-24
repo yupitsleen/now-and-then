@@ -57,4 +57,52 @@ export const lebanonSites: Site[] = [
       },
     ],
   },
+  {
+    id: "sursock-palace-beirut",
+    name: "Sursock Palace",
+    nameArabic: "قصر موسى سرسق",
+    type: "historic-building",
+    // The family's and AP's date. Wikipedia argues for the late 1870s: it is absent from an 1876 map
+    yearBuilt: "1860",
+    coordinates: [33.89367, 35.51756],
+    status: "heavily-damaged",
+    dateDestroyed: "2020-08-04",
+    dateDestroyedIslamic: "14 Dhu al-Hijjah 1441 AH",
+    lastUpdated: "2026-12-23",
+    description:
+      "Three-story mansion in the Achrafieh district, overlooking the port of Beirut. The port explosion of August 4, 2020 blew off its roof, brought down the top-floor ceilings and some walls, and shattered almost every window and door. Its owner said the damage was ten times worse than that of the 15-year civil war.",
+    historicalSignificance:
+      "Built for Moussa Sursock, of one of Beirut's leading merchant families, and home to five generations of it. Repairing its civil war damage had taken 20 years.",
+    culturalValue:
+      "A listed heritage building holding the family's art collection and Ottoman-era furniture. Lady Yvonne Sursock Cochrane, who campaigned for Beirut's old houses, was inside during the blast and died on August 31, 2020.",
+    verifiedBy: ["Associated Press"],
+    sources: [
+      {
+        organization: "Associated Press / Inquirer",
+        title: "Blast destroyed landmark 19th century palace in Beirut",
+        url: "https://newsinfo.inquirer.net/1319492/blast-destroyed-landmark-19th-century-palace-in-beirut",
+        date: "2020-08-10",
+        type: "journalism",
+      },
+      {
+        organization: "The Irish Times",
+        title: "Putting Beirut's Sursock Palace back together",
+        url: "https://www.irishtimes.com/life-and-style/homes-and-property/putting-beirut-s-sursock-palace-back-together-1.4661043",
+        date: "2021-09-04",
+        type: "journalism",
+      },
+      {
+        organization: "Sursock Palace",
+        title: "History",
+        url: "https://www.sursockpalace.com/history",
+        type: "documentation",
+      },
+      {
+        organization: "Wikipedia",
+        title: "Moussa Sursock Palace",
+        url: "https://en.wikipedia.org/wiki/Sursock_Palace",
+        type: "reference",
+      },
+    ],
+  },
 ];

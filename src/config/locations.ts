@@ -78,10 +78,9 @@ export const LOCATIONS = {
   },
   cuba: {
     name: { en: "Cuba", ar: "كوبا", it: "Cuba" },
-    // Havana
-    center: [23.12, -82.37],
-    zoom: 12,
-    miniMap: { center: [23.05, -82.36], zoom: 8.5 },
+    center: [21.6, -79.5],
+    zoom: 5,
+    miniMap: { center: [21.6, -79.5], zoom: 4 },
     defaultDates: { start: null, end: null },
     colors: {
       brand: "#002a8f",
