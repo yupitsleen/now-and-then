@@ -92,11 +92,12 @@ jobs:
       # app picks the location from the URL (see src/config/locations.ts).
       - name: Nest build under gaza/ and add the other locations
         run: |
-          mkdir -p site/gaza site/west-bank site/lebanon site/cuba
+          mkdir -p site/gaza site/west-bank site/lebanon site/cuba site/ukraine
           cp -r dist/. site/gaza/
           cp dist/index.html site/west-bank/
           cp dist/index.html site/lebanon/
           cp dist/index.html site/cuba/
+          cp dist/index.html site/ukraine/
 
       - name: Upload artifact
         uses: actions/upload-pages-artifact@v3

@@ -92,6 +92,23 @@ export const LOCATIONS = {
       accentMuted: "#7d1f24",
     },
   },
+  ukraine: {
+    name: { en: "Ukraine", ar: "أوكرانيا", it: "Ucraina" },
+    center: [48.4, 31.2],
+    zoom: 5,
+    miniMap: { center: [48.4, 31.2], zoom: 4 },
+    defaultDates: { start: null, end: null },
+    colors: {
+      brand: "#0057b7",
+      brandHover: "#004494",
+      brandOnDark: "#4a90e2",
+      brandMuted: "#1f3f6e",
+      // Not in the flag: its yellow is unreadable behind the white text on accent buttons
+      accent: "#cb1515",
+      accentOnDark: "#ed3039",
+      accentMuted: "#7d1f24",
+    },
+  },
 } satisfies Record<string, LocationConfig>;
 
 export type LocationId = keyof typeof LOCATIONS;

@@ -6,6 +6,7 @@ import { cubaSites } from "./cubaSites";
 import { LOCATION_SITES } from "./locationSites";
 import { lebanonSites } from "./lebanonSites";
 import { mockSites } from "./mockSites";
+import { ukraineSites } from "./ukraineSites";
 import { westBankSites } from "./westBankSites";
 import type { Site } from "../types";
 
@@ -146,6 +147,13 @@ describe("Site Data Validation", () => {
       cubaSites.forEach(({ name, coordinates: [lat, lng] }) => {
         expect(lat > 19.8 && lat < 23.3, `Site ${name} latitude ${lat}`).toBe(true);
         expect(lng > -85 && lng < -74.1, `Site ${name} longitude ${lng}`).toBe(true);
+      });
+    });
+
+    it("Ukraine sites are in Ukraine", () => {
+      ukraineSites.forEach(({ name, coordinates: [lat, lng] }) => {
+        expect(lat > 44.3 && lat < 52.4, `Site ${name} latitude ${lat}`).toBe(true);
+        expect(lng > 22.1 && lng < 40.3, `Site ${name} longitude ${lng}`).toBe(true);
       });
     });
   });

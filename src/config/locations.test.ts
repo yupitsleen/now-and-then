@@ -9,6 +9,7 @@ describe("resolveLocation", () => {
     ["/cuba", "cuba", "/cuba"],
     ["/now-and-then/west-bank/", "west-bank", "/now-and-then/west-bank"],
     ["/now-and-then/lebanon/", "lebanon", "/now-and-then/lebanon"],
+    ["/now-and-then/ukraine/", "ukraine", "/now-and-then/ukraine"],
   ])("%s → %s", (pathname, id, basename) => {
     expect(resolveLocation(pathname)).toEqual({ id, basename });
   });
