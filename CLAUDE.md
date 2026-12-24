@@ -47,37 +47,7 @@ modified against HEAD, so timeline work doesn't re-run the Resources page tests.
 
 ---
 
-## Architecture
-
-```
-src/
-├── api/            # Backend integration, 3 modes via adapters/
-│   ├── adapters/   # MockAdapter | LocalBackendAdapter | SupabaseAdapter
-│   ├── sites.ts    # CRUD (mode-agnostic)
-│   └── database.types.ts  # Auto-generated Supabase types
-├── components/     # Feature components (Map/, Timeline/, AdvancedTimeline/,
-│                   #   FilterBar/, SitesTable/, Layout/, Icons/, shared UI)
-├── pages/          # Timeline.tsx — single-page app, only route is "/"
-├── hooks/          # useAppState, useFilteredSites, useWaybackReleases,
-│                   #   useSites, useTimelineData, useDebounce, ...
-├── contexts/       # Animation, Calendar (Gregorian/Islamic), Locale, Theme
-├── config/         # locations (per-place name, map, colors), colorThemes, data.config, wayback, filters, animation
-├── constants/      # layout (BREAKPOINTS, Z_INDEX), timeline, map, statistics
-├── utils/          # formatters (BC/BCE), exporters (CSV/JSON/GeoJSON), validators
-├── services/       # waybackService (ESRI Wayback API client)
-├── i18n/           # en / ar (RTL) / it
-├── types/
-└── data/mockSites.ts   # Site database (source of truth for mock mode & seeds)
-
-database/           # Local PostgreSQL: migrations/, scripts/, seeds/
-server/             # Express backend: controllers/ → services/ → repositories/
-```
-
-### State
-
-Centralized in `useAppState()` (no Redux). `useFilteredSites` for memoized filtering, `useSites`/`useAsyncQuery` for data fetching + caching.
-
-### Backend Modes (env vars only, zero code changes)
+## Backend Modes (env vars only, zero code changes)
 
 | Mode | Env (.env.development) | Notes |
 |------|------------------------|-------|
@@ -89,36 +59,9 @@ Local backend setup: `npm run db:setup` once, then `npm run dev:full` (or `serve
 
 ---
 
-## Data Schema
+## Data
 
-```typescript
-interface Site {
-  id: string;
-  name: string;
-  nameArabic?: string;              // RTL support
-  type: string;                     // mosque | church | archaeological_site | museum | ...
-  yearBuilt: string;                // "1277" or "BCE 800"
-  yearBuiltIslamic?: string;        // "676 AH"
-  coordinates: [number, number];    // [lat, lng]
-  coordinatesApproximate?: boolean; // no building-level source; area/village-level placement
-  status: string;                   // destroyed | severely_damaged | partially_damaged | looted | threatened
-  dateDestroyed?: string;           // ISO "YYYY-MM-DD", or "YYYY-MM" when sources only support the month
-  dateDestroyedIslamic?: string;
-  lastUpdated: string;
-  description: string;
-  historicalSignificance: string;
-  culturalValue: string;
-  verifiedBy: string[];             // UNESCO, Forensic Architecture, ...
-  sources: Source[];                // { title, url, date?, organization? }
-  images?: { before?: string; after?: string; satellite?: string };
-  unescoListed?: boolean;
-  artifactCount?: number;
-  isUnique?: boolean;
-  religiousSignificance?: boolean;
-  communityGatheringPlace?: boolean;
-  historicalEvents?: string[];
-}
-```
+`src/data/mockSites.ts` is the site database: the source of truth for mock mode and for DB seeds.
 
 **BC/BCE dates:** `"BCE 800"` (no month/day). Ordering: 100 BCE < 50 BCE < 1 CE < 2024 CE. Use `parseYearBuilt()` from `src/utils/siteFilters.ts` (returns negative for BCE).
 
@@ -138,15 +81,8 @@ interface Site {
 - Use original Arabic names when available.
 - Evidence-based only (UNESCO, Forensic Architecture, Heritage for Peace); all sources linked and dated.
 - Factual language: "destruction" not "damage"; avoid bias.
-
----
-
-## Common Tasks
-
-**New site:** add to `src/data/mockSites.ts` with sources + Arabic name; run tests.
-**New location:** follow the `add-location` skill (`.claude/skills/add-location/SKILL.md`). In components, use the `brand`/`accent` color tokens, never a flag's hex, and add the `on-dark` class to surfaces that are dark in both themes.
-**New filter:** `src/config/filters.ts` → `src/types/filters.ts` → `src/hooks/useFilteredSites.ts` → `src/components/FilterBar/`.
-**New feature/section:** app is single-page (one route in `App.tsx` → `Timeline`); add UI as a component under `src/components/`, wire i18n in `en.ts`/`ar.ts`/`it.ts`, add tests.
+- Every new site needs dated sources and its Arabic name; every new UI string needs en, ar and it entries.
+- New location: follow the `add-location` skill (`.claude/skills/add-location/SKILL.md`). In components, use the `brand`/`accent` color tokens, never a flag's hex, and add the `on-dark` class to surfaces that are dark in both themes.
 
 ---
 
