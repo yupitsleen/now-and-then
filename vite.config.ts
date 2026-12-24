@@ -80,7 +80,7 @@ export default defineConfig({
         manualChunks: {
           // Vendor chunks - separate large libraries
           'react-vendor': ['react', 'react-dom'],
-          'map-vendor': ['leaflet', 'react-leaflet', 'leaflet.heat'],
+          'map-vendor': ['leaflet', 'react-leaflet'],
           'd3-vendor': ['d3'],
         }
       }

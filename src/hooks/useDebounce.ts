@@ -15,8 +15,7 @@
  * const [searchTerm, setSearchTerm] = useState('');
  * const debouncedSearch = useDebounce(searchTerm, 300);
  *
- * // Only fires API call 300ms after user stops typing
- * const { sites } = useSites({ search: debouncedSearch });
+ * // debouncedSearch updates 300ms after the user stops typing
  * ```
  */
 

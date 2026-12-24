@@ -26,13 +26,8 @@ interface GeoJSONProperties {
   status: string;
   dateDestroyed?: string;
   coordinatesApproximate?: boolean;
-  sourceUrl?: string;
   unescoListed?: boolean;
-  religiousSignificance?: string;
-  architecturalStyle?: string;
   artifactCount?: number;
-  isUnique?: boolean;
-  lastAssessmentDate?: string;
 }
 
 /**
@@ -88,13 +83,8 @@ function siteToGeoJSONFeature(site: Site): GeoJSONFeature {
       status: site.status,
       dateDestroyed: site.dateDestroyed,
       coordinatesApproximate: site.coordinatesApproximate,
-      // sourceUrl: site.sourceUrl, // Property does not exist on current Site type
       unescoListed: site.unescoListed,
-      // religiousSignificance: site.religiousSignificance,
-      // architecturalStyle: site.architecturalStyle,
       artifactCount: site.artifactCount,
-      isUnique: site.isUnique,
-      // lastAssessmentDate: site.lastAssessmentDate,
     },
   };
 }

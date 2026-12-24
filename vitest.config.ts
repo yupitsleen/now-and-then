@@ -41,8 +41,6 @@ export default defineConfig({
         'vite.config.ts',
         'vitest.config.ts',
         'playwright.config.ts',
-        'server/**', // Backend code (separate coverage needed)
-        'database/**',
       ],
       include: ['src/**/*.{ts,tsx}'],
       lines: 80,

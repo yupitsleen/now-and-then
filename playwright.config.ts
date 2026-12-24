@@ -3,7 +3,7 @@ import { defineConfig, devices } from '@playwright/test';
 /**
  * Playwright Configuration for Heritage Tracker
  *
- * Tests run against the Vite dev server with Mock API enabled.
+ * Tests run against the Vite dev server.
  * No backend required - uses mock data from src/data/mockSites.ts
  */
 export default defineConfig({

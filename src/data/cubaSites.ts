@@ -59,8 +59,6 @@ export const cubaSites: Site[] = [
     culturalValue:
       "Home of the image of Our Lady of Charity, patroness of Cuba, and the country's main Catholic pilgrimage site. More than 500 people visited each day before the storm.",
     verifiedBy: ["Catholic News Agency"],
-    religiousSignificance: true,
-    communityGatheringPlace: true,
     sources: [
       {
         organization: "Catholic News Agency / National Catholic Register",

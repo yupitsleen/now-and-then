@@ -24,7 +24,6 @@ export const westBankSites: Site[] = [
     culturalValue:
       "Served the Yasmina and Qaryun quarters of the Old City. Local Muslim tradition holds that Jacob wept here for his son Joseph, and Samaritan tradition places an earlier synagogue on the site.",
     verifiedBy: ["ICOMOS Palestine"],
-    religiousSignificance: true,
     sources: [
       {
         organization: "ICOMOS",
@@ -72,7 +71,6 @@ export const westBankSites: Site[] = [
     culturalValue:
       "Its turquoise dome is a landmark of the Old City. The Nablus municipality describes it as a historical mosque and an important heritage landmark.",
     verifiedBy: ["Agence France-Presse"],
-    religiousSignificance: true,
     sources: [
       {
         organization: "Agence France-Presse / Al-Monitor",

@@ -24,8 +24,6 @@ export const lebanonSites: Site[] = [
     culturalValue:
       "The church of the village's Melkite community, serving about 30 families. After the strike, Mass moved to a small underground room beside the ruins.",
     verifiedBy: ["NPR", "Associated Press"],
-    religiousSignificance: true,
-    communityGatheringPlace: true,
     sources: [
       {
         organization: "NPR",
