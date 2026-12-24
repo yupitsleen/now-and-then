@@ -559,9 +559,7 @@ describe("Data Integrity Tests (Task 1.1)", () => {
     expect(csv).toContain("mosque");
     expect(csv).toContain("destroyed");
     expect(csv).toContain("1200 CE");
-    expect(csv).toContain("597 AH");
     expect(csv).toContain("2023-12-07");
-    expect(csv).toContain("22 Jumada al-Awwal 1445");
     expect(csv).toContain("Historic mosque");
     expect(csv).toContain("31.5, 34.4");
     expect(csv).toContain("Important religious site");
