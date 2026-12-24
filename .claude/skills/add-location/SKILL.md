@@ -44,7 +44,7 @@ The id is the URL segment: lowercase, hyphenated (`west-bank`).
 |---|---|
 | `src/data/<name>Sites.ts` | New `Site[]`; copy the shape of `lebanonSites.ts` |
 | `src/data/locationSites.ts` | Import and entry |
-| `src/config/locations.ts` | Name in en/ar/it, maps, `defaultDates` (null bounds unless sites outside a window should start hidden), colors |
+| `src/config/locations.ts` | Name, maps, `defaultDates` (null bounds unless sites outside a window should start hidden), colors |
 | `src/components/Icons/FlagIcon.tsx` | SVG flag in a 60x30 box; reuse a shared one if the flag is the same |
 | `scripts/check-links.mjs` | Import and add to `sites` |
 | `.github/workflows/deploy.yml` | Add to `mkdir` and add a `cp` line. **Nothing fails if you forget; the page just 404s in production.** |

@@ -65,11 +65,11 @@ modified against HEAD, so timeline work doesn't re-run the Resources page tests.
 
 ### Cultural Sensitivity
 
-- English primary; Arabic (RTL) and Italian translations in `src/i18n/`.
+- English everywhere; Arabic (RTL) on Gaza only. Both live in `src/i18n/`.
 - Use original Arabic names when available.
 - Evidence-based only (UNESCO, Forensic Architecture, Heritage for Peace); all sources linked and dated.
 - Factual language: "destruction" not "damage"; avoid bias.
-- Every new site needs dated sources and its Arabic name; every new UI string needs en, ar and it entries.
+- Every new site needs dated sources, and its Arabic name where Arabic is used; every new UI string needs en and ar entries.
 - New location: follow the `add-location` skill (`.claude/skills/add-location/SKILL.md`). In components, use the `brand`/`accent` color tokens, never a flag's hex, and add the `on-dark` class to surfaces that are dark in both themes.
 
 ---

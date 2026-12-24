@@ -1,7 +1,6 @@
 import type { LocaleCode, Translations, TranslationKey } from "../types/i18n";
 import { en } from "./en";
 import { ar } from "./ar";
-import { it } from "./it";
 import { logger } from "../utils/logger";
 
 /**
@@ -12,7 +11,6 @@ import { logger } from "../utils/logger";
 export const TRANSLATIONS: Record<LocaleCode, Translations> = {
   en,
   ar,
-  it,
 };
 
 /**
