@@ -26,7 +26,7 @@ export function TableHeader({
   const translate = useTranslation();
 
   return (
-    <thead className="sticky top-0 z-10 bg-gradient-to-r from-gray-800 to-gray-900 text-white">
+    <thead className="on-dark sticky top-0 z-10 bg-gradient-to-r from-gray-800 to-gray-900 text-white">
       <tr>
         {visibleColumns.has("type") && (
           <th

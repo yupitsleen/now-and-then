@@ -17,7 +17,8 @@ concurrency:
 
 jobs:
   build:
-    runs-on: ubuntu-latest
+    # ponytail: pinned because Playwright's Chromium doesn't support ubuntu-latest (26.04) yet; unpin after a Playwright upgrade
+    runs-on: ubuntu-24.04
     steps:
       - name: Checkout
         uses: actions/checkout@v4
@@ -86,9 +87,17 @@ jobs:
       - name: Setup Pages
         uses: actions/configure-pages@v5
 
-      # Site lives at <pages-root>/gaza/ so the public URL is now-and-then/gaza
-      - name: Nest build under gaza/
-        run: mkdir -p site/gaza && cp -r dist/. site/gaza/
+      # The build lives at <pages-root>/gaza/ so the public URL is now-and-then/gaza.
+      # Every other location only needs index.html: its assets load from gaza/, and the
+      # app picks the location from the URL (see src/config/locations.ts).
+      - name: Nest build under gaza/ and add the other locations
+        run: |
+          mkdir -p site/gaza site/west-bank site/lebanon site/cuba site/ukraine
+          cp -r dist/. site/gaza/
+          cp dist/index.html site/west-bank/
+          cp dist/index.html site/lebanon/
+          cp dist/index.html site/cuba/
+          cp dist/index.html site/ukraine/
 
       - name: Upload artifact
         uses: actions/upload-pages-artifact@v3

@@ -1,7 +1,7 @@
 import { useMemo, memo } from "react";
 import { MapContainer } from "react-leaflet";
 import type { Site } from "../../types";
-import { GAZA_CENTER, DEFAULT_ZOOM } from "../../constants/map";
+import { LOCATION } from "../../config/locations";
 import { useMapGlow } from "../../hooks/useMapGlow";
 import { useAnimation } from "../../contexts/AnimationContext";
 import { MapCenterHandler, ZoomLogger, ScrollWheelHandler, MapResizeHandler } from "./MapHelperComponents";
@@ -19,7 +19,7 @@ interface HeritageMapProps {
 }
 
 /**
- * Interactive map displaying heritage sites in Gaza
+ * Interactive map displaying heritage sites for the current location
  * Automatically switches between English/Arabic tiles based on browser language
  * Phase 2: Includes MapGlowLayer for "Dimming Gaza" effect
  *
@@ -48,8 +48,8 @@ export const HeritageMap = memo(function HeritageMap({
   return (
     <div className="relative h-full bg-white/90 backdrop-blur-sm">
       <MapContainer
-        center={GAZA_CENTER}
-        zoom={DEFAULT_ZOOM}
+        center={LOCATION.center}
+        zoom={LOCATION.zoom}
         className="h-full w-full"
         scrollWheelZoom={false}
       >

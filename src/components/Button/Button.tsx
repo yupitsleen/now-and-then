@@ -1,27 +1,8 @@
 import type { ButtonHTMLAttributes, ReactNode } from "react";
 import { useTheme } from "../../contexts/ThemeContext";
-import { COLORS, PALESTINIAN_FLAG, SUBDUED_COLORS } from "../../config/colorThemes";
 
 export type ButtonVariant = "primary" | "secondary" | "danger" | "ghost";
 export type ButtonSize = "xs" | "sm" | "md" | "lg";
-
-/**
- * Get active state classes for toggle buttons
- */
-function getActiveClasses(isDark: boolean): string {
-  return isDark
-    ? `bg-[${SUBDUED_COLORS.GREEN_DARK}] text-white border-[${SUBDUED_COLORS.GREEN_DARK}]`
-    : `bg-[${SUBDUED_COLORS.GREEN_LIGHT}] text-white border-[${SUBDUED_COLORS.GREEN_LIGHT}]`;
-}
-
-/**
- * Get active state hover classes
- */
-function getActiveHoverClasses(isDark: boolean): string {
-  return isDark
-    ? `hover:bg-[${SUBDUED_COLORS.GREEN_DARK_HOVER}] hover:shadow-lg`
-    : `hover:bg-[${SUBDUED_COLORS.GREEN_LIGHT_HOVER}] hover:shadow-lg`;
-}
 
 /**
  * Get text color based on theme and context
@@ -37,15 +18,14 @@ function getVariantClasses(variant: ButtonVariant, isDark: boolean, textColor: s
   const variants: Record<ButtonVariant, string> = {
     primary: isDark
       ? `bg-transparent text-gray-300 border-gray-600 hover:bg-brand hover:text-white hover:border-brand hover:shadow-lg active:opacity-80`
-      : `bg-transparent ${textColor} border-gray-400 hover:bg-[${COLORS.FLAG_GREEN_HOVER}] hover:text-black hover:border-brand hover:shadow-lg active:opacity-80`,
+      : `bg-transparent ${textColor} border-gray-400 hover:bg-brand hover:text-white hover:border-brand hover:shadow-lg active:opacity-80`,
 
     secondary: isDark
       ? "bg-transparent text-gray-300 border-gray-600 hover:bg-gray-600 hover:text-white hover:border-gray-500 hover:shadow-lg active:opacity-80"
       : `bg-transparent ${textColor} border-gray-800 hover:bg-gray-700 hover:text-white hover:border-gray-700 hover:shadow-lg active:opacity-80`,
 
-    danger: isDark
-      ? `bg-[${PALESTINIAN_FLAG.RED}] text-white border-[${PALESTINIAN_FLAG.RED}] hover:bg-red-700 hover:border-red-700 hover:shadow-lg active:opacity-80`
-      : `bg-[${PALESTINIAN_FLAG.RED}] text-white border-[${PALESTINIAN_FLAG.RED}] hover:bg-red-700 hover:border-red-700 hover:shadow-lg active:opacity-80`,
+    danger:
+      "bg-accent text-white border-accent hover:bg-red-700 hover:border-red-700 hover:shadow-lg active:opacity-80",
 
     ghost: isDark
       ? "bg-transparent hover:bg-gray-700 text-gray-300 border-gray-600 hover:opacity-90"
@@ -66,7 +46,7 @@ export interface ButtonProps extends ButtonHTMLAttributes<HTMLButtonElement> {
   fullWidth?: boolean;
   /** Icon to show before text (optional) */
   icon?: ReactNode;
-  /** Active/toggled state - shows subdued green background for toggles */
+  /** Active/toggled state - shows muted brand background for toggles */
   active?: boolean;
   /** Use light (white) text in light mode - for dark backgrounds like header */
   lightText?: boolean;
@@ -124,10 +104,14 @@ export function Button({
 
   // Disabled state (overrides all variants)
   if (disabled) {
+    // Must recede in both themes: a light fill on a dark panel reads as the active button.
+    const disabledClasses = isDark
+      ? "bg-transparent text-gray-600 border-gray-800"
+      : "bg-gray-300 text-gray-500";
     return (
       <button
         disabled
-        className={`${baseClasses} bg-gray-300 text-gray-500 cursor-not-allowed shadow-none ${className}`}
+        className={`${baseClasses} ${disabledClasses} cursor-not-allowed shadow-none ${className}`}
         {...props}
       >
         {icon && <span className="flex-shrink-0">{icon}</span>}
@@ -138,15 +122,14 @@ export function Button({
 
   // Calculate classes using helper functions
   const textColor = getTextColor(isDark, lightText);
-  const activeClasses = active ? getActiveClasses(isDark) : "";
   const variantClasses = active
-    ? getActiveHoverClasses(isDark)
+    ? "bg-brand-muted text-white border-brand-muted hover:bg-brand hover:shadow-lg"
     : getVariantClasses(variant, isDark, textColor);
 
   return (
     <button
       disabled={disabled}
-      className={`${baseClasses} ${activeClasses} ${variantClasses} ${className}`}
+      className={`${baseClasses} ${variantClasses} ${className}`}
       {...props}
     >
       {icon && <span className="flex-shrink-0">{icon}</span>}

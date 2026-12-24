@@ -79,7 +79,7 @@ export function Pagination({
               disabled={isLoading}
               className={`px-3 py-1 rounded border transition-colors ${
                 pageNum === currentPage
-                  ? 'bg-palestine-red text-white border-palestine-red'
+                  ? 'bg-accent text-white border-accent'
                   : 'border-gray-300 hover:bg-gray-100 disabled:opacity-50'
               }`}
               aria-label={`${translate("pagination.goToPage")} ${pageNum}`}

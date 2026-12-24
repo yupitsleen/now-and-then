@@ -1,3 +1,4 @@
+import { COLORS } from "../config/colorThemes";
 import { select, type Selection } from "d3-selection";
 import type { ScaleTime } from "d3";
 import { axisBottom } from "d3-axis";
@@ -134,12 +135,23 @@ const AXIS_LABEL_PX = 70;
 
 /**
  * How many axis labels a chart this wide can hold without them colliding —
- * ~70px each, never fewer than two (one label reads as a broken axis). It's a
- * hint: d3 snaps it to a nice month cadence (1/2/3/6), so a smaller number just
- * asks for a coarser one.
+ * ~70px each, never fewer than two (one label reads as a broken axis).
  */
 export function axisTickCount(axisWidth: number): number {
   return Math.max(2, Math.floor(axisWidth / AXIS_LABEL_PX));
+}
+
+/**
+ * The count to request so that the labels fit. d3 treats it as a hint and snaps
+ * to the nearest cadence, which over a few years means quarterly ticks where only
+ * half would fit, so ask for fewer until the ticks it returns do.
+ */
+export function fittedTickCount(scale: ScaleTime<number, number>): number {
+  const [rangeStart, rangeEnd] = scale.range();
+  const max = axisTickCount(Math.abs(rangeEnd - rangeStart));
+  let count = max;
+  while (count > 2 && scale.ticks(count).length > max) count--;
+  return count;
 }
 
 /**
@@ -160,8 +172,8 @@ export const DEFAULT_TIMELINE_CONFIG: TimelineConfig = {
     axis: "#525252",
     axisLine: "#d4d4d4",
     axisDomain: "#a3a3a3",
-    eventMarker: "#ed3039", // Palestinian flag red (default)
-    scrubberLine: "#009639", // Palestinian flag green
+    eventMarker: COLORS.ACCENT,
+    scrubberLine: COLORS.BRAND,
   },
 };
 
@@ -242,17 +254,19 @@ export class D3TimelineRenderer {
     // tickSizeOuter(0): the domain path otherwise ends in a bare downward stub
     // at each end, which reads as the axis breaking off mid-render
     // Thin the labels to the chart's width so "MMM YYYY" ticks don't collide
-    // when the timeline is narrow — see axisTickCount.
-    const [rangeStart, rangeEnd] = this.timeScale.range();
+    // — see fittedTickCount.
+    const tickCount = fittedTickCount(this.timeScale);
+
+    // Ticks closer than a month would all read "May 2022", so label the days.
+    const [firstDate, lastDate] = this.timeScale.domain();
+    const daysPerTick = (lastDate.getTime() - firstDate.getTime()) / 86_400_000 / tickCount;
+    const formatTick = utcFormat(daysPerTick < 28 ? "%b %d" : "%b %Y");
 
     const xAxis = axisBottom(this.timeScale)
-      .ticks(axisTickCount(Math.abs(rangeEnd - rangeStart)))
+      .ticks(tickCount)
       .tickSizeInner(MONTH_LANE_H + 3)
       .tickSizeOuter(0)
-      .tickFormat((d) => {
-        const date = d as Date;
-        return utcFormat("%b %Y")(date);
-      });
+      .tickFormat((d) => formatTick(d as Date));
 
     const axisGroup = this.svg
       .append("g")
@@ -362,7 +376,7 @@ export class D3TimelineRenderer {
       // No outline on solid dots — placement already keeps them apart, so a
       // stroke on every one only smears the dense columns.
       .attr("stroke", (d) =>
-        isHighlighted(d) ? "#009639" : this.isMonthOnly(d.event) ? "#eab308" : "none"
+        isHighlighted(d) ? COLORS.BRAND : this.isMonthOnly(d.event) ? "#eab308" : "none"
       )
       .attr("stroke-width", (d) => (isHighlighted(d) ? 2 : this.isMonthOnly(d.event) ? 1.25 : 0))
       .style("cursor", "pointer")

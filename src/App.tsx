@@ -5,12 +5,11 @@ import { LocaleProvider } from "./contexts/LocaleContext";
 import { ErrorBoundary } from "./components/ErrorBoundary/ErrorBoundary";
 import { ScrollToTop } from "./components/ScrollToTop";
 import { Timeline } from "./pages/Timeline";
+import { BASENAME } from "./config/locations";
 
 export function App() {
-  const basename = import.meta.env.PROD ? "/now-and-then/gaza" : "";
-
   return (
-    <BrowserRouter basename={basename}>
+    <BrowserRouter basename={BASENAME}>
       <ScrollToTop />
       <LocaleProvider>
         <ThemeProvider>

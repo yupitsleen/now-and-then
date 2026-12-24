@@ -2,12 +2,10 @@ import { memo, useEffect } from "react";
 import { MapContainer, TileLayer, CircleMarker, useMap } from "react-leaflet";
 import type { Site } from "../../types";
 import { useTileConfig } from "../../hooks/useTileConfig";
+import { LOCATION } from "../../config/locations";
 import { useTheme } from "../../contexts/ThemeContext";
 import "leaflet/dist/leaflet.css";
 
-// ponytail: shifted east from GAZA_CENTER to reduce sea; zoom 8.5 fits full strip
-const MINIMAP_CENTER: [number, number] = [31.40, 34.40];
-const MINI_MAP_ZOOM = 8.5;
 const LIGHT_FILTER = "grayscale(1) brightness(1.05) contrast(0.9)";
 const DARK_FILTER = "grayscale(1) invert(1) hue-rotate(180deg) brightness(0.95) contrast(0.9)";
 
@@ -41,7 +39,7 @@ function TileFilter({ isDark }: { isDark: boolean }): null {
 }
 
 /**
- * Small, non-interactive overview map showing Gaza with a single marker
+ * Small, non-interactive overview map showing the location with a single marker
  * for the currently highlighted site.
  */
 export const MiniMap = memo(function MiniMap({ highlightedSite }: MiniMapProps) {
@@ -50,8 +48,8 @@ export const MiniMap = memo(function MiniMap({ highlightedSite }: MiniMapProps) 
 
   return (
     <MapContainer
-      center={MINIMAP_CENTER}
-      zoom={MINI_MAP_ZOOM}
+      center={LOCATION.miniMap.center}
+      zoom={LOCATION.miniMap.zoom}
       scrollWheelZoom={false}
       dragging={false}
       zoomControl={false}

@@ -1,13 +1,15 @@
 import type { ReactNode } from "react";
 import { useTheme } from "../../contexts/ThemeContext";
-import { useTranslation } from "../../contexts/LocaleContext";
+import { useLocale } from "../../contexts/LocaleContext";
+import { LOCATION } from "../../config/locations";
 import { useNavigate } from "react-router-dom";
 import { Z_INDEX } from "../../constants/layout";
+import { LocationPicker } from "./LocationPicker";
 import logo from "../../assets/HeritageTrackerLogo.png";
 
 /**
  * Application header: a single left-aligned lockup — logo, place, then the
- * framing. Black background with Palestinian flag colors.
+ * framing. Black background with the location's flag colors.
  */
 export function AppHeader({
   leading,
@@ -24,7 +26,8 @@ export function AppHeader({
   centered?: boolean;
 }) {
   const { isDark } = useTheme();
-  const t = useTranslation();
+  const { t, locale } = useLocale();
+  const place = LOCATION.name[locale];
   const navigate = useNavigate();
 
   // ponytail: split on "&" — every locale keeps the latin "Then & Now".
@@ -38,7 +41,7 @@ export function AppHeader({
       style={{ zIndex: Z_INDEX.STICKY }}
       dir="ltr"
     >
-      <header className="relative h-10 bg-[#121212] text-[#fefefe] shadow-lg">
+      <header className="on-dark relative h-10 bg-[#121212] text-[#fefefe] shadow-lg">
         {/* Top-left square slot — absolute so it never shifts the lockup. */}
         {leading && <div className="absolute inset-y-0 left-0">{leading}</div>}
 
@@ -57,19 +60,23 @@ export function AppHeader({
               readers to run the words together — name the heading explicitly. */}
           <h1
             className="flex items-center gap-3 leading-none"
-            aria-label={`${t("header.location")} ${t("header.title")}`}
+            aria-label={`${place} ${t("header.title")}`}
           >
             <span className="text-xl font-bold uppercase tracking-[-0.01em]">
-              {t("header.location")}
+              {place}
             </span>
             <span className="h-4 w-px bg-[#fefefe]/25" aria-hidden="true" />
             <span className="text-[15px] font-medium tracking-wide">
               <span className="text-brand">{then.trim()}</span>
               <span className="text-[#fefefe]/60"> &amp; </span>
-              <span className="text-flag-red">{now?.trim()}</span>
+              <span className="text-accent">{now?.trim()}</span>
             </span>
           </h1>
         </button>
+
+        <div className="absolute inset-y-0 right-0">
+          <LocationPicker compact={centered} />
+        </div>
       </header>
     </div>
   );

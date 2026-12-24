@@ -30,7 +30,7 @@ function UnicodeIcon({
         display: 'inline-flex',
         alignItems: 'center',
         justifyContent: 'center',
-        color: COLORS.FLAG_RED,
+        color: COLORS.ACCENT,
       }}
       {...props}
     >
@@ -62,7 +62,7 @@ export function SiteTypeIcon({
     if (IconComponent) {
       return (
         <IconComponent
-          className={`${className} !text-flag-red`}
+          className={`${className} !text-accent`}
           aria-label={typeConfig.label}
           role="img"
         />

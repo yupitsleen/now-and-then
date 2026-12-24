@@ -83,15 +83,10 @@ export function useThemeClasses() {
     },
 
     /**
-     * Palestinian flag theme colors (muted in dark mode)
+     * Location flag colors (muted in dark mode)
      */
     flag: {
-      /** Background colors for Palestinian flag red */
-      redBg: isDark ? "bg-[#8b2a30]" : "bg-flag-red",
-      /** Background colors for Palestinian flag green */
-      greenBg: isDark ? "bg-[#2d5a38]" : "bg-brand",
-      /** Hover state for green buttons */
-      greenHover: isDark ? "hover:bg-[#244a2e]" : "hover:bg-brand-hover",
+      brandBg: isDark ? "bg-brand-muted" : "bg-brand",
     },
 
     /**
@@ -235,7 +230,7 @@ export function useThemeClasses() {
      */
     stats: {
       /** Red accent for destruction statistics (dark mode only) */
-      destructionNumber: isDark ? `text-flag-red` : "text-black",
+      destructionNumber: isDark ? `text-accent` : "text-black",
       /** Green accent for heritage statistics (dark mode only) */
       heritageNumber: isDark ? `text-brand` : "text-black",
       /** Orange accent for cultural institution statistics (dark mode only) */

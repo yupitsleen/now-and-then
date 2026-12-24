@@ -1,1 +1,1 @@
-export { PalestinianFlagTriangle } from './PalestinianFlagTriangle';
+export { FlagTriangle } from './FlagTriangle';

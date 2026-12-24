@@ -114,7 +114,8 @@ jobs:
           retention-days: 7
 
   e2e-tests:
-    runs-on: ubuntu-latest
+    # ponytail: pinned because Playwright's Chromium doesn't support ubuntu-latest (26.04) yet; unpin after a Playwright upgrade
+    runs-on: ubuntu-24.04
     needs: test-and-build
     if: success()
     steps:
