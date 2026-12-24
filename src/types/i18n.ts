@@ -178,7 +178,6 @@ export interface Translations {
     yearBuilt: string;
     dateDestroyed: string;
     location: string;
-    verifiedBy: string;
     compact: string;
     expanded: string;
     mobile: string;
@@ -190,15 +189,10 @@ export interface Translations {
     export: string;
     siteName: string;
     destructionDate: string;
-    destructionDateGregorian: string;
-    destructionDateIslamic: string;
     surveyDate: string;
-    builtGregorian: string;
-    builtIslamic: string;
     showing: string;
     site: string;
     sites: string;
-    islamic: string;
     description: string;
     coordinates: string;
     sources: string;
@@ -206,7 +200,6 @@ export interface Translations {
     tooltipDashboard: string;
     tooltipDataPage: string;
     lastUpdated: string;
-    showIslamicDates: string;
   };
 
   /** Filter bar */

@@ -15,12 +15,9 @@ export type CSVColumnId =
   | "type"
   | "status"
   | "yearBuilt"
-  | "yearBuiltIslamic"
   | "dateDestroyed"
-  | "dateDestroyedIslamic"
   | "description"
   | "coordinates"
-  | "verifiedBy"
   | "historicalSignificance"
   | "culturalValue";
 

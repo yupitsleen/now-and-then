@@ -72,7 +72,6 @@ const createTestSites = (): Site[] => [
     description: "Historic mosque",
     historicalSignificance: "High",
     culturalValue: "High",
-    verifiedBy: ["UNESCO"],
     sources: [],
   },
   {
@@ -87,7 +86,6 @@ const createTestSites = (): Site[] => [
     description: "Ancient church",
     historicalSignificance: "High",
     culturalValue: "High",
-    verifiedBy: ["UNESCO"],
     sources: [],
   },
   {
@@ -102,7 +100,6 @@ const createTestSites = (): Site[] => [
     description: "Modern museum",
     historicalSignificance: "Medium",
     culturalValue: "Medium",
-    verifiedBy: ["Forensic Architecture"],
     sources: [],
   },
 ];

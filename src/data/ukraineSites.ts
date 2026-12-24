@@ -13,7 +13,6 @@ export const ukraineSites: Site[] = [
     status: "destroyed",
     // The day the obelisk fell. The soldier statue had already fallen by August 10
     dateDestroyed: "2014-08-21",
-    dateDestroyedIslamic: "25 Shawwal 1435 AH",
     lastUpdated: "2026-12-23",
     description:
       "Second World War memorial on a hilltop in Donetsk Oblast, fought over by Ukrainian forces and Russian-backed separatists in the summer of 2014. By August 10 its nine-meter statue of a soldier had fallen, and the carved pylons were badly damaged. On August 21 artillery fire brought down the 36-meter obelisk. Ukrainian reports that day did not say who fired; Russia's defense ministry blames Ukrainian shelling. Russia, which occupies the area, opened a rebuilt memorial on September 8, 2022, adding images of separatist commanders.",
@@ -21,7 +20,6 @@ export const ukraineSites: Site[] = [
       "Commemorated the Soviet capture of the hill from German forces in 1943, after battles that killed many thousands. The hill, 277 meters high, overlooks the road from Donetsk to Luhansk and Russia, which made it a military position again in 2014.",
     culturalValue:
       "One of the best-known war memorials of the Donbas, paid for in part by young people from nearby towns who gave their weekend wages.",
-    verifiedBy: ["TSN", "Censor.NET"],
     sources: [
       {
         organization: "TSN",
@@ -80,7 +78,6 @@ export const ukraineSites: Site[] = [
     status: "heavily-damaged",
     // The director was phoned at 22:50 and prosecutors say 23:30, so May 6, not the "May 7" of some reports
     dateDestroyed: "2022-05-06",
-    dateDestroyedIslamic: "5 Shawwal 1443 AH",
     lastUpdated: "2026-12-23",
     description:
       "Museum in the village of Skovorodynivka, Kharkiv Oblast, dedicated to the philosopher Hryhorii Skovoroda. A Russian missile hit it late on May 6, 2022. The roof and ceilings were lost and fire gutted the building, leaving only the walls. The director's son, who was guarding it, was injured. The most valuable exhibits had been moved to safety. Ukrainian prosecutors say the museum was targeted deliberately and have charged a Russian general; Russia's defense ministry confirmed strikes in the area that day. A drone damaged the shelter built over the ruins on May 12, 2026.",
@@ -88,7 +85,6 @@ export const ukraineSites: Site[] = [
       "An 18th-century building on the estate of the Kovalivsky family, where Skovoroda spent his last years and died in 1794. It was a school before it became the museum in 1972.",
     culturalValue:
       "The main museum of one of Ukraine's most important thinkers, whose grave is nearby. It was hit in the year of his 300th birthday. His statue survived the fire and became a symbol of resilience.",
-    verifiedBy: ["Suspilne", "Prosecutor General's Office of Ukraine"],
     sources: [
       {
         organization: "Suspilne",

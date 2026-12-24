@@ -150,14 +150,6 @@ export function TableRow({
           {displayDestructionDate ? formatDateStandard(displayDestructionDate) : translate("common.unknown")}
         </td>
       )}
-      {visibleColumns.has("dateDestroyedIslamic") && (
-        <td className={`${COMPACT_TABLE.cellX} ${COMPACT_TABLE.cellY} ${COMPACT_TABLE.text} ${t.text.subheading}`}>
-          {displayDestructionDate
-            ? (site.dateDestroyedIslamic || translate("common.na"))
-            : translate("common.unknown")
-          }
-        </td>
-      )}
       {visibleColumns.has("sourceAssessmentDate") && (
         <td className={`${COMPACT_TABLE.cellX} ${COMPACT_TABLE.cellY} ${COMPACT_TABLE.text} ${t.text.subheading}`}>
           {formatDateStandard(site.sourceAssessmentDate)}
@@ -165,11 +157,6 @@ export function TableRow({
       )}
       {visibleColumns.has("yearBuilt") && (
         <td className={`${COMPACT_TABLE.cellX} ${COMPACT_TABLE.cellY} ${COMPACT_TABLE.text} ${t.text.subheading}`}>{site.yearBuilt}</td>
-      )}
-      {visibleColumns.has("yearBuiltIslamic") && (
-        <td className={`${COMPACT_TABLE.cellX} ${COMPACT_TABLE.cellY} ${COMPACT_TABLE.text} ${t.text.subheading}`}>
-          {site.yearBuiltIslamic || "-"}
-        </td>
       )}
       {visibleColumns.has("lastUpdated") && (
         <td className={`${COMPACT_TABLE.cellX} ${COMPACT_TABLE.cellY} ${COMPACT_TABLE.text} ${t.text.subheading}`}>

@@ -3,7 +3,6 @@ import { render, cleanup } from "@testing-library/react";
 import { BrowserRouter } from "react-router-dom";
 import { ThemeProvider } from "../contexts/ThemeContext";
 import { LocaleProvider } from "../contexts/LocaleContext";
-import { CalendarProvider } from "../contexts/CalendarContext";
 import { AnimationProvider } from "../contexts/AnimationContext";
 import { mockSites } from "../data/mockSites";
 
@@ -59,9 +58,7 @@ describe("Dark Mode - Component Rendering", () => {
           <BrowserRouter>
             <LocaleProvider>
               <ThemeProvider>
-                <CalendarProvider>
                   <AnimationProvider sites={mockSites}>{element()}</AnimationProvider>
-                </CalendarProvider>
               </ThemeProvider>
             </LocaleProvider>
           </BrowserRouter>

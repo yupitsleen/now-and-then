@@ -30,7 +30,6 @@ const mockSites: Site[] = [
     description: "Historic mosque",
     historicalSignificance: "Ancient mosque",
     culturalValue: "High value",
-    verifiedBy: ["UNESCO"],
     sources: [],
   },
   {
@@ -45,7 +44,6 @@ const mockSites: Site[] = [
     description: "Ancient church",
     historicalSignificance: "Historic church",
     culturalValue: "High value",
-    verifiedBy: ["UNESCO"],
     sources: [],
   },
 ];

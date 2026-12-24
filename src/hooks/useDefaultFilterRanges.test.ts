@@ -19,7 +19,6 @@ describe("useDefaultFilterRanges", () => {
           description: "Test",
           historicalSignificance: "Test",
           culturalValue: "Test",
-          verifiedBy: [],
           sources: [],
         },
         {
@@ -34,7 +33,6 @@ describe("useDefaultFilterRanges", () => {
           description: "Test",
           historicalSignificance: "Test",
           culturalValue: "Test",
-          verifiedBy: [],
           sources: [],
         },
       ];
@@ -62,7 +60,6 @@ describe("useDefaultFilterRanges", () => {
           description: "Test",
           historicalSignificance: "Test",
           culturalValue: "Test",
-          verifiedBy: [],
           sources: [],
         },
       ];
@@ -99,7 +96,6 @@ describe("useDefaultFilterRanges", () => {
           description: "Test",
           historicalSignificance: "Test",
           culturalValue: "Test",
-          verifiedBy: [],
           sources: [],
         },
         {
@@ -113,7 +109,6 @@ describe("useDefaultFilterRanges", () => {
           description: "Test",
           historicalSignificance: "Test",
           culturalValue: "Test",
-          verifiedBy: [],
           sources: [],
         },
       ];
@@ -138,7 +133,6 @@ describe("useDefaultFilterRanges", () => {
           description: "Test",
           historicalSignificance: "Test",
           culturalValue: "Test",
-          verifiedBy: [],
           sources: [],
         },
         {
@@ -152,7 +146,6 @@ describe("useDefaultFilterRanges", () => {
           description: "Test",
           historicalSignificance: "Test",
           culturalValue: "Test",
-          verifiedBy: [],
           sources: [],
         },
       ];
@@ -176,7 +169,6 @@ describe("useDefaultFilterRanges", () => {
           description: "Test",
           historicalSignificance: "Test",
           culturalValue: "Test",
-          verifiedBy: [],
           sources: [],
         },
       ];
@@ -206,7 +198,6 @@ describe("useDefaultFilterRanges", () => {
           description: "Test",
           historicalSignificance: "Test",
           culturalValue: "Test",
-          verifiedBy: [],
           sources: [],
         },
       ];

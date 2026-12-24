@@ -17,7 +17,6 @@ describe("useDefaultYearRange", () => {
       historicalSignificance: "High",
       culturalValue: "High",
       sources: [],
-      verifiedBy: [],
     },
     {
       id: "2",
@@ -31,7 +30,6 @@ describe("useDefaultYearRange", () => {
       historicalSignificance: "Medium",
       culturalValue: "Medium",
       sources: [],
-      verifiedBy: [],
     },
   ];
 

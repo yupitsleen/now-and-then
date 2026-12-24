@@ -36,7 +36,6 @@ describe('useFilteredSites', () => {
     description: 'Test description',
     historicalSignificance: 'Test significance',
     culturalValue: 'Test value',
-    verifiedBy: ['UNESCO'],
     sources: [],
     ...overrides,
   });

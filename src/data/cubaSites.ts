@@ -18,7 +18,6 @@ export const cubaSites: Site[] = [
       "Built in 1880 as a warehouse and remodeled into a hotel in 1933. It was rebuilt behind its original street facades and reopened in 2005 as a 96-room luxury hotel.",
     culturalValue:
       "A landmark of the Paseo del Prado whose Aires Libres terrace was a cultural gathering place in the 20th century. The blast also damaged the neighboring Martí Theater, Calvary Baptist Church and Capitol.",
-    verifiedBy: ["Associated Press"],
     sources: [
       {
         organization: "Associated Press / PBS NewsHour",
@@ -58,7 +57,6 @@ export const cubaSites: Site[] = [
       "The present church was inaugurated in September 1927, after the old shrine collapsed in 1906, and was made a basilica in 1977. Popes Benedict XVI and Francis visited in 2012 and 2015.",
     culturalValue:
       "Home of the image of Our Lady of Charity, patroness of Cuba, and the country's main Catholic pilgrimage site. More than 500 people visited each day before the storm.",
-    verifiedBy: ["Catholic News Agency"],
     sources: [
       {
         organization: "Catholic News Agency / National Catholic Register",

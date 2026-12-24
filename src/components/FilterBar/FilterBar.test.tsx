@@ -2,7 +2,6 @@ import { describe, it, expect, vi } from "vitest";
 import { userEvent } from "@testing-library/user-event";
 import { renderWithTheme, screen } from "../../test-utils/renderWithTheme";
 import { FilterBar } from "./FilterBar";
-import { CalendarProvider } from "../../contexts/CalendarContext";
 import type { Site, FilterState } from "../../types";
 
 describe("FilterBar", () => {
@@ -25,9 +24,7 @@ describe("FilterBar", () => {
 
   it("renders without crashing", () => {
     const { container } = renderWithTheme(
-      <CalendarProvider>
         <FilterBar {...mockProps} />
-      </CalendarProvider>
     );
     expect(container).toBeInTheDocument();
   });
@@ -46,7 +43,6 @@ describe("FilterBar", () => {
         historicalSignificance: "High",
         culturalValue: "High",
         sources: [],
-        verifiedBy: [],
       },
       {
         id: "2",
@@ -60,7 +56,6 @@ describe("FilterBar", () => {
         historicalSignificance: "High",
         culturalValue: "High",
         sources: [],
-        verifiedBy: [],
       },
       {
         id: "3",
@@ -74,15 +69,12 @@ describe("FilterBar", () => {
         historicalSignificance: "Medium",
         culturalValue: "Medium",
         sources: [],
-        verifiedBy: [],
       },
     ];
 
     it("calculates destruction date range from sites data", () => {
       renderWithTheme(
-        <CalendarProvider>
           <FilterBar {...mockProps} sites={mockSites} />
-        </CalendarProvider>
       );
 
       // Check that the destruction date filter button exists
@@ -92,9 +84,7 @@ describe("FilterBar", () => {
 
     it("calculates year built range from sites data", () => {
       renderWithTheme(
-        <CalendarProvider>
           <FilterBar {...mockProps} sites={mockSites} />
-        </CalendarProvider>
       );
 
       // Year Built Range label should be visible (using getAllByText since it appears in multiple places)
@@ -104,9 +94,7 @@ describe("FilterBar", () => {
 
     it("handles empty sites array gracefully", () => {
       const { container } = renderWithTheme(
-        <CalendarProvider>
           <FilterBar {...mockProps} sites={[]} />
-        </CalendarProvider>
       );
       expect(container).toBeInTheDocument();
     });
@@ -124,14 +112,11 @@ describe("FilterBar", () => {
           historicalSignificance: "High",
           culturalValue: "High",
           sources: [],
-          verifiedBy: [],
         },
       ];
 
       const { container } = renderWithTheme(
-        <CalendarProvider>
           <FilterBar {...mockProps} sites={sitesWithoutDates} />
-        </CalendarProvider>
       );
       expect(container).toBeInTheDocument();
     });
@@ -150,7 +135,6 @@ describe("FilterBar", () => {
           historicalSignificance: "High",
           culturalValue: "High",
           sources: [],
-          verifiedBy: [],
         },
         {
           id: "2",
@@ -164,7 +148,6 @@ describe("FilterBar", () => {
           historicalSignificance: "High",
           culturalValue: "High",
           sources: [],
-          verifiedBy: [],
         },
         {
           id: "3",
@@ -178,14 +161,11 @@ describe("FilterBar", () => {
           historicalSignificance: "Medium",
           culturalValue: "Medium",
           sources: [],
-          verifiedBy: [],
         },
       ];
 
       const { container } = renderWithTheme(
-        <CalendarProvider>
           <FilterBar {...mockProps} sites={sitesWithVariousYears} />
-        </CalendarProvider>
       );
       expect(container).toBeInTheDocument();
     });
@@ -196,9 +176,7 @@ describe("FilterBar", () => {
 
     const renderSidebar = (settings?: React.ReactNode) =>
       renderWithTheme(
-        <CalendarProvider>
           <FilterBar {...mockProps} variant="sidebar" settings={settings} />
-        </CalendarProvider>
       );
 
     it("shows filter facets and hides settings content until the Settings tab is picked", () => {

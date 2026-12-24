@@ -119,21 +119,8 @@ export function SiteTableRow({
           {displayDestructionDate ? formatDateStandard(displayDestructionDate) : translate("common.unknown")}
         </td>
       )}
-      {isColumnVisible("dateDestroyedIslamic") && (
-        <td className={`${t.table.td} text-sm ${t.text.subheading}`}>
-          {displayDestructionDate
-            ? (site.dateDestroyedIslamic || translate("common.na"))
-            : translate("common.unknown")
-          }
-        </td>
-      )}
       {isColumnVisible("yearBuilt") && (
         <td className={`${t.table.td} text-sm ${t.text.subheading}`}>{site.yearBuilt}</td>
-      )}
-      {isColumnVisible("yearBuiltIslamic") && (
-        <td className={`${t.table.td} text-sm ${t.text.subheading}`}>
-          {site.yearBuiltIslamic || "-"}
-        </td>
       )}
     </tr>
   );

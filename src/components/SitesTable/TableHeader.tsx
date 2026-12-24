@@ -67,20 +67,8 @@ export function TableHeader({
             onClick={() => onSort("dateDestroyed")}
             style={{ width: "130px" }}
           >
-            {variant === "compact"
-              ? translate("table.destructionDate")
-              : translate("table.destructionDateGregorian")}
+            {translate("table.destructionDate")}
             <SortIcon field="dateDestroyed" currentField={sortField} direction={sortDirection} />
-          </th>
-        )}
-        {visibleColumns.has("dateDestroyedIslamic") && (
-          <th
-            className={`${COMPACT_TABLE.headerX} ${COMPACT_TABLE.headerY} ${COMPACT_TABLE.headerText} cursor-pointer select-none transition-colors duration-200 hover:bg-gray-700/30`}
-            onClick={() => onSort("dateDestroyedIslamic")}
-            style={{ width: "150px" }}
-          >
-            {translate("table.destructionDateIslamic")}
-            <SortIcon field="dateDestroyedIslamic" currentField={sortField} direction={sortDirection} />
           </th>
         )}
         {visibleColumns.has("sourceAssessmentDate") && (
@@ -99,18 +87,8 @@ export function TableHeader({
             onClick={() => onSort("yearBuilt")}
             style={{ width: "140px" }}
           >
-            {translate("table.builtGregorian")}
+            {translate("table.yearBuilt")}
             <SortIcon field="yearBuilt" currentField={sortField} direction={sortDirection} />
-          </th>
-        )}
-        {visibleColumns.has("yearBuiltIslamic") && (
-          <th
-            className={`${COMPACT_TABLE.headerX} ${COMPACT_TABLE.headerY} ${COMPACT_TABLE.headerText} cursor-pointer select-none transition-colors duration-200 hover:bg-gray-700/30`}
-            onClick={() => onSort("yearBuiltIslamic")}
-            style={{ width: "120px" }}
-          >
-            {translate("table.builtIslamic")}
-            <SortIcon field="yearBuiltIslamic" currentField={sortField} direction={sortDirection} />
           </th>
         )}
         {visibleColumns.has("lastUpdated") && (

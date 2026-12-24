@@ -205,11 +205,6 @@ export function SitesTableMobile({ sites }: SitesTableMobileProps) {
                     {translate("table.yearBuilt")}:
                   </span>
                   <p className={`text-sm ${t.text.heading}`}>{site.yearBuilt}</p>
-                  {site.yearBuiltIslamic && (
-                    <p className={`text-xs ${t.text.muted}`}>
-                      {translate("table.islamic")}: {site.yearBuiltIslamic}
-                    </p>
-                  )}
                 </div>
 
                 {/* Date Destroyed */}
@@ -220,11 +215,6 @@ export function SitesTableMobile({ sites }: SitesTableMobileProps) {
                   <p className={`text-sm ${t.text.heading}`}>
                     {displayDestructionDate ? formatDateLong(displayDestructionDate, localeConfig.bcp47) : translate("common.unknown")}
                   </p>
-                  {site.dateDestroyedIslamic && displayDestructionDate && (
-                    <p className={`text-xs ${t.text.muted}`}>
-                      {translate("table.islamic")}: {site.dateDestroyedIslamic}
-                    </p>
-                  )}
                 </div>
 
                 {/* Survey Date (if exists) */}
@@ -282,16 +272,6 @@ export function SitesTableMobile({ sites }: SitesTableMobileProps) {
                         </li>
                       ))}
                     </ul>
-                  </div>
-                )}
-
-                {/* Verified By */}
-                {site.verifiedBy?.length > 0 && (
-                  <div>
-                    <span className={`text-xs font-semibold ${t.text.muted} uppercase`}>
-                      {translate("table.verifiedBy")}:
-                    </span>
-                    <p className={`text-sm ${t.text.heading}`}>{site.verifiedBy?.join(", ")}</p>
                   </div>
                 )}
 

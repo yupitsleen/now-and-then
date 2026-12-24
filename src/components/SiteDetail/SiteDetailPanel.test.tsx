@@ -17,7 +17,6 @@ describe("SiteDetailPanel", () => {
       description: "A test heritage site",
       historicalSignificance: "Very significant",
       culturalValue: "Immense cultural value",
-      verifiedBy: ["UNESCO", "Heritage for Peace"],
       sources: [
         {
           organization: "UNESCO",
@@ -64,7 +63,6 @@ describe("SiteDetailPanel", () => {
       description: "A minimal site",
       historicalSignificance: "Historical significance",
       culturalValue: "Cultural value",
-      verifiedBy: ["UNESCO"],
       sources: [],
     };
 

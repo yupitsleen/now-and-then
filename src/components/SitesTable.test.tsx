@@ -3,7 +3,6 @@ import { renderWithTheme, screen } from "../test-utils/renderWithTheme";
 import userEvent from "@testing-library/user-event";
 import { SitesTable } from "./SitesTable/index";
 import type { Site } from "../types";
-import { CalendarProvider } from "../contexts/CalendarContext";
 
 const mockSites: Site[] = [
   {
@@ -18,7 +17,6 @@ const mockSites: Site[] = [
     description: "Test description",
     historicalSignificance: "Test significance",
     culturalValue: "Test value",
-    verifiedBy: ["UNESCO"],
     images: {
       before: {
         url: "/test-before.jpg",
@@ -50,7 +48,6 @@ const mockSites: Site[] = [
     description: "Historic church",
     historicalSignificance: "Ancient significance",
     culturalValue: "High value",
-    verifiedBy: ["UNESCO"],
     images: {
       before: {
         url: "/church-before.jpg",
@@ -75,24 +72,20 @@ const mockSites: Site[] = [
 describe("SitesTable", () => {
   it("renders without crashing", () => {
     const { container } = renderWithTheme(
-      <CalendarProvider>
         <SitesTable
           sites={mockSites}
           onSiteClick={vi.fn()}
         />
-      </CalendarProvider>
     );
     expect(container).toBeInTheDocument();
   });
 
   it("displays sortable table headers", () => {
     renderWithTheme(
-      <CalendarProvider>
         <SitesTable
           sites={mockSites}
           onSiteClick={vi.fn()}
         />
-      </CalendarProvider>
     );
     // Check that sort indicators are present (↕ ↑ ↓)
     const sortIndicators = ["↕", "↑", "↓"];
@@ -103,12 +96,10 @@ describe("SitesTable", () => {
 
   it("displays site data in table rows", () => {
     renderWithTheme(
-      <CalendarProvider>
         <SitesTable
           sites={mockSites}
           onSiteClick={vi.fn()}
         />
-      </CalendarProvider>
     );
     const bodyText = document.body.textContent || "";
     expect(bodyText.length).toBeGreaterThan(50);
@@ -116,49 +107,41 @@ describe("SitesTable", () => {
 
   it("renders clickable site names", () => {
     const { container } = renderWithTheme(
-      <CalendarProvider>
         <SitesTable
           sites={mockSites}
           onSiteClick={vi.fn()}
         />
-      </CalendarProvider>
     );
     expect(container).toBeInTheDocument();
   });
 
   it("renders expand table button when onExpandTable is provided", () => {
     const { container } = renderWithTheme(
-      <CalendarProvider>
         <SitesTable
           sites={mockSites}
           onSiteClick={vi.fn()}
           onExpandTable={vi.fn()}
         />
-      </CalendarProvider>
     );
     expect(container).toBeInTheDocument();
   });
 
   it("does not render expand button when onExpandTable is not provided", () => {
     const { container } = renderWithTheme(
-      <CalendarProvider>
         <SitesTable
           sites={mockSites}
           onSiteClick={vi.fn()}
         />
-      </CalendarProvider>
     );
     expect(container).toBeInTheDocument();
   });
 
   it("displays Arabic name when available", () => {
     const { container } = renderWithTheme(
-      <CalendarProvider>
         <SitesTable
           sites={mockSites}
           onSiteClick={vi.fn()}
         />
-      </CalendarProvider>
     );
     expect(container).toBeInTheDocument();
   });
@@ -166,13 +149,11 @@ describe("SitesTable", () => {
   describe("Mobile variant smoke tests", () => {
     it("renders mobile accordion layout with header and site count", () => {
       const { container } = renderWithTheme(
-        <CalendarProvider>
           <SitesTable
             sites={mockSites}
             onSiteClick={vi.fn()}
             variant="mobile"
           />
-        </CalendarProvider>
       );
 
       expect(container).toBeInTheDocument();
@@ -180,13 +161,11 @@ describe("SitesTable", () => {
 
     it("displays column headers without Type column", () => {
       renderWithTheme(
-        <CalendarProvider>
           <SitesTable
             sites={mockSites}
             onSiteClick={vi.fn()}
             variant="mobile"
           />
-        </CalendarProvider>
       );
 
       // Type column removed from mobile view
@@ -198,13 +177,11 @@ describe("SitesTable", () => {
 
     it("displays all sites in collapsed accordion rows", () => {
       const { container } = renderWithTheme(
-        <CalendarProvider>
           <SitesTable
             sites={mockSites}
             onSiteClick={vi.fn()}
             variant="mobile"
           />
-        </CalendarProvider>
       );
 
       expect(container).toBeInTheDocument();
@@ -212,13 +189,11 @@ describe("SitesTable", () => {
 
     it("shows site type in expanded details only (not in collapsed rows)", () => {
       const { container } = renderWithTheme(
-        <CalendarProvider>
           <SitesTable
             sites={mockSites}
             onSiteClick={vi.fn()}
             variant="mobile"
           />
-        </CalendarProvider>
       );
 
       expect(container).toBeInTheDocument();
@@ -226,13 +201,11 @@ describe("SitesTable", () => {
 
     it("displays chevron icon that rotates on expand", async () => {
       const { container } = renderWithTheme(
-        <CalendarProvider>
           <SitesTable
             sites={mockSites}
             onSiteClick={vi.fn()}
             variant="mobile"
           />
-        </CalendarProvider>
       );
 
       expect(container).toBeInTheDocument();
@@ -240,13 +213,11 @@ describe("SitesTable", () => {
 
     it("expands accordion to show full site details on click", async () => {
       const { container } = renderWithTheme(
-        <CalendarProvider>
           <SitesTable
             sites={mockSites}
             onSiteClick={vi.fn()}
             variant="mobile"
           />
-        </CalendarProvider>
       );
 
       expect(container).toBeInTheDocument();
@@ -254,13 +225,11 @@ describe("SitesTable", () => {
 
     it("collapses accordion on second click", async () => {
       const { container } = renderWithTheme(
-        <CalendarProvider>
           <SitesTable
             sites={mockSites}
             onSiteClick={vi.fn()}
             variant="mobile"
           />
-        </CalendarProvider>
       );
 
       expect(container).toBeInTheDocument();
@@ -270,13 +239,11 @@ describe("SitesTable", () => {
       const user = userEvent.setup();
 
       renderWithTheme(
-        <CalendarProvider>
           <SitesTable
             sites={mockSites}
             onSiteClick={vi.fn()}
             variant="mobile"
           />
-        </CalendarProvider>
       );
 
       // Find first header with sort indicator
@@ -292,13 +259,11 @@ describe("SitesTable", () => {
 
     it("does not display Type column in mobile view", () => {
       renderWithTheme(
-        <CalendarProvider>
           <SitesTable
             sites={mockSites}
             onSiteClick={vi.fn()}
             variant="mobile"
           />
-        </CalendarProvider>
       );
 
       // Type header and column removed from mobile view
@@ -307,13 +272,11 @@ describe("SitesTable", () => {
 
     it("sorts sites by toggling between ascending and descending", async () => {
       const { container } = renderWithTheme(
-        <CalendarProvider>
           <SitesTable
             sites={mockSites}
             onSiteClick={vi.fn()}
             variant="mobile"
           />
-        </CalendarProvider>
       );
 
       expect(container).toBeInTheDocument();
@@ -321,13 +284,11 @@ describe("SitesTable", () => {
 
     it("displays Arabic names with proper lang attribute (left-aligned in mobile)", () => {
       const { container } = renderWithTheme(
-        <CalendarProvider>
           <SitesTable
             sites={mockSites}
             onSiteClick={vi.fn()}
             variant="mobile"
           />
-        </CalendarProvider>
       );
 
       expect(container).toBeInTheDocument();
@@ -335,13 +296,11 @@ describe("SitesTable", () => {
 
     it("displays site names with status-based colors", () => {
       renderWithTheme(
-        <CalendarProvider>
           <SitesTable
             sites={mockSites}
             onSiteClick={vi.fn()}
             variant="mobile"
           />
-        </CalendarProvider>
       );
 
       // ponytail: different statuses get different colors — exact hexes are palette, not contract
@@ -361,31 +320,16 @@ describe("SitesTable", () => {
 
     it("shows sources with clickable links in expanded view", async () => {
       const { container } = renderWithTheme(
-        <CalendarProvider>
           <SitesTable
             sites={mockSites}
             onSiteClick={vi.fn()}
             variant="mobile"
           />
-        </CalendarProvider>
       );
 
       expect(container).toBeInTheDocument();
     });
 
-    it("displays verified by information in expanded view", async () => {
-      const { container } = renderWithTheme(
-        <CalendarProvider>
-          <SitesTable
-            sites={mockSites}
-            onSiteClick={vi.fn()}
-            variant="mobile"
-          />
-        </CalendarProvider>
-      );
-
-      expect(container).toBeInTheDocument();
-    });
   });
 
   describe("Virtual scroll threshold", () => {
@@ -397,13 +341,11 @@ describe("SitesTable", () => {
       }));
 
       const { container } = renderWithTheme(
-        <CalendarProvider>
           <SitesTable
             sites={manySites}
             onSiteClick={vi.fn()}
             variant="expanded"
           />
-        </CalendarProvider>
       );
 
       // Standard rendering produces one table; virtual scrolling (old threshold=100) split
@@ -416,13 +358,11 @@ describe("SitesTable", () => {
   describe("Expanded variant", () => {
     it("displays Export CSV button in expanded variant", () => {
       const { container } = renderWithTheme(
-        <CalendarProvider>
           <SitesTable
             sites={mockSites}
             onSiteClick={vi.fn()}
             variant="expanded"
           />
-        </CalendarProvider>
       );
 
       expect(container).toBeInTheDocument();
@@ -430,13 +370,11 @@ describe("SitesTable", () => {
 
     it("does not display Export CSV button in compact variant", () => {
       const { container } = renderWithTheme(
-        <CalendarProvider>
           <SitesTable
             sites={mockSites}
             onSiteClick={vi.fn()}
             variant="compact"
           />
-        </CalendarProvider>
       );
 
       expect(container).toBeInTheDocument();
@@ -444,13 +382,11 @@ describe("SitesTable", () => {
 
     it("Export CSV button is clickable without errors", async () => {
       const { container } = renderWithTheme(
-        <CalendarProvider>
           <SitesTable
             sites={mockSites}
             onSiteClick={vi.fn()}
             variant="expanded"
           />
-        </CalendarProvider>
       );
 
       expect(container).toBeInTheDocument();
@@ -460,16 +396,12 @@ describe("SitesTable", () => {
       const onCloseExpanded = vi.fn();
       const user = userEvent.setup();
       const { rerender } = renderWithTheme(
-        <CalendarProvider>
           <SitesTable sites={mockSites} variant="expanded" />
-        </CalendarProvider>
       );
       expect(screen.queryByRole("button", { name: /^close$/i })).not.toBeInTheDocument();
 
       rerender(
-        <CalendarProvider>
           <SitesTable sites={mockSites} variant="expanded" onCloseExpanded={onCloseExpanded} />
-        </CalendarProvider>
       );
       await user.click(screen.getByRole("button", { name: /^close$/i }));
       expect(onCloseExpanded).toHaveBeenCalled();

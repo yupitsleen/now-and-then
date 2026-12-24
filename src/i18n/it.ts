@@ -148,7 +148,6 @@ export const it: Translations = {
     dateDestroyed: "Data di Distruzione",
     surveyDate: "Data del Sondaggio",
     location: "Posizione",
-    verifiedBy: "Verificato da",
     compact: "Compatto",
     expanded: "Espanso",
     mobile: "Mobile",
@@ -160,10 +159,6 @@ export const it: Translations = {
     export: "Esporta",
     siteName: "Nome Sito",
     destructionDate: "Data Distruzione",
-    destructionDateGregorian: "Data Distruzione (Gregoriano)",
-    destructionDateIslamic: "Data Distruzione (Islamico)",
-    builtGregorian: "Costruito (Gregoriano)",
-    builtIslamic: "Costruito (Islamico)",
     tooltip:
       "Fai clic su qualsiasi riga del sito per visualizzare informazioni dettagliate. Usa le intestazioni delle colonne per ordinare.",
     tooltipDashboard:
@@ -173,8 +168,6 @@ export const it: Translations = {
     showing: "Visualizzazione",
     site: "sito",
     sites: "siti",
-    islamic: "Islamico",
-    showIslamicDates: "Mostra Date Islamiche",
     description: "Descrizione",
     coordinates: "Coordinate",
     sources: "Fonti",

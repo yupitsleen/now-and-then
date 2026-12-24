@@ -15,7 +15,6 @@ export const lebanonSites: Site[] = [
     // Not "destroyed": AP uses that word, but NPR and L'Orient-Le Jour describe a lost facade on a standing building
     status: "heavily-damaged",
     dateDestroyed: "2024-10-09",
-    dateDestroyedIslamic: "6 Rabi' al-Thani 1446 AH",
     lastUpdated: "2026-12-23",
     description:
       "Melkite Greek Catholic church in the village of Derdghaya, near Tyre. Israeli airstrikes on October 9, 2024 sheared off one of its walls and left the interior in rubble. Lebanese officials said eight people were killed in and around the church, which was sheltering displaced people. The Israeli military confirmed the strikes and said they targeted \"terrorists\".",
@@ -23,7 +22,6 @@ export const lebanonSites: Site[] = [
       "Expanded in 1911 and restored in 1980 and 2017. Its priest told AP that the church lost its western wall in the 1978 Israeli invasion and that its residential rooms were hit in 1992.",
     culturalValue:
       "The church of the village's Melkite community, serving about 30 families. After the strike, Mass moved to a small underground room beside the ruins.",
-    verifiedBy: ["NPR", "Associated Press"],
     sources: [
       {
         organization: "NPR",
@@ -65,7 +63,6 @@ export const lebanonSites: Site[] = [
     coordinates: [33.89367, 35.51756],
     status: "heavily-damaged",
     dateDestroyed: "2020-08-04",
-    dateDestroyedIslamic: "14 Dhu al-Hijjah 1441 AH",
     lastUpdated: "2026-12-23",
     description:
       "Three-story mansion in the Achrafieh district, overlooking the port of Beirut. The port explosion of August 4, 2020 blew off its roof, brought down the top-floor ceilings and some walls, and shattered almost every window and door. Its owner said the damage was ten times worse than that of the 15-year civil war.",
@@ -73,7 +70,6 @@ export const lebanonSites: Site[] = [
       "Built for Moussa Sursock, of one of Beirut's leading merchant families, and home to five generations of it. Repairing its civil war damage had taken 20 years.",
     culturalValue:
       "A listed heritage building holding the family's art collection and Ottoman-era furniture. Lady Yvonne Sursock Cochrane, who campaigned for Beirut's old houses, was inside during the blast and died on August 31, 2020.",
-    verifiedBy: ["Associated Press"],
     sources: [
       {
         organization: "Associated Press / Inquirer",
