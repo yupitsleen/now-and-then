@@ -53,4 +53,47 @@ export const westBankSites: Site[] = [
       },
     ],
   },
+  {
+    id: "an-nasr-mosque-nablus",
+    name: "An-Nasr Mosque",
+    nameArabic: "مسجد النصر",
+    type: "mosque",
+    // The present building; the site has been a mosque since 1187
+    yearBuilt: "1935",
+    coordinates: [32.21896, 35.26155],
+    status: "damaged",
+    dateDestroyed: "2025-03-07",
+    dateDestroyedIslamic: "7 Ramadan 1446 AH",
+    lastUpdated: "2026-12-23",
+    description:
+      "Mosque on the central square of the Old City of Nablus, partially burned during an Israeli military raid on March 7, 2025, the first Friday of Ramadan. Witnesses said the fire destroyed the imam's quarters and damaged walls and carpets. Palestinian officials said Israeli forces set the fire and blocked firefighters; the Israeli army gave AFP no immediate comment. It reopened in June 2025.",
+    historicalSignificance:
+      "Stands on the site of a Byzantine and later Crusader church that became a mosque in 1187. The earlier mosque was destroyed by the 1927 earthquake and replaced by the present building in 1935.",
+    culturalValue:
+      "Its turquoise dome is a landmark of the Old City. The Nablus municipality describes it as a historical mosque and an important heritage landmark.",
+    verifiedBy: ["Agence France-Presse"],
+    religiousSignificance: true,
+    sources: [
+      {
+        organization: "Agence France-Presse / Al-Monitor",
+        title: "Palestinian officials accuse Israeli forces of damaging historic West Bank mosque",
+        url: "https://www.al-monitor.com/originals/2025/03/palestinian-officials-accuse-israeli-forces-damaging-historic-west-bank-mosque",
+        date: "2025-03-07",
+        type: "journalism",
+      },
+      {
+        organization: "Middle East Monitor",
+        title: "Israeli forces set fire to Nablus mosque, stop dawn prayers",
+        url: "https://www.middleeastmonitor.com/20250307-israeli-forces-set-fire-to-nablus-mosque-stop-dawn-prayers/",
+        date: "2025-03-07",
+        type: "journalism",
+      },
+      {
+        organization: "Wikipedia",
+        title: "An-Nasr Mosque",
+        url: "https://en.wikipedia.org/wiki/An-Nasr_Mosque",
+        type: "reference",
+      },
+    ],
+  },
 ];
