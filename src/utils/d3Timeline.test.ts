@@ -6,6 +6,7 @@ import {
   withMarkDates,
   nearestPlaced,
   axisTickCount,
+  fittedTickCount,
   type TimelineEvent,
 } from "./d3Timeline";
 
@@ -269,6 +270,21 @@ describe("withMarkDates", () => {
     expect([...marks].sort((a, b) => a - b)).toEqual(marks);
     // The Nov 20 event still sorts after the rings placed earlier in the month.
     expect(order.indexOf("late")).toBeGreaterThan(order.indexOf("ring0"));
+  });
+});
+
+describe("fittedTickCount", () => {
+  it.each([
+    ["2020-07-28", "2024-10-16"],
+    ["2022-04-29", "2025-11-05"],
+    ["2002-03-25", "2025-03-14"],
+  ])("gives %s to %s no more ticks than fit", (start, end) => {
+    const scale = scaleTime().domain([new Date(start), new Date(end)]).range([25, 800]);
+
+    const ticks = scale.ticks(fittedTickCount(scale));
+
+    expect(ticks.length).toBeGreaterThanOrEqual(2);
+    expect(ticks.length).toBeLessThanOrEqual(axisTickCount(775));
   });
 });
 

@@ -5,9 +5,9 @@ import { ThemeProvider } from '../../contexts/ThemeContext';
 import { Button } from './Button';
 
 // Helper to render with theme context
-function renderWithTheme(ui: React.ReactElement) {
+function renderWithTheme(ui: React.ReactElement, theme = 'light') {
   const localStorageMock = {
-    getItem: vi.fn(() => 'light'),
+    getItem: vi.fn(() => theme),
     setItem: vi.fn(),
     removeItem: vi.fn(),
     clear: vi.fn(),
@@ -44,6 +44,11 @@ describe('Button', () => {
     it('button is disabled when disabled prop is true', () => {
       renderWithTheme(<Button disabled>Disabled</Button>);
       expect(screen.getByRole('button')).toBeDisabled();
+    });
+
+    it('has no light fill in dark mode, where it would read as the active button', () => {
+      renderWithTheme(<Button disabled>Disabled</Button>, 'dark');
+      expect(screen.getByRole('button')).not.toHaveClass('bg-gray-300');
     });
   });
 

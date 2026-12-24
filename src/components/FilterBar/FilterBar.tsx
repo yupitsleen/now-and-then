@@ -541,7 +541,7 @@ export const FilterBar = memo(function FilterBar({
         <button
           type="button"
           onClick={onSitesExpandToggle}
-          className="absolute top-0.5 right-1.5 z-20 p-1 rounded bg-inherit text-brand hover:text-brand-hover transition-colors focus:ring-2 focus:ring-brand focus:outline-none"
+          className="on-dark absolute top-0.5 right-1.5 z-20 p-1 rounded bg-inherit text-brand hover:text-brand-hover transition-colors focus:ring-2 focus:ring-brand focus:outline-none"
           aria-label={translate("table.expandTable")}
           title={translate("table.expandTable")}
         >
@@ -728,8 +728,8 @@ export const FilterBar = memo(function FilterBar({
             {resize && (
               <div
                 className={cn(
-                  "absolute top-0 right-0 w-2 h-full cursor-col-resize z-20 hover:bg-flag-red hover:bg-opacity-30 transition-colors",
-                  resize.isResizing && "bg-flag-red bg-opacity-50"
+                  "absolute top-0 right-0 w-2 h-full cursor-col-resize z-20 hover:bg-accent hover:bg-opacity-30 transition-colors",
+                  resize.isResizing && "bg-accent bg-opacity-50"
                 )}
                 onMouseDown={resize.onResizeStart}
                 title={translate("aria.dragToResizeTable")}

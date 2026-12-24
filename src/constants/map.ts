@@ -3,18 +3,6 @@
  */
 
 /**
- * Gaza Strip center coordinates [latitude, longitude]
- * Adjusted slightly north to better center the strip in the viewport
- */
-export const GAZA_CENTER: [number, number] = [31.42, 34.38] as const;
-
-/**
- * Default zoom level for Gaza Strip view
- * Zoom 10.5 provides balanced full-strip visibility in wide containers
- */
-export const DEFAULT_ZOOM = 10.5;
-
-/**
  * Zoom level for satellite detail view of individual sites
  * Zoom 17 ensures consistency across all historical imagery time periods
  * (matched to the oldest imagery's maximum available resolution)

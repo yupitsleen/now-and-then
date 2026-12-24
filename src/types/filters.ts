@@ -1,9 +1,10 @@
 import type { Site } from "./index";
+import { LOCATION } from "../config/locations";
 
 /**
  * Default destruction-date window for the initial view.
  *
- * This is a bounded window, not "all data" — sites destroyed outside it are
+ * Set per location. Gaza's is a bounded window, not "all data" — sites destroyed outside it are
  * hidden until the user widens the range. The Destruction Date facet therefore
  * always carries a count badge while a range is applied (see
  * `isDestructionDateRangeApplied`), so the narrowing is never silent.
@@ -11,28 +12,26 @@ import type { Site } from "./index";
  * Users can expand/change via the date-range picker (min reaches back to the
  * earliest data) or "Clear all".
  */
-export const DEFAULT_DESTRUCTION_DATE_START = new Date("2023-10-01");
+export const DEFAULT_DESTRUCTION_DATE_START = LOCATION.defaultDates.start;
 
 /** Default destruction-date end for the initial view. */
-export const DEFAULT_DESTRUCTION_DATE_END = new Date("2024-10-01");
+export const DEFAULT_DESTRUCTION_DATE_END = LOCATION.defaultDates.end;
 
 /**
  * Whether the destruction-date range is a real user filter, i.e. it deviates
  * from the defaults. The default range on its own is NOT active.
  *
- * A cleared (null) bound counts as a deviation on either side: unbounded is not
- * the default, and it changes which sites are shown.
+ * A cleared (null) bound is a deviation too, unless the location's own default
+ * is unbounded.
  */
 export function isDestructionDateFilterActive(
   start: Date | null,
   end: Date | null
 ): boolean {
-  const startDeviates =
-    start == null ||
-    start.getTime() !== DEFAULT_DESTRUCTION_DATE_START.getTime();
-  const endDeviates =
-    end == null || end.getTime() !== DEFAULT_DESTRUCTION_DATE_END.getTime();
-  return startDeviates || endDeviates;
+  return (
+    start?.getTime() !== DEFAULT_DESTRUCTION_DATE_START?.getTime() ||
+    end?.getTime() !== DEFAULT_DESTRUCTION_DATE_END?.getTime()
+  );
 }
 
 /**
@@ -87,9 +86,9 @@ export function isFilterStateEmpty(state: FilterState): boolean {
     state.selectedStatuses.length === 0 &&
     // The default destruction-date range counts as "empty"
     state.destructionDateStart?.getTime() ===
-      DEFAULT_DESTRUCTION_DATE_START.getTime() &&
+      DEFAULT_DESTRUCTION_DATE_START?.getTime() &&
     state.destructionDateEnd?.getTime() ===
-      DEFAULT_DESTRUCTION_DATE_END.getTime() &&
+      DEFAULT_DESTRUCTION_DATE_END?.getTime() &&
     state.creationYearStart === null &&
     state.creationYearEnd === null &&
     state.searchTerm.trim().length === 0 &&

@@ -33,7 +33,6 @@ export const en: Translations = {
 
   header: {
     title: "Then & Now",
-    location: "Gaza",
     subtitle: "A God's-Eye View of the Genocide in Gaza: Before & After Satellite Imagery",
     dashboard: "Dashboard",
     data: "Data",
@@ -319,6 +318,7 @@ export const en: Translations = {
     mapControl: "Map control",
     switchToLightMode: "Switch to light mode",
     switchToDarkMode: "Switch to dark mode",
+    changeLocation: "Change location",
     viewGithub: "View source code on GitHub",
     helpPalestineDonate: "Help Palestine - Donate to relief efforts",
     aboutHeritageTracker: "About Now & Then",
@@ -358,12 +358,11 @@ export const en: Translations = {
   },
 
   footer: {
-    title: "Gaza: Then & Now",
+    title: "{location}: Then & Now",
     sources: "UNESCO, Forensic Architecture, Heritage for Peace",
     github: "Github",
     donate: "Donate",
     about: "About",
-    copyright: "© {year} Gaza: Then & Now",
     lastUpdated: "Last Updated: {date}",
   },
 

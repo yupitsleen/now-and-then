@@ -3,7 +3,7 @@ import { COLORS } from "../../config/colorThemes";
 import { Z_INDEX } from "../../constants/layout";
 import { OPACITY } from "../../constants/opacity";
 
-interface PalestinianFlagTriangleProps {
+interface FlagTriangleProps {
   /**
    * Width of the triangle in pixels
    * @default 800
@@ -22,10 +22,10 @@ interface PalestinianFlagTriangleProps {
 }
 
 /**
- * Palestinian Flag Red Triangle - Decorative Background Element
+ * Flag Triangle - Decorative Background Element
  *
  * Renders a fixed-position triangle on the left side of the screen,
- * using colors from the Palestinian flag. The triangle adapts to
+ * in the location's accent color. The triangle adapts to
  * theme (light/dark) and supports customizable width and opacity.
  *
  * Visual effect: Creates a distinctive left-aligned triangle that
@@ -34,20 +34,20 @@ interface PalestinianFlagTriangleProps {
  * @example
  * ```tsx
  * // Default usage (800px width, 50% opacity)
- * <PalestinianFlagTriangle />
+ * <FlagTriangle />
  *
  * // Custom width (e.g., responsive to table width)
- * <PalestinianFlagTriangle width={tableWidth + 600} />
+ * <FlagTriangle width={tableWidth + 600} />
  *
  * // Custom opacity
- * <PalestinianFlagTriangle opacity={30} />
+ * <FlagTriangle opacity={30} />
  * ```
  */
-export function PalestinianFlagTriangle({
+export function FlagTriangle({
   width = 800,
   opacity = OPACITY.HOVER_STATE,
   zIndex = Z_INDEX.BACKGROUND_DECORATION,
-}: PalestinianFlagTriangleProps) {
+}: FlagTriangleProps) {
   const { isDark } = useTheme();
 
   // Convert opacity from 0-100 to 0-1 decimal for inline styles
@@ -59,7 +59,7 @@ export function PalestinianFlagTriangle({
       style={{
         width: `${width}px`,
         height: '100vh',
-        background: isDark ? COLORS.FLAG_RED_DARK : COLORS.FLAG_RED,
+        background: isDark ? COLORS.ACCENT_MUTED : COLORS.ACCENT,
         clipPath: `polygon(0 0, 0 100%, ${width}px 50%)`,
         opacity: opacityDecimal,
         zIndex,

@@ -33,6 +33,7 @@ nul
 
 # Test Coverage
 /coverage/
-.claude/
+.claude/*
+!.claude/skills/
 .playwright-mcp/*
 
