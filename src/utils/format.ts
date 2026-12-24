@@ -4,6 +4,7 @@
 
 import type { TranslationKey } from "../types/i18n";
 import type { Site } from "../types";
+import { datePrecision } from "./events";
 
 /**
  * Formats kebab-case or snake_case strings to Title Case
@@ -18,23 +19,29 @@ export const formatLabel = (value: string): string => {
 };
 
 /**
- * Month-precision ISO strings ("2023-12"): sources support the month only,
- * so formatters must not render an invented day.
+ * Renders only what the sources give: "2023-12" has no day, "2004" no month.
+ * UTC because date-only strings parse as UTC midnight; local time would show
+ * the day before anywhere west of Greenwich.
  */
-const isMonthPrecision = (dateString: string): boolean =>
-  /^\d{4}-\d{2}$/.test(dateString);
-
-/** Formats a YYYY-MM string as month + year (mid-month noon UTC avoids timezone rollover). */
-const formatMonthPrecision = (
-  dateString: string,
+const formatDate = (
+  dateString: string | null | undefined,
   locale: string,
-  options: Pick<Intl.DateTimeFormatOptions, "month" | "year">
-): string =>
-  new Date(`${dateString}-15T12:00:00Z`).toLocaleDateString(locale, options);
+  month: "short" | "long",
+  year: "2-digit" | "numeric"
+): string => {
+  if (!dateString) return "N/A";
+  const precision = datePrecision(dateString);
+  return new Date(dateString).toLocaleDateString(locale, {
+    timeZone: "UTC",
+    ...(precision === "year"
+      ? { year: "numeric" }
+      : { month, year, ...(precision === "day" && { day: "numeric" }) }),
+  });
+};
 
 /**
  * Formats a date string to compact format (short month, day, 2-digit year)
- * @param dateString - ISO date string ("YYYY-MM-DD" or month-precision "YYYY-MM") or null/undefined
+ * @param dateString - ISO date string ("YYYY-MM-DD", "YYYY-MM" or "YYYY") or null/undefined
  * @param locale - BCP 47 language tag (e.g., 'en-US', 'ar-EG'). Defaults to 'en-US'
  * @example formatDateCompact("2023-12-07") => "Dec 7, 23"
  * @example formatDateCompact("2023-12") => "Dec 23"
@@ -44,17 +51,7 @@ const formatMonthPrecision = (
 export const formatDateCompact = (
   dateString: string | null | undefined,
   locale: string = "en-US"
-): string => {
-  if (!dateString) return "N/A";
-  if (isMonthPrecision(dateString)) {
-    return formatMonthPrecision(dateString, locale, { month: "short", year: "2-digit" });
-  }
-  return new Date(dateString).toLocaleDateString(locale, {
-    month: "short",
-    day: "numeric",
-    year: "2-digit",
-  });
-};
+): string => formatDate(dateString, locale, "short", "2-digit");
 
 /**
  * Formats a date string to standard format (short month, day, full year)
@@ -68,17 +65,7 @@ export const formatDateCompact = (
 export const formatDateStandard = (
   dateString: string | null | undefined,
   locale: string = "en-US"
-): string => {
-  if (!dateString) return "N/A";
-  if (isMonthPrecision(dateString)) {
-    return formatMonthPrecision(dateString, locale, { month: "short", year: "numeric" });
-  }
-  return new Date(dateString).toLocaleDateString(locale, {
-    month: "short",
-    day: "numeric",
-    year: "numeric",
-  });
-};
+): string => formatDate(dateString, locale, "short", "numeric");
 
 /**
  * Formats a date string to long format (full month name, day, full year)
@@ -92,17 +79,7 @@ export const formatDateStandard = (
 export const formatDateLong = (
   dateString: string | null | undefined,
   locale: string = "en-US"
-): string => {
-  if (!dateString) return "N/A";
-  if (isMonthPrecision(dateString)) {
-    return formatMonthPrecision(dateString, locale, { month: "long", year: "numeric" });
-  }
-  return new Date(dateString).toLocaleDateString(locale, {
-    month: "long",
-    day: "numeric",
-    year: "numeric",
-  });
-};
+): string => formatDate(dateString, locale, "long", "numeric");
 
 /**
  * Converts kebab-case strings to camelCase for i18n translation keys.

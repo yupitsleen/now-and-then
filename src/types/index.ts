@@ -104,3 +104,19 @@ export interface Site {
     collectionRationale?: string;
   };
 }
+
+/** Something that happened at one or more sites. */
+export interface SiteEvent {
+  id: string;
+  /** Never empty. createEvent() fills in "Event at [site name]". */
+  name: string;
+  /** "YYYY-MM-DD", "YYYY-MM" or "YYYY". Never invent precision the sources don't give. */
+  date: string;
+  /** Condition after the event, a STATUS_REGISTRY key. Colors the marker. */
+  status?: string;
+  description?: string;
+  sources?: Source[];
+}
+
+/** A site joined with its events, oldest first. */
+export type SiteWithEvents = Site & { events: SiteEvent[] };

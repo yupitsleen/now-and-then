@@ -21,10 +21,16 @@ describe("month-precision date formatting", () => {
     expect(formatDateLong("2023-11")).toBe("November 2023");
   });
 
-  it("day-precision dates still include the day", () => {
-    // UTC-midnight parsing may shift the displayed day by one in negative-offset
-    // timezones (pre-existing behavior) — assert a day is rendered, not which one.
-    expect(formatDateStandard("2023-12-07")).toMatch(/Dec \d{1,2}, 2023/);
+  it("renders YYYY as the year alone", () => {
+    expect(formatDateCompact("2004")).toBe("2004");
+    expect(formatDateStandard("2004")).toBe("2004");
+    expect(formatDateLong("2004")).toBe("2004");
+  });
+
+  it("renders the recorded day in every timezone", () => {
+    expect(formatDateCompact("2023-12-07")).toBe("Dec 7, 23");
+    expect(formatDateStandard("2023-12-07")).toBe("Dec 7, 2023");
+    expect(formatDateLong("2023-12-07")).toBe("December 7, 2023");
   });
 });
 
