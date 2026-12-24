@@ -1,7 +1,7 @@
 /**
  * LoadingSpinner Component - Centered loading indicator
  *
- * Displays a spinning loader with Palestinian flag green accent
+ * Displays a spinning loader with brand color accent
  * Used for full-page or section loading states
  */
 
@@ -58,7 +58,7 @@ export function LoadingSpinner({
 
   return (
     <div className={containerClasses} role="status" aria-live="polite">
-      {/* Spinning loader with Palestinian flag green */}
+      {/* Spinning loader with brand color */}
       <div
         className={`
           ${sizeClasses[size]}

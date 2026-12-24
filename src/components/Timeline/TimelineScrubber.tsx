@@ -212,7 +212,9 @@ export function TimelineScrubber({
   const isAtStart = currentTimestamp.getTime() === startDate.getTime();
   // Always stop at adjustedEndDate - this matches the visual timeline scale
   // The timeline SVG scale uses adjustedEndDate, so the scrubber must respect that boundary
-  const isAtEnd = currentTimestamp.getTime() >= adjustedEndDate.getTime();
+  // Playback itself stops at endDate, which is earlier when the last event is month-only
+  const isAtEnd =
+    currentTimestamp.getTime() >= Math.min(adjustedEndDate.getTime(), endDate.getTime());
 
   // Auto-pause when reaching the adjusted end date during playback
   useEffect(() => {

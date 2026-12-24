@@ -89,9 +89,11 @@ export function calculateAdjustedDateRange(
   }
 
   // Active filter with events - use filtered event range with 7-day buffer
-  const timestamps = filteredEvents.map((event) => event.date.getTime());
-  const earliestDate = new Date(Math.min(...timestamps));
-  const latestDate = new Date(Math.max(...timestamps));
+  const { defaultStartDate: earliestDate, defaultEndDate: latestDate } = calculateDefaultDateRange(
+    filteredEvents,
+    fallbackStart,
+    fallbackEnd
+  );
 
   // Add 7-day buffer on both ends (matches AnimationContext behavior)
   const BUFFER_DAYS = 7;

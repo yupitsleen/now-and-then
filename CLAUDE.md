@@ -61,7 +61,7 @@ src/
 ├── hooks/          # useAppState, useFilteredSites, useWaybackReleases,
 │                   #   useSites, useTimelineData, useDebounce, ...
 ├── contexts/       # Animation, Calendar (Gregorian/Islamic), Locale, Theme
-├── config/         # colorThemes, data.config, wayback, filters, animation
+├── config/         # locations (per-place name, map, colors), colorThemes, data.config, wayback, filters, animation
 ├── constants/      # layout (BREAKPOINTS, Z_INDEX), timeline, map, statistics
 ├── utils/          # formatters (BC/BCE), exporters (CSV/JSON/GeoJSON), validators
 ├── services/       # waybackService (ESRI Wayback API client)
@@ -144,6 +144,7 @@ interface Site {
 ## Common Tasks
 
 **New site:** add to `src/data/mockSites.ts` with sources + Arabic name; run tests.
+**New location:** follow the `add-location` skill (`.claude/skills/add-location/SKILL.md`). In components, use the `brand`/`accent` color tokens, never a flag's hex, and add the `on-dark` class to surfaces that are dark in both themes.
 **New filter:** `src/config/filters.ts` → `src/types/filters.ts` → `src/hooks/useFilteredSites.ts` → `src/components/FilterBar/`.
 **New feature/section:** app is single-page (one route in `App.tsx` → `Timeline`); add UI as a component under `src/components/`, wire i18n in `en.ts`/`ar.ts`/`it.ts`, add tests.
 

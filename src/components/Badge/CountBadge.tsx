@@ -13,7 +13,7 @@ interface CountBadgeProps {
  * CountBadge - Reusable badge component for displaying count indicators
  *
  * Used for showing active filter counts, notification counts, etc.
- * Supports themed color variants matching Palestinian flag colors.
+ * Supports themed color variants matching the location's flag colors.
  *
  * @example
  * ```tsx
@@ -23,9 +23,9 @@ interface CountBadgeProps {
  */
 export function CountBadge({ count, variant = "primary", className = "" }: CountBadgeProps) {
   const bgColor = {
-    primary: COLORS.FLAG_GREEN,
-    danger: COLORS.FLAG_RED,
-    success: COLORS.FLAG_GREEN,
+    primary: COLORS.BRAND,
+    danger: COLORS.ACCENT,
+    success: COLORS.BRAND,
   }[variant];
 
   return (

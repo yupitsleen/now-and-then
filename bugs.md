@@ -22,3 +22,4 @@ Fixed bugs are tracked in git history (`git log --grep "fix:"`), not here.
 ## Features
 
 - **Show/hide data columns** — let users choose which table columns to display. (Low priority, medium complexity)
+- **Rename the site URL to `then-and-now`** — `now-and-then` is the GitHub repo name, so it takes a repo rename plus the paths in `vite.config.ts` and `src/utils/exporters/`. GitHub Pages does not redirect the old address, so existing links would break. (Low priority)
