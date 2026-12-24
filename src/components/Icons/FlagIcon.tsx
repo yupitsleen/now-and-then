@@ -29,6 +29,12 @@ const FLAGS: Record<LocationId, ReactNode> = {
       <path fill="#fff" d="M8.7 10l2.9 9.1-7.7-5.6h9.5l-7.7 5.6z" />
     </>
   ),
+  ukraine: (
+    <>
+      <path fill="#0057b7" d="M0 0h60v15H0z" />
+      <path fill="#ffd700" d="M0 15h60v15H0z" />
+    </>
+  ),
 };
 
 /** Small flag for a location. Decorative: the name is always beside it or in the label. */

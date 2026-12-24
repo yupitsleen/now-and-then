@@ -6,9 +6,10 @@
 import { cubaSites } from "../src/data/cubaSites.ts";
 import { lebanonSites } from "../src/data/lebanonSites.ts";
 import { mockSites } from "../src/data/mockSites.ts";
+import { ukraineSites } from "../src/data/ukraineSites.ts";
 import { westBankSites } from "../src/data/westBankSites.ts";
 
-const sites = [...mockSites, ...westBankSites, ...lebanonSites, ...cubaSites];
+const sites = [...mockSites, ...westBankSites, ...lebanonSites, ...cubaSites, ...ukraineSites];
 
 const urls = new Map(); // url -> [siteIds]
 for (const site of sites) {
