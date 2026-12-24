@@ -36,7 +36,7 @@ modified against HEAD, so timeline work doesn't re-run the Resources page tests.
 - Conventional commits: `feat:` `fix:` `refactor:` `perf:` etc.
 - Before commit: all tests pass, lint clean, dev server runs. A PreToolUse hook runs the unit tests
   affected by the commit (`vitest run --changed HEAD`) and blocks on failure. It lives in `.claude/`,
-  which is gitignored — the hook is per-machine, so don't rely on a teammate having it. CI
+  which is gitignored except `skills/` — the hook is per-machine, so don't rely on a teammate having it. CI
   (`.github/workflows/pr-checks.yml`) runs the full suite; that's the real gate.
 - LF line endings, enforced by `.gitattributes` (`* text=auto eol=lf`). When editing a file with a
   script rather than an editor, make it write LF: Python needs `open(p, "w", newline="")`,
@@ -144,7 +144,7 @@ interface Site {
 ## Common Tasks
 
 **New site:** add to `src/data/mockSites.ts` with sources + Arabic name; run tests.
-**New location:** its URL segment is its id. Add an entry to `src/config/locations.ts`, a site file wired into `src/data/locationSites.ts` and `scripts/check-links.mjs`, a flag in `src/components/Icons/FlagIcon.tsx`, and a line in `deploy.yml` (TypeScript flags all but the script and the workflow). Use the `brand`/`accent` color tokens in components, never a flag's hex; add the `on-dark` class to surfaces that are dark in both themes.
+**New location:** follow the `add-location` skill (`.claude/skills/add-location/SKILL.md`). In components, use the `brand`/`accent` color tokens, never a flag's hex, and add the `on-dark` class to surfaces that are dark in both themes.
 **New filter:** `src/config/filters.ts` → `src/types/filters.ts` → `src/hooks/useFilteredSites.ts` → `src/components/FilterBar/`.
 **New feature/section:** app is single-page (one route in `App.tsx` → `Timeline`); add UI as a component under `src/components/`, wire i18n in `en.ts`/`ar.ts`/`it.ts`, add tests.
 
