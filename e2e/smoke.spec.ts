@@ -67,6 +67,9 @@ test.describe('Smoke Tests - Accessibility', () => {
   test('interactive elements are keyboard accessible', async ({ page }) => {
     await page.goto('/');
 
+    // The load event can fire before React draws anything to focus
+    await expect(page.getByRole('button', { name: /go to home page/i })).toBeVisible();
+
     // Tab through first few elements
     await page.keyboard.press('Tab');
     await page.keyboard.press('Tab');
