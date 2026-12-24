@@ -35,8 +35,8 @@ modified against HEAD, so timeline work doesn't re-run the Resources page tests.
 
 - Conventional commits: `feat:` `fix:` `refactor:` `perf:` etc.
 - Before commit: all tests pass, lint clean, dev server runs. A PreToolUse hook runs the unit tests
-  affected by the commit (`vitest run --changed HEAD`) and blocks on failure. It lives in `.claude/`,
-  which is gitignored except `skills/` — the hook is per-machine, so don't rely on a teammate having it. CI
+  affected by the commit (`vitest run --changed HEAD`) and blocks on failure. It is versioned in
+  `.claude/` (only `settings.local.json` is per-machine), but only fires inside Claude Code. CI
   (`.github/workflows/pr-checks.yml`) runs the full suite; that's the real gate.
 - LF line endings, enforced by `.gitattributes` (`* text=auto eol=lf`). When editing a file with a
   script rather than an editor, make it write LF: Python needs `open(p, "w", newline="")`,

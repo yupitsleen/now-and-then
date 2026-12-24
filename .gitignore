@@ -33,7 +33,7 @@ nul
 
 # Test Coverage
 /coverage/
-.claude/*
-!.claude/skills/
+.claude/scheduled_tasks.lock
+.claude/worktrees/
 .playwright-mcp/*
 
