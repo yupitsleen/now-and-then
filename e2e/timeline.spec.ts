@@ -25,12 +25,18 @@ test.describe('Timeline Page - Integration', () => {
     await page.locator('#timeline-tab-imagery').click();
     await expect(page.getByTestId('wayback-slider')).toBeVisible({ timeout: 30000 });
 
+    // Open, the button sits inside the timeline box instead of taking a row of its own.
+    const box = (await page.locator('#timeline-section').boundingBox())!;
+    const button = (await toggle.boundingBox())!;
+    expect(button.y).toBeGreaterThanOrEqual(box.y);
+    expect(button.y + button.height).toBeLessThanOrEqual(box.y + box.height);
+
     // Minimizing hands its height to the maps (the last one: the mini map comes first).
     const map = page.locator('.leaflet-container').last();
     const openHeight = (await map.boundingBox())!.height;
     await toggle.click();
     await expect(page.getByTestId('wayback-slider')).toHaveCount(0);
-    await expect.poll(async () => (await map.boundingBox())!.height).toBeGreaterThan(openHeight + 100);
+    await expect.poll(async () => (await map.boundingBox())!.height).toBeGreaterThan(openHeight + 50);
   });
 
   test('expanding the sites table takes focus and makes the dimmed content unreachable', async ({ page }) => {

@@ -687,14 +687,22 @@ export function Timeline() {
               </Suspense>
             </div>
 
+            {/* Minimized, the button is the whole bar; open, it moves into the box's corner.
+                One element for both, so it keeps keyboard focus. */}
+            <div className="flex-shrink-0 min-w-0 flex flex-col relative z-10">
             <button
               type="button"
               onClick={() => setTimelineOpen(!timelineOpen)}
               aria-expanded={timelineOpen}
               aria-controls={timelineOpen ? "timeline-section" : undefined}
-              className={`flex-shrink-0 flex items-center justify-center gap-1.5 py-1 text-xs font-bold rounded shadow-xl relative z-10 transition-colors focus:ring-2 focus:ring-brand focus:outline-none ${t.border.primary2} ${t.containerBg.solid} ${t.bg.hover} ${t.text.heading}`}
+              title={translate("timeline.toggle")}
+              className={`transition-colors rounded focus:ring-2 focus:ring-brand focus:outline-none ${t.bg.hover} ${t.text.heading} ${
+                timelineOpen
+                  ? "absolute top-1 right-8 z-20 p-1"
+                  : `flex items-center justify-center gap-1.5 py-1 text-xs font-bold shadow-xl ${t.border.primary2} ${t.containerBg.solid}`
+              }`}
             >
-              {translate("timeline.toggle")}
+              <span className={timelineOpen ? "sr-only" : ""}>{translate("timeline.toggle")}</span>
               <svg
                 className={`w-4 h-4 ${timelineOpen ? "" : "rotate-180"}`}
                 fill="none"
@@ -712,7 +720,7 @@ export function Timeline() {
                 the tablist. Hidden when the user opts into the stacked layout. */
             <div
               id="timeline-section"
-              className={`flex-shrink-0 min-w-0 flex flex-col gap-2 relative z-10 ${tabbed ? "timeline-tabbed" : ""}`}
+              className={`min-w-0 flex flex-col gap-2 relative ${tabbed ? "timeline-tabbed" : ""}`}
             >
             {tabbed && (
               <div
@@ -800,6 +808,7 @@ export function Timeline() {
             </div>
             </div>
             )}
+            </div>
                 </div>
               </div>
 
