@@ -1,4 +1,5 @@
 import { useMemo, useRef, useCallback } from "react";
+import { useTheme } from "../../contexts/ThemeContext";
 import { useThemeClasses } from "../../hooks/useThemeClasses";
 import type { WaybackRelease } from "../../services/waybackService";
 import { COLORS } from "../../config/colorThemes";
@@ -39,6 +40,7 @@ export function WaybackSlider({
   beforeIndex = 0,
   onBeforeIndexChange,
 }: WaybackSliderProps) {
+  const { isDark } = useTheme();
   const t = useThemeClasses();
   const timelineRef = useRef<HTMLDivElement>(null);
 
@@ -164,8 +166,7 @@ export function WaybackSlider({
         aria-valuetext={`${currentRelease?.releaseDate || 'Unknown date'}, release ${currentIndex + 1} of ${releases.length}`}
         tabIndex={0}
       >
-        {/* The line. The clickable area around it is taller. */}
-        <div className="absolute inset-x-0 top-1 h-1 rounded bg-gray-500" />
+        <div className={`absolute inset-0 rounded ${isDark ? "bg-gray-600" : "bg-gray-300"}`} />
 
         {/* Release tick marks with tooltips - wider hover area for easier interaction */}
         {releasePositions.map(({ index, position, date }) => {
@@ -178,7 +179,7 @@ export function WaybackSlider({
               {/* Invisible wider hitbox for easier hovering (8px wide) */}
               <div className="absolute inset-0 w-2 -ml-1" />
 
-              <div className="absolute top-1 h-1 w-px bg-white" />
+              <div className={`h-full w-px ${isDark ? "bg-gray-400" : "bg-gray-500"}`} />
 
               {/* Shifted by its own position, so the first and last dates stay on the page */}
               <div className={hoverTooltipClass} style={{ transform: `translateX(-${position}%)` }}>
