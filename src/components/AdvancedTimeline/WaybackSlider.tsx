@@ -1,4 +1,4 @@
-import { useMemo, useRef, useCallback } from "react";
+import { useMemo, useState, useCallback } from "react";
 import { useTheme } from "../../contexts/ThemeContext";
 import { useThemeClasses } from "../../hooks/useThemeClasses";
 import type { WaybackRelease } from "../../services/waybackService";
@@ -29,7 +29,7 @@ export interface WaybackSliderProps {
  * WaybackSlider - thin line of Wayback imagery releases, right under the maps
  *
  * Only a line, a tick per release and the scrubbers: the maps above already show the
- * dates. Click to move the nearest scrubber; arrows, Home/End and PageUp/PageDown work
+ * dates. Click or drag to move the nearest scrubber; arrows, Home/End and PageUp/PageDown work
  * while the line has focus.
  */
 export function WaybackSlider({
@@ -42,7 +42,9 @@ export function WaybackSlider({
 }: WaybackSliderProps) {
   const { isDark } = useTheme();
   const t = useThemeClasses();
-  const timelineRef = useRef<HTMLDivElement>(null);
+  // The scrubber being dragged and the release under it. The maps change on release only,
+  // so a drag doesn't download imagery for every date it passes.
+  const [drag, setDrag] = useState<{ before: boolean; index: number } | null>(null);
 
   const currentRelease = releases[currentIndex];
   const beforeRelease = comparisonMode && beforeIndex !== undefined ? releases[beforeIndex] : null;
@@ -57,50 +59,42 @@ export function WaybackSlider({
       date: releaseDate,
     }));
   }, [releases]);
-  const currentPositionPercent = releasePositions[currentIndex]?.position ?? 0;
-  const beforePositionPercent = releasePositions[beforeIndex]?.position ?? 0;
-
-  // Handle timeline click - find nearest release
-  const handleTimelineClick = useCallback((event: React.MouseEvent<HTMLDivElement>) => {
-    if (!timelineRef.current) return;
-
-    const rect = timelineRef.current.getBoundingClientRect();
-    const clickX = event.clientX - rect.left;
-    const clickPercent = (clickX / rect.width) * 100;
-
-    // Find the release closest to this position
-    let closestIndex = 0;
-    let closestDistance = Math.abs(releasePositions[0].position - clickPercent);
-
-    for (let i = 1; i < releasePositions.length; i++) {
-      const distance = Math.abs(releasePositions[i].position - clickPercent);
-      if (distance < closestDistance) {
-        closestDistance = distance;
-        closestIndex = i;
-      }
-    }
-
-    // In comparison mode, determine which scrubber to move based on proximity
-    if (comparisonMode && onBeforeIndexChange) {
-      const distanceToGreenScrubber = Math.abs(currentPositionPercent - clickPercent);
-      const distanceToYellowScrubber = Math.abs(beforePositionPercent - clickPercent);
-
-      // Move the scrubber that's closer to the click position
-      if (distanceToYellowScrubber < distanceToGreenScrubber) {
-        onBeforeIndexChange(closestIndex);
-      } else {
-        onIndexChange(closestIndex);
-      }
-    } else {
-      // Single mode: always move the "after" scrubber
-      onIndexChange(closestIndex);
-    }
-  }, [releasePositions, onIndexChange, comparisonMode, onBeforeIndexChange, currentPositionPercent, beforePositionPercent]);
+  const positionOf = (index: number): number => releasePositions[index]?.position ?? 0;
 
   // Comparison mode steps both scrubbers as a fixed-width window: the gap
   // between before/after is what the user (or the sync interval) chose, so
   // navigation slides it instead of collapsing it to one release.
   const dualMode = comparisonMode && !!onBeforeIndexChange;
+
+  const percentAt = (e: React.PointerEvent<HTMLDivElement>): number => {
+    const { left, width } = e.currentTarget.getBoundingClientRect();
+    return ((e.clientX - left) / width) * 100;
+  };
+  const releaseAt = (e: React.PointerEvent<HTMLDivElement>): number => {
+    const distance = (index: number): number => Math.abs(positionOf(index) - percentAt(e));
+    return releasePositions.reduce(
+      (best, { index }) => (distance(index) < distance(best) ? index : best),
+      0
+    );
+  };
+
+  const handlePointerDown = (e: React.PointerEvent<HTMLDivElement>): void => {
+    if (e.button !== 0) return;
+    e.currentTarget.setPointerCapture(e.pointerId); // keep the drag when it leaves the thin line
+    const percent = percentAt(e);
+    const before =
+      dualMode &&
+      Math.abs(positionOf(beforeIndex) - percent) < Math.abs(positionOf(currentIndex) - percent);
+    setDrag({ before, index: releaseAt(e) });
+  };
+  const handlePointerMove = (e: React.PointerEvent<HTMLDivElement>): void => {
+    if (drag) setDrag({ ...drag, index: releaseAt(e) });
+  };
+  const handlePointerUp = (e: React.PointerEvent<HTMLDivElement>): void => {
+    if (!drag) return;
+    (drag.before ? onBeforeIndexChange : onIndexChange)?.(releaseAt(e));
+    setDrag(null);
+  };
 
   const step = useCallback(
     (delta: number) => {
@@ -134,15 +128,16 @@ export function WaybackSlider({
 
   if (releases.length === 0) return null;
 
-  // Date shown while pointing at a tick
-  const hoverTooltipClass = "hidden group-hover:block absolute bottom-full mb-1 left-0 px-2 py-0.5 rounded text-[10px] font-mono whitespace-nowrap pointer-events-none bg-gray-800 text-white shadow-md z-10";
+  // Date shown while pointing at a tick or dragging
+  const dateClass =
+    "absolute bottom-full mb-1 left-0 px-2 py-0.5 rounded text-[10px] font-mono whitespace-nowrap pointer-events-none bg-gray-800 text-white shadow-md z-10";
 
   // White ring so the scrubbers stand out from the line
-  const scrubber = (testId: string, position: number, color: string) => (
+  const scrubber = (testId: string, index: number, color: string) => (
     <div
       data-testid={testId}
-      className="absolute top-1/2 w-3 h-3 -translate-x-1/2 -translate-y-1/2 border-2 border-white rounded-full shadow-md"
-      style={{ left: `${position}%`, backgroundColor: color }}
+      className={`absolute top-1/2 w-3 h-3 -translate-x-1/2 -translate-y-1/2 border-2 border-white rounded-full shadow-md ${drag ? "cursor-grabbing" : "cursor-grab"}`}
+      style={{ left: `${positionOf(index)}%`, backgroundColor: color }}
     />
   );
 
@@ -154,9 +149,11 @@ export function WaybackSlider({
       data-testid="wayback-slider"
     >
       <div
-        ref={timelineRef}
-        className="relative h-3 cursor-pointer rounded focus:ring-2 focus:ring-brand focus:outline-none"
-        onClick={handleTimelineClick}
+        className="relative h-3 cursor-pointer touch-none rounded focus:ring-2 focus:ring-brand focus:outline-none"
+        onPointerDown={handlePointerDown}
+        onPointerMove={handlePointerMove}
+        onPointerUp={handlePointerUp}
+        onPointerCancel={() => setDrag(null)}
         onKeyDown={handleKeyDown}
         role="slider"
         aria-label="Wayback imagery timeline scrubber"
@@ -182,16 +179,33 @@ export function WaybackSlider({
               <div className={`h-full w-px ${isDark ? "bg-gray-400" : "bg-gray-500"}`} />
 
               {/* Shifted by its own position, so the first and last dates stay on the page */}
-              <div className={hoverTooltipClass} style={{ transform: `translateX(-${position}%)` }}>
+              <div className={`hidden ${drag ? "" : "group-hover:block"} ${dateClass}`} style={{ transform: `translateX(-${position}%)` }}>
                 {date}
               </div>
             </div>
           );
         })}
 
-        {comparisonMode && beforeRelease &&
-          scrubber("wayback-before-scrubber", beforePositionPercent, COLORS.COMPARE_BEFORE)}
-        {scrubber("wayback-current-scrubber", currentPositionPercent, COLORS.COMPARE_AFTER)}
+        {comparisonMode &&
+          beforeRelease &&
+          scrubber("wayback-before-scrubber", drag?.before ? drag.index : beforeIndex, COLORS.COMPARE_BEFORE)}
+        {scrubber(
+          "wayback-current-scrubber",
+          drag && !drag.before ? drag.index : currentIndex,
+          COLORS.COMPARE_AFTER
+        )}
+
+        {drag && (
+          <div className="absolute top-0" style={{ left: `${positionOf(drag.index)}%` }}>
+            <div
+              data-testid="wayback-drag-date"
+              className={dateClass}
+              style={{ transform: `translateX(-${positionOf(drag.index)}%)` }}
+            >
+              {releases[drag.index].releaseDate}
+            </div>
+          </div>
+        )}
       </div>
     </div>
   );

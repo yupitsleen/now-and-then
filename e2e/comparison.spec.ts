@@ -44,6 +44,27 @@ test.describe('Comparison Mode - Critical Workflows', () => {
     }
   });
 
+  test('dragging a scrubber changes that map on release', async ({ page }) => {
+    await page.goto('/');
+    const before = page.getByTestId('date-label-before');
+    const after = page.getByTestId('date-label-after');
+    await expect(before).toHaveValue(/^2014-02/, { timeout: 30000 });
+    const latest = await after.inputValue();
+    const line = (await page.getByRole('slider', { name: /imagery/i }).boundingBox())!;
+    const y = line.y + line.height / 2;
+
+    await page.mouse.move(line.x + 1, y);
+    await page.mouse.down();
+    // Wandering off the thin line keeps hold of the scrubber.
+    await page.mouse.move(line.x + line.width * 0.75, y - 100, { steps: 5 });
+    await expect(page.getByTestId('wayback-drag-date')).toBeVisible();
+    await expect(before).toHaveValue(/^2014-02/);
+    await page.mouse.up();
+
+    await expect(before).toHaveValue(/^2023/);
+    await expect(after).toHaveValue(latest);
+  });
+
   test('with map sync on, only a site with an event moves the imagery dates', async ({ page }) => {
     await page.goto('/');
     const sidebar = page.getByRole('complementary');
