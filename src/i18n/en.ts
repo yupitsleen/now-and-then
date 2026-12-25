@@ -92,8 +92,8 @@ export const en: Translations = {
     selectExportFormat: "Select export format",
     export: "Export",
     siteName: "Site Name",
-    destructionDate: "Destruction Date",
-    surveyDate: "Survey Date",
+    event: "Event",
+    eventDate: "Event date",
     tooltip:
       "Click any site row to view detailed information. Use column headers to sort.",
     tooltipDataPage:

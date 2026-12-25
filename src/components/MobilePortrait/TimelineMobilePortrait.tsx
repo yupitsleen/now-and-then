@@ -1,7 +1,7 @@
 import { useMemo } from "react";
 import type { SiteWithEvents } from "../../types";
 import type { WaybackImagery } from "../../types/waybackTimelineTypes";
-import { sortByEffectiveDestructionDate } from "../../utils/format";
+import { sortByLatestEvent } from "../../utils/events";
 import { ComparisonMapView } from "../Map/ComparisonMapView";
 import { SitesTable } from "../SitesTable";
 import { SiteStepper } from "./SiteStepper";
@@ -39,7 +39,7 @@ export function TimelineMobilePortrait({
   before,
   after,
 }: TimelineMobilePortraitProps) {
-  const orderedSites = useMemo(() => sortByEffectiveDestructionDate(sites), [sites]);
+  const orderedSites = useMemo(() => sortByLatestEvent(sites), [sites]);
 
   const highlightedSite = sites.find((site) => site.id === highlightedSiteId) ?? null;
 
@@ -72,7 +72,7 @@ export function TimelineMobilePortrait({
             onSiteClick={onSiteClick}
             clickableRow
             highlightedSiteId={highlightedSiteId}
-            visibleColumns={["type", "name", "dateDestroyed"]}
+            visibleColumns={["type", "name", "eventDate"]}
             autoScrollHighlighted={false}
             hideHeader
           />

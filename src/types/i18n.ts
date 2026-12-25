@@ -124,8 +124,8 @@ export interface Translations {
     selectExportFormat: string;
     export: string;
     siteName: string;
-    destructionDate: string;
-    surveyDate: string;
+    event: string;
+    eventDate: string;
     showing: string;
     site: string;
     sites: string;

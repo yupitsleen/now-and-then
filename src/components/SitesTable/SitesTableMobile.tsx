@@ -5,11 +5,10 @@ import {
   formatDateCompact,
   formatDateLong,
   formatDateStandard,
-  translateStatus,
   translateSiteType,
   getSiteDisplayNames,
-  getEffectiveDestructionDate,
 } from "../../utils/format";
+import { latestEvent } from "../../utils/events";
 import { useThemeClasses } from "../../hooks/useThemeClasses";
 import { useTheme } from "../../contexts/ThemeContext";
 import { useLocale, useTranslation } from "../../contexts/LocaleContext";
@@ -36,7 +35,7 @@ export function SitesTableMobile({ sites }: SitesTableMobileProps) {
   const isRTL = localeConfig.direction === "rtl";
 
   // Sort logic (shared with Desktop variant via hook)
-  const { sortField, sortDirection, handleSort, sortedSites } = useTableSort<SiteWithEvents>(sites, "dateDestroyed", "asc");
+  const { sortField, sortDirection, handleSort, sortedSites } = useTableSort(sites, "eventDate");
 
   // Mobile-specific state
   const [expandedRowId, setExpandedRowId] = useState<string | null>(null);
@@ -72,10 +71,10 @@ export function SitesTableMobile({ sites }: SitesTableMobileProps) {
           </div>
           <div
             className={`text-xs font-bold ${t.text.body} uppercase whitespace-nowrap cursor-pointer hover:${t.text.heading} select-none flex items-center gap-1`}
-            onClick={() => handleSort("dateDestroyed")}
+            onClick={() => handleSort("eventDate")}
           >
-            {translate("table.destructionDate")}
-            <SortIcon field="dateDestroyed" />
+            {translate("table.eventDate")}
+            <SortIcon field="eventDate" />
           </div>
         </div>
       </div>
@@ -84,8 +83,8 @@ export function SitesTableMobile({ sites }: SitesTableMobileProps) {
       <div className="space-y-2">
         {sortedSites.map((site, index) => {
           const { primary, secondary, primaryDir, secondaryDir } = getSiteDisplayNames(site, isRTL);
-          const effectiveDestructionDate = getEffectiveDestructionDate(site);
-          const displayDestructionDate = site.dateDestroyed || null;
+          const event = latestEvent(site);
+          const statusColor = event?.status ? { color: getStatusHexColor(event.status) } : undefined;
 
           return (
             <div
@@ -112,8 +111,8 @@ export function SitesTableMobile({ sites }: SitesTableMobileProps) {
                 {/* Site Name - color-coded by status */}
                 <div className="min-w-0">
                   <div
-                    className="font-semibold text-xs truncate"
-                    style={{ color: getStatusHexColor(site.status) }}
+                    className={`font-semibold text-xs truncate ${t.text.heading}`}
+                    style={statusColor}
                     dir={primaryDir}
                   >
                     {primary}
@@ -131,7 +130,7 @@ export function SitesTableMobile({ sites }: SitesTableMobileProps) {
 
               {/* Date */}
               <div className={`text-xs ${t.text.body} whitespace-nowrap`}>
-                {formatDateCompact(effectiveDestructionDate)}
+                {event && formatDateCompact(event.date)}
               </div>
 
               {/* Chevron indicator */}
@@ -186,18 +185,20 @@ export function SitesTableMobile({ sites }: SitesTableMobileProps) {
                   </p>
                 </div>
 
-                {/* Status */}
-                <div>
-                  <span className={`text-xs font-semibold ${t.text.muted} uppercase`}>
-                    {translate("table.status")}:
-                  </span>
-                  <p
-                    className="text-sm font-semibold"
-                    style={{ color: getStatusHexColor(site.status) }}
-                  >
-                    {translateStatus(translate, site.status)}
-                  </p>
-                </div>
+                {/* Latest event */}
+                {event && (
+                  <div>
+                    <span className={`text-xs font-semibold ${t.text.muted} uppercase`}>
+                      {translate("table.event")}:
+                    </span>
+                    <p className={`text-sm font-semibold ${t.text.heading}`} style={statusColor}>
+                      {event.name}
+                    </p>
+                    <p className={`text-sm ${t.text.heading}`}>
+                      {formatDateLong(event.date, localeConfig.bcp47)}
+                    </p>
+                  </div>
+                )}
 
                 {/* Year Built */}
                 <div>
@@ -206,28 +207,6 @@ export function SitesTableMobile({ sites }: SitesTableMobileProps) {
                   </span>
                   <p className={`text-sm ${t.text.heading}`}>{site.yearBuilt}</p>
                 </div>
-
-                {/* Date Destroyed */}
-                <div>
-                  <span className={`text-xs font-semibold ${t.text.muted} uppercase`}>
-                    {translate("table.dateDestroyed")}:
-                  </span>
-                  <p className={`text-sm ${t.text.heading}`}>
-                    {displayDestructionDate ? formatDateLong(displayDestructionDate, localeConfig.bcp47) : translate("common.unknown")}
-                  </p>
-                </div>
-
-                {/* Survey Date (if exists) */}
-                {site.sourceAssessmentDate && (
-                  <div>
-                    <span className={`text-xs font-semibold ${t.text.muted} uppercase`}>
-                      {translate("table.surveyDate")}:
-                    </span>
-                    <p className={`text-sm ${t.text.heading}`}>
-                      {formatDateLong(site.sourceAssessmentDate, localeConfig.bcp47)}
-                    </p>
-                  </div>
-                )}
 
                 {/* Description */}
                 <div>

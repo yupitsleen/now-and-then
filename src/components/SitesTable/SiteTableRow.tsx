@@ -1,10 +1,10 @@
 import type { SiteWithEvents } from "../../types";
 import { getStatusHexColor } from "../../styles/theme";
 import { formatDateStandard } from "../../utils/format";
+import { latestEvent } from "../../utils/events";
 import { SiteTypeIcon, getSiteTypeLabel } from "../Icons/SiteTypeIcon";
 import { useTheme } from "../../contexts/ThemeContext";
 import { useThemeClasses } from "../../hooks/useThemeClasses";
-import { useTranslation } from "../../contexts/LocaleContext";
 import type { CSSProperties } from "react";
 
 interface SiteTableRowProps {
@@ -35,10 +35,8 @@ export function SiteTableRow({
 }: SiteTableRowProps) {
   const { isDark } = useTheme();
   const t = useThemeClasses();
-  const translate = useTranslation();
 
-  // For display: show actual destruction date or "Unknown"
-  const displayDestructionDate = site.dateDestroyed || null;
+  const event = latestEvent(site);
 
   return (
     <tr
@@ -104,19 +102,19 @@ export function SiteTableRow({
           )}
         </td>
       )}
-      {isColumnVisible("status") && (
+      {isColumnVisible("event") && (
         <td className={t.table.td}>
           <span
-            className="font-semibold capitalize text-sm"
-            style={{ color: getStatusHexColor(site.status) }}
+            className={`font-semibold text-sm ${t.text.heading}`}
+            style={event?.status ? { color: getStatusHexColor(event.status) } : undefined}
           >
-            {site.status.replace("-", " ")}
+            {event?.name}
           </span>
         </td>
       )}
-      {isColumnVisible("dateDestroyed") && (
+      {isColumnVisible("eventDate") && (
         <td className={`${t.table.td} text-sm ${t.text.subheading}`}>
-          {displayDestructionDate ? formatDateStandard(displayDestructionDate) : translate("common.unknown")}
+          {event && formatDateStandard(event.date)}
         </td>
       )}
       {isColumnVisible("yearBuilt") && (

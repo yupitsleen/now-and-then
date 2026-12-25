@@ -24,11 +24,11 @@ interface SitesTableProps {
  * Table view of heritage sites with click-to-view-details and sorting
  * Supports compact, expanded, and mobile accordion variants
  *
- * @variant compact - Desktop sidebar table (Name, Status, Destruction Date, Actions)
- * @variant expanded - Full modal table with all fields (Type, Status, Dates)
+ * @variant compact - Desktop sidebar table (Name, Event, Event date)
+ * @variant expanded - Full modal table with all fields 
  * @variant mobile - Accordion list for screens < 768px (Name/Type/Date collapsed, tap to expand for full details)
  *
- * Mobile features: Status shown via name color, sortable columns, sticky headers, inline detail expansion
+ * Mobile features: Latest event's status shown via name color, sortable columns, sticky headers, inline detail expansion
  */
 export function SitesTable({
   sites,

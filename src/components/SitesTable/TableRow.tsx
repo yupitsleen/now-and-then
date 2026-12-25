@@ -1,10 +1,11 @@
 import type { SiteWithEvents } from "../../types";
 import { getStatusHexColor } from "../../styles/theme";
-import { formatDateStandard, translateStatus, getSiteDisplayNames } from "../../utils/format";
+import { formatDateStandard, getSiteDisplayNames } from "../../utils/format";
+import { latestEvent } from "../../utils/events";
 import { SiteTypeIcon, getSiteTypeLabel } from "../Icons/SiteTypeIcon";
 import { useTheme } from "../../contexts/ThemeContext";
 import { useThemeClasses } from "../../hooks/useThemeClasses";
-import { useLocale, useTranslation } from "../../contexts/LocaleContext";
+import { useLocale } from "../../contexts/LocaleContext";
 import { COMPACT_TABLE } from "../../constants/compactDesign";
 
 interface TableRowProps {
@@ -40,15 +41,13 @@ export function TableRow({
     !!onSiteClick && (!nameClickOnlyWhenHighlighted || clickableRow || isHighlighted);
   const { isDark } = useTheme();
   const t = useThemeClasses();
-  const translate = useTranslation();
   const { localeConfig } = useLocale();
   const isRTL = localeConfig.direction === "rtl";
 
   // Get display names based on text direction (RTL vs LTR)
   const { primary, secondary, primaryDir, secondaryDir } = getSiteDisplayNames(site, isRTL);
 
-  // For display: show actual destruction date or "Unknown"
-  const displayDestructionDate = site.dateDestroyed || null;
+  const event = latestEvent(site);
 
   return (
     <tr
@@ -135,24 +134,19 @@ export function TableRow({
           )}
         </td>
       )}
-      {visibleColumns.has("status") && (
+      {visibleColumns.has("event") && (
         <td className={`${COMPACT_TABLE.cellX} ${COMPACT_TABLE.cellY}`}>
           <span
-            className={`font-semibold ${COMPACT_TABLE.text}`}
-            style={{ color: getStatusHexColor(site.status) }}
+            className={`font-semibold ${COMPACT_TABLE.text} ${t.text.heading}`}
+            style={event?.status ? { color: getStatusHexColor(event.status) } : undefined}
           >
-            {translateStatus(translate, site.status)}
+            {event?.name}
           </span>
         </td>
       )}
-      {visibleColumns.has("dateDestroyed") && (
+      {visibleColumns.has("eventDate") && (
         <td className={`${COMPACT_TABLE.cellX} ${COMPACT_TABLE.cellY} ${COMPACT_TABLE.text} ${t.text.subheading}`}>
-          {displayDestructionDate ? formatDateStandard(displayDestructionDate) : translate("common.unknown")}
-        </td>
-      )}
-      {visibleColumns.has("sourceAssessmentDate") && (
-        <td className={`${COMPACT_TABLE.cellX} ${COMPACT_TABLE.cellY} ${COMPACT_TABLE.text} ${t.text.subheading}`}>
-          {formatDateStandard(site.sourceAssessmentDate)}
+          {event && formatDateStandard(event.date, localeConfig.bcp47)}
         </td>
       )}
       {visibleColumns.has("yearBuilt") && (

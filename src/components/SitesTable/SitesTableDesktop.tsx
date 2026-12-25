@@ -76,7 +76,7 @@ export function SitesTableDesktop({
 
   // Sort logic
   // Ascending mirrors the timeline: Next walks forward in time, down the table.
-  const { sortField, sortDirection, handleSort, sortedSites } = useTableSort<SiteWithEvents>(sites, "dateDestroyed", "asc");
+  const { sortField, sortDirection, handleSort, sortedSites } = useTableSort(sites, "eventDate");
 
   // Scroll to highlighted row
   const { tableContainerRef, highlightedRowRef } = useTableScroll(
@@ -93,10 +93,10 @@ export function SitesTableDesktop({
     // If visibleColumns not provided (modal), use variant logic
     if (!visibleColumns) {
       if (variant === "expanded") {
-        return new Set(["type", "name", "status", "dateDestroyed", "sourceAssessmentDate", "yearBuilt", "lastUpdated"]);
+        return new Set(["type", "name", "event", "eventDate", "yearBuilt", "lastUpdated"]);
       }
       // Compact mode: only essential columns
-      return new Set(["name", "status", "dateDestroyed"]);
+      return new Set(["name", "event", "eventDate"]);
     }
 
     // Use provided visible columns

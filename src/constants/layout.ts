@@ -93,10 +93,9 @@ export const TABLE_CONFIG = {
   /** Width breakpoints for progressive column display */
   COLUMN_BREAKPOINTS: {
     type: 280,               // Unused - Type column always visible (kept for reference)
-    status: 360,             // Show Status column at 360px+
-    dateDestroyed: 480,      // Show Date Destroyed column at 480px+
-    sourceAssessmentDate: 725, // Show Survey Date at 725px+
-    yearBuilt: 800,          // Show Year Built at 800px+
+    event: 360,              // Show Event column at 360px+
+    eventDate: 480,          // Show Event date column at 480px+
+    yearBuilt: 650,          // Show Year Built at 650px+
   },
 } as const;
 

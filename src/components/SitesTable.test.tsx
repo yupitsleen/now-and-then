@@ -2,7 +2,7 @@ import { describe, it, expect, vi } from "vitest";
 import { renderWithTheme, screen } from "../test-utils/renderWithTheme";
 import userEvent from "@testing-library/user-event";
 import { SitesTable } from "./SitesTable/index";
-import { makeEvent } from "../test-utils/makeSite";
+import { makeEvent, makeSite } from "../test-utils/makeSite";
 import type { SiteWithEvents } from "../types";
 
 const mockSites: SiteWithEvents[] = [
@@ -149,6 +149,43 @@ describe("SitesTable", () => {
         />
     );
     expect(container).toBeInTheDocument();
+  });
+
+  describe("Events", () => {
+    const sites = [
+      makeSite({ id: "none", name: "No Event Site" }),
+      makeSite({ id: "late", name: "Late Site", events: [makeEvent({ id: "a", name: "First strike", date: "2004" }), makeEvent({ id: "b", name: "Second strike", date: "2023-10" })] }),
+      makeSite({ id: "early", name: "Early Site", events: [makeEvent({ id: "c", name: "Fire", date: "1999" })] }),
+    ];
+    const columns = ["name", "event", "eventDate"];
+    const rows = (): string[][] =>
+      screen
+        .getAllByRole("row")
+        .slice(1)
+        .map((row) => Array.from(row.querySelectorAll("td"), (cell) => cell.textContent ?? ""));
+
+    it("shows the latest event, and blank cells for a site without events", () => {
+      renderWithTheme(<SitesTable sites={sites} visibleColumns={columns} />);
+
+      expect(rows()).toEqual([
+        ["Early Site", "Fire", "1999"],
+        ["Late Site", "Second strike", "Oct 2023"],
+        ["No Event Site", "", ""],
+      ]);
+    });
+
+    it("keeps sites without events last in both directions", async () => {
+      const user = userEvent.setup();
+      renderWithTheme(<SitesTable sites={sites} visibleColumns={columns} />);
+
+      await user.click(screen.getByRole("columnheader", { name: /event date/i }));
+      expect(rows().map(([name]) => name)).toEqual(["Late Site", "Early Site", "No Event Site"]);
+
+      await user.click(screen.getByRole("columnheader", { name: /^event\b(?! date)/i }));
+      expect(rows().map(([name]) => name)).toEqual(["Early Site", "Late Site", "No Event Site"]);
+      await user.click(screen.getByRole("columnheader", { name: /^event\b(?! date)/i }));
+      expect(rows().map(([name]) => name)).toEqual(["Late Site", "Early Site", "No Event Site"]);
+    });
   });
 
   describe("Mobile variant smoke tests", () => {
