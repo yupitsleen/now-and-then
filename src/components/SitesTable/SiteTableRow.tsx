@@ -1,5 +1,5 @@
 import type { SiteWithEvents } from "../../types";
-import { getStatusHexColor } from "../../styles/theme";
+import { getStatusTextColor } from "../../utils/colorHelpers";
 import { formatDateStandard } from "../../utils/format";
 import { latestEvent } from "../../utils/events";
 import { SiteTypeIcon, getSiteTypeLabel } from "../Icons/SiteTypeIcon";
@@ -106,7 +106,7 @@ export function SiteTableRow({
         <td className={t.table.td}>
           <span
             className={`font-semibold text-sm ${t.text.heading}`}
-            style={event?.status ? { color: getStatusHexColor(event.status) } : undefined}
+            style={event?.status ? { color: getStatusTextColor(event.status, isDark) } : undefined}
           >
             {event?.name}
           </span>

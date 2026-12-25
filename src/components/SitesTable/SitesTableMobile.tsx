@@ -1,6 +1,6 @@
 import { useState } from "react";
 import type { SiteWithEvents } from "../../types";
-import { getStatusHexColor } from "../../styles/theme";
+import { getStatusTextColor } from "../../utils/colorHelpers";
 import {
   formatDateCompact,
   formatDateLong,
@@ -84,7 +84,7 @@ export function SitesTableMobile({ sites }: SitesTableMobileProps) {
         {sortedSites.map((site, index) => {
           const { primary, secondary, primaryDir, secondaryDir } = getSiteDisplayNames(site, isRTL);
           const event = latestEvent(site);
-          const statusColor = event?.status ? { color: getStatusHexColor(event.status) } : undefined;
+          const statusColor = event?.status ? { color: getStatusTextColor(event.status, isDark) } : undefined;
 
           return (
             <div

@@ -16,12 +16,26 @@ const HEX_COLORS: Record<string, string> = {
   unharmed: "#16a34a",
 };
 
+// [on light rows, on dark rows]
+const TEXT_COLORS: Record<string, [string, string]> = {
+  destroyed: ["#991b1b", "#fca5a5"],
+  "heavily-damaged": ["#92400e", "#fdba74"],
+  looted: ["#6b21a8", "#d8b4fe"],
+  damaged: ["#713f12", "#fde047"],
+  unharmed: ["#166534", "#86efac"],
+};
+
 /** Background class for white text; gray when the status is missing or has no color. */
 export function getStatusColor(status?: string): string {
   return (status && BADGE_CLASSES[status]) || "bg-[#6b7280]";
 }
 
-/** Color for markers, dots and event names; gray when the status is missing or has no color. */
+/** Color for markers and dots; gray when the status is missing or has no color. */
 export function getStatusHexColor(status?: string): string {
   return (status && HEX_COLORS[status]) || "#6b7280";
+}
+
+/** Color for event names in the table; gray when the status is missing or has no color. */
+export function getStatusTextColor(status: string | undefined, isDark: boolean): string {
+  return ((status && TEXT_COLORS[status]) || ["#374151", "#d1d5db"])[isDark ? 1 : 0];
 }
