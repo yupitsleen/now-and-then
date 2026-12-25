@@ -9,6 +9,7 @@ import {
   getSiteDisplayNames,
 } from "../../utils/format";
 import { latestEvent } from "../../utils/events";
+import { ArabicStatus } from "../ArabicStatus";
 import { useThemeClasses } from "../../hooks/useThemeClasses";
 import { useTheme } from "../../contexts/ThemeContext";
 import { useLocale, useTranslation } from "../../contexts/LocaleContext";
@@ -193,6 +194,7 @@ export function SitesTableMobile({ sites }: SitesTableMobileProps) {
                     </span>
                     <p className={`text-sm font-semibold ${t.text.heading}`} style={statusColor}>
                       {event.name}
+                      <ArabicStatus status={event.status} />
                     </p>
                     <p className={`text-sm ${t.text.heading}`}>
                       {formatDateLong(event.date, localeConfig.bcp47)}
