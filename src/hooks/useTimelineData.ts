@@ -1,59 +1,37 @@
 import { useMemo } from "react";
 import type { SiteWithEvents } from "../types";
 import { withMarkDates, type TimelineEvent } from "../utils/d3Timeline";
-import { getEffectiveDestructionDate } from "../utils/format";
+import { datePrecision, eventPeriod } from "../utils/events";
 
 /**
- * Extract and process timeline data from sites
- * - Filters sites with destruction dates (or sourceAssessmentDate as fallback)
- * - Sorts events chronologically
- * - Returns structured timeline events
- *
- * Note: Sites are already filtered by useFilteredSites hook
- *
- * @param sites - Array of heritage sites (pre-filtered)
+ * Every event at the sites, in the order the timeline draws them. An event
+ * shared by several sites appears once, with those sites in the order given.
  */
-export function useTimelineData(sites: SiteWithEvents[]) {
+export function useTimelineData(sites: SiteWithEvents[]): { events: TimelineEvent[] } {
   return useMemo(() => {
-    const destructionDates: TimelineEvent[] = sites
-      .filter((site) => {
-        // Must have at least one date (destruction or survey)
-        return !!getEffectiveDestructionDate(site);
-      })
-      .map((site) => {
-        const effectiveDate = getEffectiveDestructionDate(site)!;
-        return {
-          date: new Date(effectiveDate),
-          siteName: site.name,
-          siteId: site.id,
-          status: site.status as "destroyed" | "heavily-damaged" | "damaged" | undefined,
-          // "YYYY-MM" means the sources pin the month but not the day. It parses
-          // to the 1st, so the timeline has to say so rather than draw it as fact.
-          datePrecision: /^\d{4}-\d{2}$/.test(effectiveDate)
-            ? ("month" as const)
-            : ("day" as const),
-        };
-      });
+    const byId = new Map<string, TimelineEvent>();
+    for (const site of sites) {
+      for (const { id, name, date, status } of site.events) {
+        const known = byId.get(id);
+        if (known) {
+          known.siteIds.push(site.id);
+        } else {
+          byId.set(id, {
+            eventId: id,
+            name,
+            siteIds: [site.id],
+            date: eventPeriod(date).start,
+            status,
+            datePrecision: datePrecision(date),
+          });
+        }
+      }
+    }
 
-    // Ordered by where each mark is drawn, not by its timestamp. Month-only
-    // events spread across their month, so the two orders differ — and stepping
-    // through events with Previous/Next has to follow the marks, or it walks
-    // backwards along the strip.
-    const ordered = withMarkDates(destructionDates);
-
-    // Calculate event density for future visualizations
-    const eventDensity =
-      ordered.length > 0
-        ? ordered.length /
-          ((ordered[ordered.length - 1].date.getTime() -
-            ordered[0].date.getTime()) /
-            (1000 * 60 * 60 * 24)) // events per day
-        : 0;
-
-    return {
-      events: ordered,
-      totalEvents: ordered.length,
-      eventDensity,
-    };
+    // Ordered by where each mark is drawn, not by its timestamp. Events without
+    // a known day spread across their month or year, so the two orders differ —
+    // and stepping through events with Previous/Next has to follow the marks, or
+    // it walks backwards along the strip.
+    return { events: withMarkDates([...byId.values()]) };
   }, [sites]);
 }

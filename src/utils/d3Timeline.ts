@@ -1,4 +1,5 @@
 import { COLORS } from "../config/colorThemes";
+import type { DatePrecision } from "./events";
 import { select, type Selection } from "d3-selection";
 import type { ScaleTime } from "d3";
 import { axisBottom } from "d3-axis";
@@ -12,20 +13,24 @@ import "d3-transition";
 export type { Selection, ScaleTime };
 
 export interface TimelineEvent {
+  eventId: string;
+  name: string;
+  /** The visible sites it happened at. The first is the one selected with it. */
+  siteIds: string[];
+  /** Start of the day, month or year the sources give. */
   date: Date;
-  siteName: string;
-  siteId: string;
-  status?: "destroyed" | "heavily-damaged" | "damaged";
+  status?: string;
   /**
-   * How precisely the sources date this event. "month" events parse to the 1st
-   * of the month and are drawn as a ring at partial fill, so the chart doesn't
-   * claim a day it doesn't have. Defaults to "day" when absent.
+   * How precisely the sources date this event. Anything but "day" is drawn as a
+   * ring at partial fill, so the chart doesn't claim a day it doesn't have.
+   * Defaults to "day" when absent.
    */
-  datePrecision?: "day" | "month";
+  datePrecision?: DatePrecision;
   /**
    * Where the mark sits, as opposed to when the event happened. They differ only
-   * for month-only events, which spread across their month rather than piling on
-   * the 1st. Set by withMarkDates(); falls back to `date` when absent.
+   * for events without a known day, which spread across their month or year
+   * rather than piling on its first day. Set by withMarkDates(); falls back to
+   * `date` when absent.
    *
    * This is a drawing coordinate expressed as a date, never a claim about when
    * anything happened — `date` remains the only sourced value.
@@ -33,37 +38,53 @@ export interface TimelineEvent {
   markDate?: Date;
 }
 
+/** Is the day itself unknown — i.e. sources pin only the month or year? */
+function isImprecise(event: TimelineEvent): boolean {
+  return !!event.datePrecision && event.datePrecision !== "day";
+}
+
+const LONG_FORMAT = { day: "%B %d, %Y", month: "%B %Y", year: "%Y" };
+const SHORT_FORMAT = { day: "%b %d, %Y", month: "%b %Y", year: "%Y" };
+
+/** The event's date, to the precision the sources give and no further. */
+function formatEventDate(event: TimelineEvent, formats: Record<DatePrecision, string>): string {
+  return utcFormat(formats[event.datePrecision ?? "day"])(event.date);
+}
+
 /**
- * Give every month-only event the point it occupies, and return the events in
- * the order their marks appear along the strip.
+ * Give every event without a known day the point it occupies, and return the
+ * events in the order their marks appear along the strip.
  *
- * Month-only events all parse to the 1st, so the chart spreads them across the
- * month their sources give. That spread is a fixed fraction of the month, so it
- * can be expressed as a date rather than as pixels — which keeps it independent
- * of the scale, and lets event-to-event navigation step in the order the marks
- * are actually drawn. Sorting by `date` instead walks a November ring backwards
- * into the November 1st column it is drawn to the right of.
+ * Month-only events all parse to the 1st, and year-only ones to January 1st, so
+ * the chart spreads them across the period their sources give. That spread is a
+ * fixed fraction of the period, so it can be expressed as a date rather than as
+ * pixels — which keeps it independent of the scale, and lets event-to-event
+ * navigation step in the order the marks are actually drawn. Sorting by `date`
+ * instead walks a November ring backwards into the November 1st column it is
+ * drawn to the right of.
  */
 export function withMarkDates(events: TimelineEvent[]): TimelineEvent[] {
-  const monthTotals = new Map<number, number>();
-  for (const e of events) {
-    if (e.datePrecision === "month")
-      monthTotals.set(e.date.getTime(), (monthTotals.get(e.date.getTime()) ?? 0) + 1);
-  }
+  // Precision is part of the key: "2023" and "2023-01" start at the same instant.
+  const keyOf = (event: TimelineEvent): string => `${event.datePrecision} ${event.date.getTime()}`;
+  const totals = new Map<string, number>();
+  for (const event of events) totals.set(keyOf(event), (totals.get(keyOf(event)) ?? 0) + 1);
 
-  const seen = new Map<number, number>();
+  const seen = new Map<string, number>();
   return events
     .map((event) => {
-      if (event.datePrecision !== "month") return { ...event, markDate: event.date };
+      if (!isImprecise(event)) return { ...event, markDate: event.date };
 
-      const key = event.date.getTime();
+      const key = keyOf(event);
       const i = seen.get(key) ?? 0;
       seen.set(key, i + 1);
 
-      const total = monthTotals.get(key) ?? 1;
-      const monthEnd = Date.UTC(event.date.getUTCFullYear(), event.date.getUTCMonth() + 1, 1);
-      const span = monthEnd - key;
-      return { ...event, markDate: new Date(key + (span * (i + 0.5)) / total) };
+      const start = event.date.getTime();
+      const year = event.date.getUTCFullYear();
+      const end =
+        event.datePrecision === "year"
+          ? Date.UTC(year + 1, 0, 1)
+          : Date.UTC(year, event.date.getUTCMonth() + 1, 1);
+      return { ...event, markDate: new Date(start + ((end - start) * (i + 0.5)) / totals.get(key)!) };
     })
     .sort((a, b) => a.markDate.getTime() - b.markDate.getTime());
 }
@@ -87,12 +108,12 @@ export type PlacedEvent = { event: TimelineEvent; cx: number; cy: number };
 
 /**
  * Events are drawn as dots. Rectangles read as bars — spans of time — which is
- * the wrong claim: each mark is one destruction on one date. Stacking carries
+ * the wrong claim: each mark is one event on one date. Stacking carries
  * the accumulation instead, so the mark itself can stay a discrete point.
  *
  * Small on purpose: over the ~10 months this chart spans, a single day is only
  * ~6px wide, so a dot any larger overlaps its neighbours and forces the stack to
- * grow for reasons that have nothing to do with the toll.
+ * grow for reasons that have nothing to do with the count.
  */
 const DOT_R = 2;
 
@@ -201,7 +222,7 @@ export class D3TimelineRenderer {
   private onTimestampChange: (date: Date) => void;
   private onPause: () => void;
   private onSiteHighlight?: (event: TimelineEvent) => void;
-  private highlightedSiteId: string | null = null;
+  private selectedEventId: string | null = null;
 
   constructor(
     svgElement: SVGSVGElement,
@@ -231,8 +252,8 @@ export class D3TimelineRenderer {
   /**
    * Render the complete timeline (axis, events, scrubber)
    */
-  render(events: TimelineEvent[], currentTimestamp: Date, highlightedSiteId: string | null = null) {
-    this.highlightedSiteId = highlightedSiteId;
+  render(events: TimelineEvent[], currentTimestamp: Date, selectedEventId: string | null = null) {
+    this.selectedEventId = selectedEventId;
     this.svg.selectAll("*").remove();
     this.renderAxis();
     const placed = this.placeEvents(events);
@@ -291,9 +312,9 @@ export class D3TimelineRenderer {
    * Resolve every event to the point it is drawn at.
    *
    * Dated events stack by exact date: the nth event on a given day sits in row n,
-   * so a column's height is that day's toll and nothing else. (An earlier version
+   * so a column's height is that day's count and nothing else. (An earlier version
    * bin-packed by pixel gap, which also stacked *consecutive* days — at this span
-   * a day is narrower than the gap — so columns encoded crowding, not tolls.)
+   * a day is narrower than the gap — so columns encoded crowding, not counts.)
    *
    * Month-only events leave the stack entirely for the lane below the axis, where
    * they spread evenly across the month the sources give.
@@ -310,7 +331,7 @@ export class D3TimelineRenderer {
         // Month-only events drop into the lane under the axis, at the point
         // withMarkDates() spread them to. The lane is what says "day unknown", so
         // the spread reads as a window rather than as a claim about a date.
-        if (this.isMonthOnly(event)) {
+        if (isImprecise(event)) {
           return {
             event,
             cx: this.timeScale(event.markDate ?? event.date),
@@ -334,19 +355,12 @@ export class D3TimelineRenderer {
     return this.baselineY - BASELINE_GAP - row * ROW_PITCH;
   }
 
-  /** Is the day itself unknown — i.e. sources pin only the month? */
-  private isMonthOnly(event: TimelineEvent): boolean {
-    return event.datePrecision === "month";
-  }
-
   /**
-   * Render event markers (destruction dates), stacked into columns so a dense
+   * Render event markers, stacked into columns so a dense
    * week reads as height rather than as one unreadable blob.
    *
-   * Deliberately one colour: the markers used to be shaded by status, but every
-   * event on this timeline is a destruction event, so the shading encoded
-   * nothing the reader could act on. The one distinction left is factual — a
-   * ring at partial fill means the sources give the month but not the day.
+   * Deliberately one colour. The one distinction is factual — a ring at partial
+   * fill means the sources don't give the day.
    */
   private renderEventMarkers(placed: PlacedEvent[]) {
     const { colors } = this.config;
@@ -360,7 +374,7 @@ export class D3TimelineRenderer {
       .attr("class", "event-marker-group");
 
     const isHighlighted = (d: PlacedEvent) =>
-      d.event.siteId === this.highlightedSiteId;
+      d.event.eventId === this.selectedEventId;
 
     markerGroups
       .append("circle")
@@ -371,23 +385,25 @@ export class D3TimelineRenderer {
       // A month-only mark is a ring at partial fill, in the lane below the axis.
       // It keeps a real fill rather than fill="none" — an unfilled shape has no
       // interior to hover, which is what left these markers without a tooltip.
-      .attr("fill", (d) => (this.isMonthOnly(d.event) ? "#eab308" : colors.eventMarker))
-      .attr("fill-opacity", (d) => (this.isMonthOnly(d.event) ? MONTH_ONLY_FILL_OPACITY : 1))
+      .attr("fill", (d) => (isImprecise(d.event) ? "#eab308" : colors.eventMarker))
+      .attr("fill-opacity", (d) => (isImprecise(d.event) ? MONTH_ONLY_FILL_OPACITY : 1))
       // No outline on solid dots — placement already keeps them apart, so a
       // stroke on every one only smears the dense columns.
       .attr("stroke", (d) =>
-        isHighlighted(d) ? COLORS.BRAND : this.isMonthOnly(d.event) ? "#eab308" : "none"
+        isHighlighted(d) ? COLORS.BRAND : isImprecise(d.event) ? "#eab308" : "none"
       )
-      .attr("stroke-width", (d) => (isHighlighted(d) ? 2 : this.isMonthOnly(d.event) ? 1.25 : 0))
+      .attr("stroke-width", (d) => (isHighlighted(d) ? 2 : isImprecise(d.event) ? 1.25 : 0))
       .style("cursor", "pointer")
       .append("title")
       .text(
         ({ event: d }) =>
-          `${d.siteName}\n${
-            this.isMonthOnly(d) ? utcFormat("%B %Y")(d.date) : utcFormat("%B %d, %Y")(d.date)
-          }${this.isMonthOnly(d) ? " (day not recorded)" : ""}${
-            d.status ? `\nStatus: ${d.status.replace("-", " ")}` : ""
-          }`
+          `${d.name}\n${formatEventDate(d, LONG_FORMAT)}${
+            d.datePrecision === "year"
+              ? " (month not recorded)"
+              : d.datePrecision === "month"
+                ? " (day not recorded)"
+                : ""
+          }${d.status ? `\nStatus: ${d.status.replace("-", " ")}` : ""}`
       );
 
     markerGroups
@@ -403,11 +419,7 @@ export class D3TimelineRenderer {
       .attr("fill", "#9ca3af")
       .attr("opacity", 0)
       .style("pointer-events", "none")
-      .text((d) =>
-        this.isMonthOnly(d.event)
-          ? utcFormat("%b %Y")(d.event.date)
-          : utcFormat("%b %d, %Y")(d.event.date)
-      );
+      .text((d) => formatEventDate(d.event, SHORT_FORMAT));
 
     markerGroups
       .on("mouseenter", (hoverEvent: MouseEvent) => {
@@ -458,8 +470,8 @@ export class D3TimelineRenderer {
   private selectedRing(currentTimestamp: Date, placed: PlacedEvent[]): PlacedEvent | undefined {
     return placed.find(
       (p) =>
-        this.isMonthOnly(p.event) &&
-        p.event.siteId === this.highlightedSiteId &&
+        isImprecise(p.event) &&
+        p.event.eventId === this.selectedEventId &&
         p.event.date.getTime() === currentTimestamp.getTime()
     );
   }
@@ -499,14 +511,16 @@ export class D3TimelineRenderer {
       .attr("fill", "transparent")
       .style("cursor", "grab");
 
-    handle.append("title").text(utcFormat("%B %d, %Y")(currentTimestamp));
+    handle
+      .append("title")
+      .text(ring ? formatEventDate(ring.event, LONG_FORMAT) : utcFormat(LONG_FORMAT.day)(currentTimestamp));
 
     // The selected date, always on and riding the playhead. A month-only
     // selection prints its month: the pill must never claim a day the sources
     // don't give.
     const label = ring
-      ? utcFormat("%b %Y")(currentTimestamp)
-      : utcFormat("%b %d, %Y")(currentTimestamp);
+      ? formatEventDate(ring.event, SHORT_FORMAT)
+      : utcFormat(SHORT_FORMAT.day)(currentTimestamp);
 
     const [rangeStart, rangeEnd] = this.timeScale.range();
     // Clamped to the scale's range, which is inset from the SVG edges by the

@@ -27,11 +27,12 @@ const DOMAIN_END = new Date("2024-01-01T00:00:00Z");
 /** Y of the axis line: total height less the tick labels and the month lane. */
 const BASELINE_Y = DEFAULT_TIMELINE_CONFIG.height - 17 - 11;
 
-function makeEvent(date: string, siteId: string, precision?: "day" | "month"): TimelineEvent {
+function makeEvent(date: string, id: string, precision?: "day" | "month" | "year"): TimelineEvent {
   return {
-    date: new Date(`${date.length === 7 ? `${date}-01` : date}T00:00:00Z`),
-    siteName: `Site ${siteId}`,
-    siteId,
+    eventId: id,
+    name: `Event ${id}`,
+    siteIds: [`site-${id}`],
+    date: new Date(date),
     ...(precision ? { datePrecision: precision } : {}),
   };
 }
@@ -176,6 +177,13 @@ describe("D3TimelineRenderer marker placement", () => {
     expect(new Set(dots.map((d) => d.cy)).size).toBe(5);
   });
 
+  it("names the event and says the month is unrecorded in a year-only tooltip", () => {
+    const [yearOnly] = place([makeEvent("2023", "a", "year")]);
+
+    expect(yearOnly.title).toBe("Event a\n2023 (month not recorded)");
+    expect(yearOnly.cy).toBeGreaterThan(BASELINE_Y);
+  });
+
   it("says the day is unrecorded in a month-only tooltip", () => {
     const [monthOnly] = place([makeEvent("2023-12", "a", "month")]);
 
@@ -252,6 +260,21 @@ describe("withMarkDates", () => {
     expect(new Set(events.map((e) => e.markDate!.getTime())).size).toBe(4);
   });
 
+  it("spreads year-only events across their year, apart from the month-only ones in January", () => {
+    const events = withMarkDates([
+      ...Array.from({ length: 4 }, (_, i) => makeEvent("2023", `y${i}`, "year")),
+      makeEvent("2023-01", "m", "month"),
+    ]);
+    const mark = (id: string): number => events.find((e) => e.eventId === id)!.markDate!.getTime();
+
+    // A quarter of the year each, drawn at its middle
+    const year = Date.UTC(2024, 0, 1) - Date.UTC(2023, 0, 1);
+    expect(["y0", "y1", "y2", "y3"].map((id) => (mark(id) - Date.UTC(2023, 0, 1)) / year)).toEqual([
+      0.125, 0.375, 0.625, 0.875,
+    ]);
+    expect(mark("m")).toBe(Date.UTC(2023, 0, 16, 12));
+  });
+
   it("orders events the way their marks are drawn, not by timestamp", () => {
     // The bug this exists for: three November month-only events share a Nov 1
     // timestamp with five dated ones, but are drawn to the right of them. Sorted
@@ -262,7 +285,7 @@ describe("withMarkDates", () => {
       makeEvent("2023-11-20", "late"),
     ]);
 
-    const order = events.map((e) => e.siteId);
+    const order = events.map((e) => e.eventId);
     // Every dated Nov 1 site comes before every ring.
     expect(order.slice(0, 5).every((id) => id.startsWith("dated"))).toBe(true);
     // Marks are in non-decreasing drawn order throughout.
@@ -305,7 +328,7 @@ describe("axisTickCount", () => {
 
 describe("nearestPlaced", () => {
   const at = (cx: number) => ({
-    event: { siteId: `s${cx}`, siteName: `Site ${cx}`, date: new Date(Date.UTC(2023, 9, 7)) },
+    event: { eventId: `e${cx}`, name: `Event ${cx}`, siteIds: [], date: new Date(Date.UTC(2023, 9, 7)) },
     cx,
     cy: 0,
   });
@@ -340,6 +363,12 @@ describe("playhead date label", () => {
     expect(second.dateLabel).toBe("Nov 20, 2023");
     expect(second.dateLabelX).toBe(second.lineX);
     expect(second.dateLabelX).toBeGreaterThan(first.dateLabelX);
+  });
+
+  it("prints only the year for a year-only selection", () => {
+    const { dateLabel } = render([makeEvent("2023", "a", "year")], new Date("2023"), "a");
+
+    expect(dateLabel).toBe("2023");
   });
 
   it("prints only the month for a month-only selection", () => {

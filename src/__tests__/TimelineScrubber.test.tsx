@@ -1,10 +1,11 @@
+import { useState } from "react";
 import { describe, it, expect, vi } from "vitest";
 import { renderWithTheme } from "../test-utils/renderWithTheme";
 import { screen } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { TimelineScrubber } from "../components/Timeline/TimelineScrubber";
 import { AnimationProvider } from "../contexts/AnimationContext";
-import { makeEvent } from "../test-utils/makeSite";
+import { makeEvent, makeSite } from "../test-utils/makeSite";
 import type { SiteWithEvents } from "../types";
 import { TIMELINE_CONFIG } from "../constants/timeline";
 
@@ -521,7 +522,7 @@ describe("TimelineScrubber", () => {
       await user.click(nextButton);
 
       // Should have called onSiteHighlight with first site's ID
-      expect(mockOnSiteHighlight).toHaveBeenCalledWith("test-site-1");
+      expect(mockOnSiteHighlight).toHaveBeenCalledWith("test-site-1", "test-site-1-event");
 
       // Reset mock
       mockOnSiteHighlight.mockClear();
@@ -530,7 +531,7 @@ describe("TimelineScrubber", () => {
       await user.click(nextButton);
 
       // Should have called onSiteHighlight with second site's ID
-      expect(mockOnSiteHighlight).toHaveBeenCalledWith("test-site-2");
+      expect(mockOnSiteHighlight).toHaveBeenCalledWith("test-site-2", "test-site-2-event");
 
       // Reset mock
       mockOnSiteHighlight.mockClear();
@@ -541,7 +542,72 @@ describe("TimelineScrubber", () => {
 
       // Should have called onSiteHighlight with first site's ID
       // This verifies the bug fix - Previous now correctly highlights the previous site
-      expect(mockOnSiteHighlight).toHaveBeenCalledWith("test-site-1");
+      expect(mockOnSiteHighlight).toHaveBeenCalledWith("test-site-1", "test-site-1-event");
+    });
+
+    it("steps through every event of a site, forwards and back", async () => {
+      const user = userEvent.setup();
+      const sites = [
+        makeSite({ id: "a", events: [makeEvent({ id: "a1", date: "2004" }), makeEvent({ id: "a2", date: "2023-10" })] }),
+        makeSite({ id: "b", events: [makeEvent({ id: "b1", date: "2023-12-01" })] }),
+      ];
+      const steps: Array<string | null> = [];
+      const Host = (): React.ReactElement => {
+        const [selected, setSelected] = useState<[string | null, string | null]>([null, null]);
+        return (
+          <TimelineScrubber
+            sites={sites}
+            highlightedSiteId={selected[0]}
+            highlightedEventId={selected[1]}
+            onSiteHighlight={(siteId, eventId = null) => {
+              steps.push(siteId && `${siteId}/${eventId}`);
+              setSelected([siteId, eventId]);
+            }}
+            advancedMode={{ syncMapOnDotClick: false }}
+          />
+        );
+      };
+      renderWithTheme(
+        <AnimationProvider sites={sites}>
+          <Host />
+        </AnimationProvider>
+      );
+
+      for (let i = 0; i < 3; i++) await user.click(screen.getByLabelText(/go to next/i));
+      expect(screen.getByLabelText(/go to next/i)).toBeDisabled();
+      for (let i = 0; i < 3; i++) await user.click(screen.getByLabelText(/go to previous/i));
+
+      expect(steps).toEqual(["a/a1", "a/a2", "b/b1", "a/a2", "a/a1", null]);
+    });
+
+    it("steps on from a site's latest event when only the site is selected", async () => {
+      const user = userEvent.setup();
+      const onSiteHighlight = vi.fn();
+      const sites = [
+        makeSite({ id: "a", events: [makeEvent({ id: "a1", date: "2004" }), makeEvent({ id: "a2", date: "2023-10" })] }),
+        makeSite({ id: "b", events: [makeEvent({ id: "b1", date: "2023-12-01" })] }),
+      ];
+      renderWithTheme(
+        <AnimationProvider sites={sites}>
+          <TimelineScrubber sites={sites} highlightedSiteId="a" onSiteHighlight={onSiteHighlight} advancedMode={{ syncMapOnDotClick: false }} />
+        </AnimationProvider>
+      );
+
+      await user.click(screen.getByLabelText(/go to next/i));
+      expect(onSiteHighlight).toHaveBeenCalledWith("b", "b1");
+    });
+
+    it("renders an empty timeline when no site has events", () => {
+      const sites = [makeSite()];
+      const { container } = renderWithTheme(
+        <AnimationProvider sites={sites}>
+          <TimelineScrubber sites={sites} advancedMode={{ syncMapOnDotClick: false }} />
+        </AnimationProvider>
+      );
+
+      expect(container.querySelectorAll("circle.event-marker")).toHaveLength(0);
+      expect(screen.getByLabelText(/go to next/i)).toBeDisabled();
+      expect(screen.getByLabelText(/go to previous/i)).toBeDisabled();
     });
 
     it("Previous button goes back to start position when at first event", async () => {
@@ -566,7 +632,7 @@ describe("TimelineScrubber", () => {
       await user.click(nextButton);
 
       // Should have called onSiteHighlight with first site's ID
-      expect(mockOnSiteHighlight).toHaveBeenCalledWith("test-site-1");
+      expect(mockOnSiteHighlight).toHaveBeenCalledWith("test-site-1", "test-site-1-event");
 
       // Reset mock
       mockOnSiteHighlight.mockClear();
@@ -606,7 +672,7 @@ describe("TimelineScrubber", () => {
       await user.click(nextButton);
 
       // Should have called onSiteHighlight with first site's ID
-      expect(mockOnSiteHighlight).toHaveBeenCalledWith("test-site-1");
+      expect(mockOnSiteHighlight).toHaveBeenCalledWith("test-site-1", "test-site-1-event");
     });
 
     it("calls custom onReset handler when Reset button is clicked in advanced mode", async () => {

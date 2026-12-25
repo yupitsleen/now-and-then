@@ -6,6 +6,7 @@ import { useAnimation } from "../../contexts/AnimationContext";
 import { useThemeClasses } from "../../hooks/useThemeClasses";
 import { useTranslation } from "../../contexts/LocaleContext";
 import { D3TimelineRenderer } from "../../utils/d3Timeline";
+import { latestEvent } from "../../utils/events";
 import { useTimelineData } from "../../hooks/useTimelineData";
 import { TIMELINE_CONFIG } from "../../constants/timeline";
 import {
@@ -25,7 +26,7 @@ export type DateChangeHandler = (date: Date | null) => void;
 /**
  * Callback type for site highlight handlers
  */
-export type SiteHighlightHandler = (siteId: string | null) => void;
+export type SiteHighlightHandler = (siteId: string | null, eventId?: string | null) => void;
 
 /**
  * Callback type for toggle handlers (no parameters)
@@ -47,6 +48,8 @@ export interface AdvancedTimelineMode {
 interface TimelineScrubberProps {
   sites: SiteWithEvents[];
   highlightedSiteId?: string | null;
+  // The event selected at that site; without it, the site's latest event counts
+  highlightedEventId?: string | null;
   onSiteHighlight?: SiteHighlightHandler;
   // Advanced Timeline mode: Sync Map button syncs on dot click instead of during playback
   advancedMode?: AdvancedTimelineMode;
@@ -58,7 +61,7 @@ interface TimelineScrubberProps {
  * Horizontal timeline scrubber with D3.js visualization
  * Features:
  * - Draggable scrubber handle
- * - Event markers for destruction dates
+ * - Event markers
  * - Play/pause/reset controls
  * - Sync Map toggle (syncs satellite imagery with timeline OR on dot click in advanced mode)
  * - Speed control dropdown
@@ -68,6 +71,7 @@ interface TimelineScrubberProps {
 export function TimelineScrubber({
   sites,
   highlightedSiteId,
+  highlightedEventId,
   onSiteHighlight,
   advancedMode,
   comparisonMode = false,
@@ -98,22 +102,27 @@ export function TimelineScrubber({
 
   // Extract timeline data using custom hook
   // Note: sites are already filtered by useFilteredSites
-  const { events: allDestructionDates } = useTimelineData(sites);
+  const { events } = useTimelineData(sites);
 
-  // Calculate date range from dataset (oldest and newest destruction dates)
+  const selectedEventId = useMemo(() => {
+    if (highlightedEventId && events.some((event) => event.eventId === highlightedEventId)) {
+      return highlightedEventId;
+    }
+    const site = sites.find(({ id }) => id === highlightedSiteId);
+    return (site && latestEvent(site)?.id) ?? null;
+  }, [events, sites, highlightedSiteId, highlightedEventId]);
+
+  // Calculate date range from dataset (oldest and newest events)
   const { adjustedStartDate, adjustedEndDate } = useMemo(() => {
-    const defaults = calculateDefaultDateRange(allDestructionDates, startDate, endDate);
+    const defaults = calculateDefaultDateRange(events, startDate, endDate);
     // Always adjust scale to match visible (filtered) events
-    const adjusted = calculateAdjustedDateRange(allDestructionDates, true, startDate, endDate);
+    const adjusted = calculateAdjustedDateRange(events, true, startDate, endDate);
 
     return {
       ...defaults,
       ...adjusted,
     };
-  }, [allDestructionDates, startDate, endDate]);
-
-  // Use all destruction dates (no filtering in timeline component)
-  const destructionDates = allDestructionDates;
+  }, [events, startDate, endDate]);
 
   // Observe container width changes
   useEffect(() => {
@@ -165,7 +174,7 @@ export function TimelineScrubber({
           onPause: pause,
           onSiteHighlight: onSiteHighlight ? (event) => {
             // Highlight the site when a timeline dot is clicked or dragged to
-            onSiteHighlight(event.siteId);
+            onSiteHighlight(event.siteIds[0], event.eventId);
           } : undefined,
         }
       );
@@ -183,15 +192,15 @@ export function TimelineScrubber({
       )
     );
 
-    // Render timeline with clamped timestamp and highlighted site
-    rendererRef.current.render(destructionDates, clampedTimestamp, highlightedSiteId);
+    // Render timeline with clamped timestamp and selected event
+    rendererRef.current.render(events, clampedTimestamp, selectedEventId);
 
     return () => {
       // Cleanup on unmount only
       rendererRef.current?.cleanup();
       rendererRef.current = null;
     };
-  }, [svgMounted, timeScale, destructionDates, currentTimestamp, highlightedSiteId, adjustedStartDate, adjustedEndDate, setTimestamp, pause, onSiteHighlight]);
+  }, [svgMounted, timeScale, events, currentTimestamp, selectedEventId, adjustedStartDate, adjustedEndDate, setTimestamp, pause, onSiteHighlight]);
 
   // Handle reset button click - reset timeline AND clear highlighted site to reset map zoom
   const handleReset = useCallback(() => {
@@ -212,7 +221,7 @@ export function TimelineScrubber({
   const isAtStart = currentTimestamp.getTime() === startDate.getTime();
   // Always stop at adjustedEndDate - this matches the visual timeline scale
   // The timeline SVG scale uses adjustedEndDate, so the scrubber must respect that boundary
-  // Playback itself stops at endDate, which is earlier when the last event is month-only
+  // Playback itself stops at endDate, which is earlier when the last event has no known day
   const isAtEnd =
     currentTimestamp.getTime() >= Math.min(adjustedEndDate.getTime(), endDate.getTime());
 
@@ -237,34 +246,27 @@ export function TimelineScrubber({
   // Previous/Next navigation for Advanced Timeline mode
   // Find the current position relative to events (not requiring exact match)
   const currentEventIndex = useMemo(() => {
-    if (!advancedMode || destructionDates.length === 0) return -1;
+    if (!advancedMode || events.length === 0) return -1;
 
     const currentTime = currentTimestamp.getTime();
 
-    // If we have a highlighted site, try to find its exact index first
-    // This handles multiple sites with the same destruction date
-    if (highlightedSiteId) {
-      const exactIndex = destructionDates.findIndex(
-        (event) => event.siteId === highlightedSiteId
-      );
-      if (exactIndex !== -1) {
-        return exactIndex;
-      }
-    }
+    // The selected event settles it, even when several share a date
+    const selectedIndex = events.findIndex((event) => event.eventId === selectedEventId);
+    if (selectedIndex !== -1) return selectedIndex;
 
     // Check if we're before all events
-    if (currentTime < destructionDates[0].date.getTime()) {
+    if (currentTime < events[0].date.getTime()) {
       return -1; // Special value meaning "before first event"
     }
 
     // Check if we're after all events
-    if (currentTime >= destructionDates[destructionDates.length - 1].date.getTime()) {
-      return destructionDates.length - 1; // At or after last event
+    if (currentTime >= events[events.length - 1].date.getTime()) {
+      return events.length - 1; // At or after last event
     }
 
     // We're somewhere in the middle - find the event we've passed or are at
-    for (let i = 0; i < destructionDates.length; i++) {
-      const eventTime = destructionDates[i].date.getTime();
+    for (let i = 0; i < events.length; i++) {
+      const eventTime = events[i].date.getTime();
 
       if (currentTime === eventTime) {
         // Exact match - we're at this event
@@ -279,10 +281,10 @@ export function TimelineScrubber({
 
     // Fallback: find nearest event
     let nearestIndex = 0;
-    let minDiff = Math.abs(destructionDates[0].date.getTime() - currentTime);
+    let minDiff = Math.abs(events[0].date.getTime() - currentTime);
 
-    for (let i = 1; i < destructionDates.length; i++) {
-      const diff = Math.abs(destructionDates[i].date.getTime() - currentTime);
+    for (let i = 1; i < events.length; i++) {
+      const diff = Math.abs(events[i].date.getTime() - currentTime);
       if (diff < minDiff) {
         minDiff = diff;
         nearestIndex = i;
@@ -290,10 +292,10 @@ export function TimelineScrubber({
     }
 
     return nearestIndex;
-  }, [advancedMode, destructionDates, currentTimestamp, highlightedSiteId]);
+  }, [advancedMode, events, currentTimestamp, selectedEventId]);
 
   const canGoPrevious = !!advancedMode && currentEventIndex >= 0;
-  const canGoNext = !!advancedMode && destructionDates.length > 0 && currentEventIndex < destructionDates.length - 1;
+  const canGoNext = !!advancedMode && events.length > 0 && currentEventIndex < events.length - 1;
 
   const goToPreviousEvent = useCallback(() => {
     if (canGoPrevious) {
@@ -306,26 +308,26 @@ export function TimelineScrubber({
       } else {
         // Go to previous event
         const targetIndex = currentEventIndex === -1 ? 0 : currentEventIndex - 1;
-        const prevEvent = destructionDates[targetIndex];
+        const prevEvent = events[targetIndex];
         setTimestamp(prevEvent.date);
         if (onSiteHighlight) {
-          onSiteHighlight(prevEvent.siteId);
+          onSiteHighlight(prevEvent.siteIds[0], prevEvent.eventId);
         }
       }
     }
-  }, [canGoPrevious, currentEventIndex, destructionDates, setTimestamp, startDate, onSiteHighlight]);
+  }, [canGoPrevious, currentEventIndex, events, setTimestamp, startDate, onSiteHighlight]);
 
   const goToNextEvent = useCallback(() => {
     if (canGoNext) {
       // If we're before all events (index -1), go to first event (index 0)
       const targetIndex = currentEventIndex === -1 ? 0 : currentEventIndex + 1;
-      const nextEvent = destructionDates[targetIndex];
+      const nextEvent = events[targetIndex];
       setTimestamp(nextEvent.date);
       if (onSiteHighlight) {
-        onSiteHighlight(nextEvent.siteId);
+        onSiteHighlight(nextEvent.siteIds[0], nextEvent.eventId);
       }
     }
-  }, [canGoNext, currentEventIndex, destructionDates, setTimestamp, onSiteHighlight]);
+  }, [canGoNext, currentEventIndex, events, setTimestamp, onSiteHighlight]);
 
   // Keyboard controls — defined after goToPrev/Next so the effect closure can call them
   useEffect(() => {
@@ -346,12 +348,12 @@ export function TimelineScrubber({
             play();
           }
           break;
-        case "ArrowLeft": // Step to previous event (site)
+        case "ArrowLeft": // Step to previous event
           e.preventDefault();
           pause();
           goToPreviousEvent();
           break;
-        case "ArrowRight": // Step to next event (site)
+        case "ArrowRight": // Step to next event
           e.preventDefault();
           pause();
           goToNextEvent();

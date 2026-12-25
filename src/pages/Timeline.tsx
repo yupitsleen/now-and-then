@@ -28,6 +28,7 @@ import { DEFAULT_COMPARISON_INTERVAL } from "../config/comparisonIntervals";
 import { calculateBeforeDate, findClosestReleaseIndex } from "../utils/intervalCalculations";
 import { BREAKPOINTS, CONTENT_GAP_PX, Z_INDEX } from "../constants/layout";
 import { useActiveFilters } from "../hooks/useActiveFilters";
+import { eventPeriod, latestEvent } from "../utils/events";
 import { FlagTriangle } from "../components/Decorative";
 import { useMediaQuery } from "../hooks/useMediaQuery";
 import { TimelineMobilePortrait } from "../components/MobilePortrait/TimelineMobilePortrait";
@@ -90,6 +91,8 @@ export function Timeline() {
 
   // Site filtering state
   const [highlightedSiteId, setHighlightedSiteId] = useState<string | null>(null);
+  // Set only when an event was picked on the timeline; otherwise the site's latest counts.
+  const [highlightedEventId, setHighlightedEventId] = useState<string | null>(null);
   const [selectedSite, setSelectedSite] = useState<SiteWithEvents | null>(null);
 
   // "See on Map" deep-link from Data page
@@ -229,10 +232,9 @@ export function Timeline() {
   };
 
   /**
-   * Find the earliest Wayback release that occurred AFTER the destruction date
-   * This shows the satellite imagery from right after the site was destroyed
+   * Find the earliest Wayback release that occurred AFTER the given date
    *
-   * @param targetDate - The destruction date to search for
+   * @param targetDate - The date to search for
    * @returns Index of the nearest release, or last release if no releases available after
    * @throws Never throws - returns last release index for invalid inputs
    */
@@ -269,7 +271,7 @@ export function Timeline() {
       }
 
       // If no release found after the target date, return the last release
-      // This handles cases where the destruction happened after the last imagery
+      // This handles cases where the event happened after the last imagery
       return releases.length - 1;
 
     },
@@ -280,12 +282,13 @@ export function Timeline() {
    * Handle site selection from timeline. Wayback positioning is handled by the
    * sync effect below, so this is just selection.
    */
-  const handleSiteHighlight = useCallback((siteId: string | null) => {
+  const handleSiteHighlight = useCallback((siteId: string | null, eventId: string | null = null) => {
     setHighlightedSiteId(siteId);
+    setHighlightedEventId(eventId);
   }, []);
 
   /**
-   * Sync map versions to the highlighted site's destruction date.
+   * Sync map versions to the selected event, else the highlighted site's latest.
    *
    * An effect (not a click handler) so that changing the interval — or turning
    * sync on — re-applies immediately to the site already selected, instead of
@@ -296,22 +299,25 @@ export function Timeline() {
     if (!syncMapOnDotClick || !highlightedSiteId || releases.length === 0) return;
 
     const site = allSites.find((s: SiteWithEvents) => s.id === highlightedSiteId);
-    if (!site?.dateDestroyed) return;
+    const event =
+      site?.events.find(({ id }) => id === highlightedEventId) ?? (site && latestEvent(site));
+    if (!event) return;
 
-    const destructionDate = new Date(site.dateDestroyed);
+    const { start, end } = eventPeriod(event.date);
 
-    // "after" imagery (post-destruction) is always the release just after
-    // destruction — "as_large_as_possible" widens the interval on the "before"
-    // side only, otherwise every site would show the same (newest) imagery.
-    setCurrentReleaseIndex(findNearestWaybackRelease(destructionDate));
+    // "after" imagery is always the first release past the event —
+    // "as_large_as_possible" widens the interval on the "before" side only,
+    // otherwise every site would show the same (newest) imagery.
+    setCurrentReleaseIndex(findNearestWaybackRelease(end));
 
     if (comparisonModeEnabled) {
-      const beforeDate = calculateBeforeDate(destructionDate, comparisonInterval, releases);
+      const beforeDate = calculateBeforeDate(start, comparisonInterval, releases);
       setBeforeReleaseIndex(findClosestReleaseIndex(releases, beforeDate));
     }
   }, [
     syncMapOnDotClick,
     highlightedSiteId,
+    highlightedEventId,
     comparisonModeEnabled,
     comparisonInterval,
     findNearestWaybackRelease,
@@ -758,6 +764,7 @@ export function Timeline() {
                     key="advanced-timeline-scrubber"
                     sites={filteredSites}
                     highlightedSiteId={highlightedSiteId}
+                    highlightedEventId={highlightedEventId}
                     onSiteHighlight={handleSiteHighlight}
                     comparisonMode={comparisonModeEnabled}
                     advancedMode={{

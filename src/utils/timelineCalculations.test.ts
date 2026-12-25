@@ -25,8 +25,7 @@ describe("calculateDefaultDateRange", () => {
     const events: TimelineEvent[] = [
       {
         date: new Date("2024-06-15"),
-        siteName: "Test Site",
-        siteId: "site-1",
+        eventId: "site-1", name: "Test Site", siteIds: ["site-1"],
         status: "destroyed",
       },
     ];
@@ -40,20 +39,17 @@ describe("calculateDefaultDateRange", () => {
     const events: TimelineEvent[] = [
       {
         date: new Date("2024-03-15"),
-        siteName: "Site 1",
-        siteId: "site-1",
+        eventId: "site-1", name: "Site 1", siteIds: ["site-1"],
         status: "destroyed",
       },
       {
         date: new Date("2024-08-20"),
-        siteName: "Site 2",
-        siteId: "site-2",
+        eventId: "site-2", name: "Site 2", siteIds: ["site-2"],
         status: "heavily-damaged",
       },
       {
         date: new Date("2024-01-10"),
-        siteName: "Site 3",
-        siteId: "site-3",
+        eventId: "site-3", name: "Site 3", siteIds: ["site-3"],
         status: "damaged",
       },
     ];
@@ -68,14 +64,12 @@ describe("calculateDefaultDateRange", () => {
     const events: TimelineEvent[] = [
       {
         date: sameDate,
-        siteName: "Site 1",
-        siteId: "site-1",
+        eventId: "site-1", name: "Site 1", siteIds: ["site-1"],
         status: "destroyed",
       },
       {
         date: sameDate,
-        siteName: "Site 2",
-        siteId: "site-2",
+        eventId: "site-2", name: "Site 2", siteIds: ["site-2"],
         status: "destroyed",
       },
     ];
@@ -90,26 +84,22 @@ describe("filterEventsByDateRange", () => {
   const events: TimelineEvent[] = [
     {
       date: new Date("2024-01-15"),
-      siteName: "Site 1",
-      siteId: "site-1",
+      eventId: "site-1", name: "Site 1", siteIds: ["site-1"],
       status: "destroyed",
     },
     {
       date: new Date("2024-03-20"),
-      siteName: "Site 2",
-      siteId: "site-2",
+      eventId: "site-2", name: "Site 2", siteIds: ["site-2"],
       status: "heavily-damaged",
     },
     {
       date: new Date("2024-06-10"),
-      siteName: "Site 3",
-      siteId: "site-3",
+      eventId: "site-3", name: "Site 3", siteIds: ["site-3"],
       status: "damaged",
     },
     {
       date: new Date("2024-09-05"),
-      siteName: "Site 4",
-      siteId: "site-4",
+      eventId: "site-4", name: "Site 4", siteIds: ["site-4"],
       status: "destroyed",
     },
   ];
@@ -123,17 +113,17 @@ describe("filterEventsByDateRange", () => {
   it("filters by start date only", () => {
     const result = filterEventsByDateRange(events, new Date("2024-03-01"), null);
     expect(result).toHaveLength(3);
-    expect(result[0].siteId).toBe("site-2");
-    expect(result[1].siteId).toBe("site-3");
-    expect(result[2].siteId).toBe("site-4");
+    expect(result[0].eventId).toBe("site-2");
+    expect(result[1].eventId).toBe("site-3");
+    expect(result[2].eventId).toBe("site-4");
   });
 
   it("filters by end date only", () => {
     const result = filterEventsByDateRange(events, null, new Date("2024-06-30"));
     expect(result).toHaveLength(3);
-    expect(result[0].siteId).toBe("site-1");
-    expect(result[1].siteId).toBe("site-2");
-    expect(result[2].siteId).toBe("site-3");
+    expect(result[0].eventId).toBe("site-1");
+    expect(result[1].eventId).toBe("site-2");
+    expect(result[2].eventId).toBe("site-3");
   });
 
   it("filters by both start and end date", () => {
@@ -143,8 +133,8 @@ describe("filterEventsByDateRange", () => {
       new Date("2024-06-30")
     );
     expect(result).toHaveLength(2);
-    expect(result[0].siteId).toBe("site-2");
-    expect(result[1].siteId).toBe("site-3");
+    expect(result[0].eventId).toBe("site-2");
+    expect(result[1].eventId).toBe("site-3");
   });
 
   it("returns empty array when no events match filter", () => {
@@ -163,8 +153,8 @@ describe("filterEventsByDateRange", () => {
       new Date("2024-06-10")
     );
     expect(result).toHaveLength(2);
-    expect(result[0].siteId).toBe("site-2");
-    expect(result[1].siteId).toBe("site-3");
+    expect(result[0].eventId).toBe("site-2");
+    expect(result[1].eventId).toBe("site-3");
   });
 });
 
@@ -191,8 +181,7 @@ describe("calculateAdjustedDateRange", () => {
       const events: TimelineEvent[] = [
         {
           date: new Date("2024-06-15"),
-          siteName: "Test Site",
-          siteId: "site-1",
+          eventId: "site-1", name: "Test Site", siteIds: ["site-1"],
           status: "destroyed",
         },
       ];
@@ -209,8 +198,7 @@ describe("calculateAdjustedDateRange", () => {
       const events: TimelineEvent[] = [
         {
           date: eventDate,
-          siteName: "Test Site",
-          siteId: "site-1",
+          eventId: "site-1", name: "Test Site", siteIds: ["site-1"],
           status: "destroyed",
         },
       ];
@@ -227,7 +215,7 @@ describe("calculateAdjustedDateRange", () => {
 
     it("keeps a lone month-only event's mark inside the range", () => {
       const [event] = withMarkDates([
-        { date: new Date("2002-04"), siteName: "Site", siteId: "site-1", datePrecision: "month" },
+        { date: new Date("2002-04"), eventId: "site-1", name: "Site", siteIds: ["site-1"], datePrecision: "month" },
       ]);
 
       const result = calculateAdjustedDateRange([event], true, fallbackStart, fallbackEnd);
@@ -241,20 +229,17 @@ describe("calculateAdjustedDateRange", () => {
       const events: TimelineEvent[] = [
         {
           date: new Date("2024-03-15"),
-          siteName: "Site 1",
-          siteId: "site-1",
+          eventId: "site-1", name: "Site 1", siteIds: ["site-1"],
           status: "destroyed",
         },
         {
           date: latestDate,
-          siteName: "Site 2",
-          siteId: "site-2",
+          eventId: "site-2", name: "Site 2", siteIds: ["site-2"],
           status: "heavily-damaged",
         },
         {
           date: earliestDate,
-          siteName: "Site 3",
-          siteId: "site-3",
+          eventId: "site-3", name: "Site 3", siteIds: ["site-3"],
           status: "damaged",
         },
       ];
@@ -274,8 +259,7 @@ describe("calculateAdjustedDateRange", () => {
       const events: TimelineEvent[] = [
         {
           date: eventDate,
-          siteName: "Test Site",
-          siteId: "site-1",
+          eventId: "site-1", name: "Test Site", siteIds: ["site-1"],
           status: "destroyed",
         },
       ];
@@ -296,14 +280,12 @@ describe("calculateAdjustedDateRange", () => {
       const events: TimelineEvent[] = [
         {
           date: event1Date,
-          siteName: "Site 1",
-          siteId: "site-1",
+          eventId: "site-1", name: "Site 1", siteIds: ["site-1"],
           status: "destroyed",
         },
         {
           date: event2Date,
-          siteName: "Site 2",
-          siteId: "site-2",
+          eventId: "site-2", name: "Site 2", siteIds: ["site-2"],
           status: "destroyed",
         },
       ];
@@ -324,8 +306,7 @@ describe("calculateAdjustedDateRange", () => {
       const events: TimelineEvent[] = [
         {
           date: new Date("2024-06-15"),
-          siteName: "Test Site",
-          siteId: "site-1",
+          eventId: "site-1", name: "Test Site", siteIds: ["site-1"],
           status: "destroyed",
         },
       ];
@@ -349,8 +330,7 @@ describe("calculateAdjustedDateRange", () => {
       const events: TimelineEvent[] = [
         {
           date: eventDate,
-          siteName: "Test Site",
-          siteId: "site-1",
+          eventId: "site-1", name: "Test Site", siteIds: ["site-1"],
           status: "destroyed",
         },
       ];
