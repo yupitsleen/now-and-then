@@ -4,6 +4,7 @@ import { screen } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { TimelineScrubber } from "../components/Timeline/TimelineScrubber";
 import { AnimationProvider } from "../contexts/AnimationContext";
+import { makeEvent } from "../test-utils/makeSite";
 import type { SiteWithEvents } from "../types";
 import { TIMELINE_CONFIG } from "../constants/timeline";
 
@@ -28,6 +29,8 @@ const mockSites: SiteWithEvents[] = [
     yearBuilt: "7th century",
     coordinates: [31.5, 34.5],
     status: "destroyed",
+    eventIds: [],
+    events: [makeEvent({ id: "test-site-1-event", date: "2023-10-15", status: "destroyed" })],
     dateDestroyed: "2023-10-15",
     description: "Test description",
     historicalSignificance: "Test significance",
@@ -41,6 +44,8 @@ const mockSites: SiteWithEvents[] = [
     yearBuilt: "5th century",
     coordinates: [31.6, 34.6],
     status: "heavily-damaged",
+    eventIds: [],
+    events: [makeEvent({ id: "test-site-2-event", date: "2023-11-01", status: "heavily-damaged" })],
     dateDestroyed: "2023-11-01",
     description: "Test description 2",
     historicalSignificance: "Test significance 2",
@@ -161,6 +166,8 @@ describe("TimelineScrubber", () => {
         yearBuilt: "1950",
         coordinates: [31.5, 34.5],
         status: "destroyed",
+        eventIds: [],
+        events: [],
         description: "Test",
         historicalSignificance: "Test",
         culturalValue: "Test",

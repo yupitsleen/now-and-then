@@ -1,6 +1,7 @@
 import { describe, it, expect } from "vitest";
 import { renderHook } from "@testing-library/react";
 import { useDefaultYearRange } from "./useDefaultYearRange";
+import { makeEvent } from "../test-utils/makeSite";
 import type { SiteWithEvents } from "../types";
 
 describe("useDefaultYearRange", () => {
@@ -12,6 +13,8 @@ describe("useDefaultYearRange", () => {
       yearBuilt: "800 BCE",
       coordinates: [31.5, 34.5],
       status: "destroyed",
+      eventIds: [],
+      events: [makeEvent({ id: "1-event", date: "2023-10-15", status: "destroyed" })],
       dateDestroyed: "2023-10-15",
       description: "Test",
       historicalSignificance: "High",
@@ -25,6 +28,8 @@ describe("useDefaultYearRange", () => {
       yearBuilt: "1950",
       coordinates: [31.6, 34.6],
       status: "destroyed",
+      eventIds: [],
+      events: [makeEvent({ id: "2-event", date: "2023-12-20", status: "destroyed" })],
       dateDestroyed: "2023-12-20",
       description: "Test",
       historicalSignificance: "Medium",

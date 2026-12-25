@@ -20,8 +20,8 @@ const noop = () => {};
 const emptyFilters = {
   selectedTypes: [],
   selectedStatuses: [],
-  destructionDateStart: null,
-  destructionDateEnd: null,
+  eventDateStart: null,
+  eventDateEnd: null,
   creationYearStart: null,
   creationYearEnd: null,
   searchTerm: "",

@@ -8,8 +8,6 @@
 export interface StatusConfig {
   /** Unique identifier for the status */
   id: string;
-  /** Severity level (0-100) for ordering and filtering */
-  severity: number;
   /** Marker color for map display */
   markerColor: string;
   /** Description of the status */

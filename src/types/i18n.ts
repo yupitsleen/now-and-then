@@ -73,8 +73,6 @@ export interface Translations {
     playTooltip: string;
     speed: string;
     syncMap: string;
-    showUnknownDates: string;
-    showUnknownDatesTooltip: string;
     zoomToSite: string;
     showMapMarkers: string;
     comparisonMode: string;
@@ -158,7 +156,7 @@ export interface Translations {
     siteType: string;
     selectTypes: string;
     selectStatus: string;
-    destructionDate: string;
+    eventDate: string;
     yearBuilt: string;
     showingCount: string;
     apply: string;

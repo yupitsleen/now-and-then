@@ -97,7 +97,7 @@ export function TimelineScrubber({
   const rendererRef = useRef<D3TimelineRenderer | null>(null);
 
   // Extract timeline data using custom hook
-  // Note: sites are already filtered by useFilteredSites (includes showUnknownDates logic)
+  // Note: sites are already filtered by useFilteredSites
   const { events: allDestructionDates } = useTimelineData(sites);
 
   // Calculate date range from dataset (oldest and newest destruction dates)

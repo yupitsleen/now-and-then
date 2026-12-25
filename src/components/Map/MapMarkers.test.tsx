@@ -3,6 +3,7 @@ import { fireEvent } from "@testing-library/react";
 import { renderWithTheme } from "../../test-utils/renderWithTheme";
 import { MapContainer } from "react-leaflet";
 import { MapMarkers } from "./MapMarkers";
+import { makeEvent } from "../../test-utils/makeSite";
 import type { SiteWithEvents } from "../../types";
 
 /**
@@ -21,6 +22,8 @@ const createMockSite = (overrides?: Partial<SiteWithEvents>): SiteWithEvents => 
   yearBuilt: "1950",
   coordinates: [31.5, 34.5],
   status: "destroyed",
+  eventIds: [],
+  events: [makeEvent({ id: "test-site-1-event", date: "2023-10-15", status: "destroyed" })],
   dateDestroyed: "2023-10-15",
   description: "A test mosque for unit testing",
   culturalSignificance: "Test significance",

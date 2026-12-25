@@ -2,6 +2,7 @@ import { describe, it, expect, vi } from "vitest";
 import { renderWithTheme, screen } from "../test-utils/renderWithTheme";
 import userEvent from "@testing-library/user-event";
 import { SitesTable } from "./SitesTable/index";
+import { makeEvent } from "../test-utils/makeSite";
 import type { SiteWithEvents } from "../types";
 
 const mockSites: SiteWithEvents[] = [
@@ -13,6 +14,8 @@ const mockSites: SiteWithEvents[] = [
     yearBuilt: "7th century",
     coordinates: [31.5, 34.4],
     status: "destroyed",
+    eventIds: [],
+    events: [makeEvent({ id: "site-1-event", date: "2023-12-01", status: "destroyed" })],
     dateDestroyed: "2023-12-01",
     description: "Test description",
     historicalSignificance: "Test significance",
@@ -44,6 +47,8 @@ const mockSites: SiteWithEvents[] = [
     yearBuilt: "5th century",
     coordinates: [31.6, 34.5],
     status: "damaged",
+    eventIds: [],
+    events: [makeEvent({ id: "site-2-event", date: "2023-11-15", status: "damaged" })],
     dateDestroyed: "2023-11-15",
     description: "Historic church",
     historicalSignificance: "Ancient significance",

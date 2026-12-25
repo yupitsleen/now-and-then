@@ -1,6 +1,7 @@
 import { describe, it, expect } from "vitest";
 import { renderWithTheme, screen } from "../../test-utils/renderWithTheme";
 import { SiteDetailPanel } from "./SiteDetailPanel";
+import { makeEvent } from "../../test-utils/makeSite";
 import type { SiteWithEvents } from "../../types";
 
 describe("SiteDetailPanel", () => {
@@ -13,6 +14,8 @@ describe("SiteDetailPanel", () => {
       yearBuilt: "7th century",
       coordinates: [31.5, 34.45],
       status: "destroyed",
+      eventIds: [],
+      events: [makeEvent({ id: "test-site-event", date: "2023-10-15", status: "destroyed" })],
       dateDestroyed: "2023-10-15",
       description: "A test heritage site",
       historicalSignificance: "Very significant",
@@ -60,6 +63,8 @@ describe("SiteDetailPanel", () => {
       yearBuilt: "Unknown",
       coordinates: [31.5, 34.45],
       status: "damaged",
+      eventIds: [],
+      events: [],
       description: "A minimal site",
       historicalSignificance: "Historical significance",
       culturalValue: "Cultural value",

@@ -9,7 +9,7 @@ import { getEffectiveDestructionDate } from "../utils/format";
  * - Sorts events chronologically
  * - Returns structured timeline events
  *
- * Note: Sites are already filtered by useFilteredSites hook (including showUnknownDates logic)
+ * Note: Sites are already filtered by useFilteredSites hook
  *
  * @param sites - Array of heritage sites (pre-filtered)
  */

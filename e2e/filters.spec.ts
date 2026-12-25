@@ -76,9 +76,9 @@ test.describe("Filter workflows", () => {
     await expect(count).not.toHaveText(before);
   });
 
-  // Same regression class as the year filter above: destruction dates were the
+  // Same regression class as the year filter above: event dates were the
   // other range the old inline /data filter ignored.
-  test("filters by destruction date range", async ({ page }) => {
+  test("filters by event date range", async ({ page }) => {
     await page.goto("/");
     const sidebar = await openFiltersTab(page);
 

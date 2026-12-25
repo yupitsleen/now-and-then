@@ -6,6 +6,7 @@ import { TimelineScrubber } from "../components/Timeline/TimelineScrubber";
 import { MapMarkers } from "../components/Map/MapMarkers";
 import { MapContainer } from "react-leaflet";
 import { SitesTable } from "../components/SitesTable";
+import { makeEvent } from "../test-utils/makeSite";
 import type { SiteWithEvents } from "../types";
 
 /**
@@ -38,6 +39,8 @@ const createMockSite = (overrides?: Partial<SiteWithEvents>): SiteWithEvents => 
   yearBuilt: "1950",
   coordinates: [31.5, 34.5],
   status: "destroyed",
+  eventIds: [],
+  events: [makeEvent({ id: "test-site-1-event", date: "2023-10-15", status: "destroyed" })],
   dateDestroyed: "2023-10-15",
   description: "A test mosque for sync testing",
   culturalSignificance: "Test significance",
@@ -57,8 +60,8 @@ describe("Component Synchronization", () => {
         <AnimationProvider>
           <TimelineScrubber
             sites={[site]}
-            destructionDateStart={null}
-            destructionDateEnd={null}
+            eventDateStart={null}
+            eventDateEnd={null}
             onDestructionDateStartChange={() => {}}
             onDestructionDateEndChange={() => {}}
             highlightedSiteId={null}
@@ -125,8 +128,8 @@ describe("Component Synchronization", () => {
         <AnimationProvider>
           <TimelineScrubber
             sites={[site1, site2]}
-            destructionDateStart={null}
-            destructionDateEnd={null}
+            eventDateStart={null}
+            eventDateEnd={null}
             onDestructionDateStartChange={() => {}}
             onDestructionDateEndChange={() => {}}
             highlightedSiteId={null}
@@ -155,8 +158,8 @@ describe("Component Synchronization", () => {
         <AnimationProvider>
           <TimelineScrubber
             sites={[site1, site2]}
-            destructionDateStart={null}
-            destructionDateEnd={null}
+            eventDateStart={null}
+            eventDateEnd={null}
             onDestructionDateStartChange={() => {}}
             onDestructionDateEndChange={() => {}}
             highlightedSiteId="site-1"
@@ -313,8 +316,8 @@ describe("Component Synchronization", () => {
         <AnimationProvider>
           <TimelineScrubber
             sites={[site]}
-            destructionDateStart={null}
-            destructionDateEnd={null}
+            eventDateStart={null}
+            eventDateEnd={null}
             onDestructionDateStartChange={() => {}}
             onDestructionDateEndChange={() => {}}
             highlightedSiteId={currentHighlightedId}
@@ -409,8 +412,8 @@ describe("Component Synchronization", () => {
         <AnimationProvider>
           <TimelineScrubber
             sites={[site]}
-            destructionDateStart={null}
-            destructionDateEnd={null}
+            eventDateStart={null}
+            eventDateEnd={null}
             onDestructionDateStartChange={() => {}}
             onDestructionDateEndChange={() => {}}
             highlightedSiteId={null}
@@ -446,8 +449,8 @@ describe("Component Synchronization", () => {
         <AnimationProvider>
           <TimelineScrubber
             sites={[site1, site2]}
-            destructionDateStart={null}
-            destructionDateEnd={null}
+            eventDateStart={null}
+            eventDateEnd={null}
             onDestructionDateStartChange={() => {}}
             onDestructionDateEndChange={() => {}}
             highlightedSiteId={null}
@@ -482,8 +485,8 @@ describe("Component Synchronization", () => {
         <AnimationProvider>
           <TimelineScrubber
             sites={[siteWithoutDate]}
-            destructionDateStart={null}
-            destructionDateEnd={null}
+            eventDateStart={null}
+            eventDateEnd={null}
             onDestructionDateStartChange={() => {}}
             onDestructionDateEndChange={() => {}}
             highlightedSiteId={null}

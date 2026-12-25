@@ -1,5 +1,6 @@
 import { describe, it, expect } from "vitest";
 import { exportCSV, exportCSVWithOptions, getDefaultCSVColumnIds } from "./csv";
+import { makeEvent } from "../../test-utils/makeSite";
 import type { SiteWithEvents } from "../../types";
 
 // Mock site data
@@ -12,6 +13,8 @@ const mockSites: SiteWithEvents[] = [
     yearBuilt: "1200 CE",
     coordinates: [31.5, 34.4],
     status: "destroyed",
+    eventIds: [],
+    events: [makeEvent({ id: "site-1-event", date: "2023-12-07", status: "destroyed" })],
     dateDestroyed: "2023-12-07",
     description: "Historic mosque",
     historicalSignificance: "Important religious site",
@@ -27,6 +30,8 @@ const mockSites: SiteWithEvents[] = [
     yearBuilt: "425 CE",
     coordinates: [31.6, 34.5],
     status: "heavily-damaged",
+    eventIds: [],
+    events: [makeEvent({ id: "site-2-event", date: "2024-01-15", status: "heavily-damaged" })],
     dateDestroyed: "2024-01-15",
     description: "Byzantine church",
     historicalSignificance: "Early Christian architecture",

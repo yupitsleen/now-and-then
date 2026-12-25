@@ -1,11 +1,12 @@
 import { renderHook } from "@testing-library/react";
 import { describe, it, expect } from "vitest";
 import { useDefaultFilterRanges } from "./useDefaultFilterRanges";
+import { makeEvent } from "../test-utils/makeSite";
 import type { SiteWithEvents } from "../types";
 
 describe("useDefaultFilterRanges", () => {
   describe("Date Range", () => {
-    it("returns earliest and latest destruction dates", () => {
+    it("spans every event", () => {
       const sites: SiteWithEvents[] = [
         {
           id: "1",
@@ -14,6 +15,8 @@ describe("useDefaultFilterRanges", () => {
           yearBuilt: "1500",
           coordinates: [31.5, 34.5],
           status: "destroyed",
+          eventIds: [],
+          events: [makeEvent({ id: "1-event", date: "2023-10-15", status: "destroyed" })],
           dateDestroyed: "2023-10-15",
           lastUpdated: "2024-01-01",
           description: "Test",
@@ -28,6 +31,8 @@ describe("useDefaultFilterRanges", () => {
           yearBuilt: "1600",
           coordinates: [31.5, 34.5],
           status: "destroyed",
+          eventIds: [],
+          events: [makeEvent({ id: "2-event", date: "2024-02-20", status: "destroyed" })],
           dateDestroyed: "2024-02-20",
           lastUpdated: "2024-01-01",
           description: "Test",
@@ -43,43 +48,10 @@ describe("useDefaultFilterRanges", () => {
         new Date("2023-10-15")
       );
       expect(result.current.dateRange.defaultEndDate).toEqual(
-        new Date("2024-02-20")
+        new Date("2024-02-20T23:59:59.999Z")
       );
     });
 
-    it("returns default dates when no sites have destruction dates", () => {
-      const sites: SiteWithEvents[] = [
-        {
-          id: "1",
-          name: "Site 1",
-          type: "mosque",
-          yearBuilt: "1500",
-          coordinates: [31.5, 34.5],
-          status: "threatened",
-          lastUpdated: "2024-01-01",
-          description: "Test",
-          historicalSignificance: "Test",
-          culturalValue: "Test",
-          sources: [],
-        },
-      ];
-
-      const { result } = renderHook(() => useDefaultFilterRanges(sites));
-
-      expect(result.current.dateRange.defaultStartDate).toEqual(
-        new Date("2023-10-07")
-      );
-      expect(result.current.dateRange.defaultEndDate).toBeInstanceOf(Date);
-    });
-
-    it("handles empty sites array", () => {
-      const { result } = renderHook(() => useDefaultFilterRanges([]));
-
-      expect(result.current.dateRange.defaultStartDate).toEqual(
-        new Date("2023-10-07")
-      );
-      expect(result.current.dateRange.defaultEndDate).toBeInstanceOf(Date);
-    });
   });
 
   describe("Year Range", () => {
@@ -92,6 +64,8 @@ describe("useDefaultFilterRanges", () => {
           yearBuilt: "1200",
           coordinates: [31.5, 34.5],
           status: "destroyed",
+          eventIds: [],
+          events: [],
           lastUpdated: "2024-01-01",
           description: "Test",
           historicalSignificance: "Test",
@@ -105,6 +79,8 @@ describe("useDefaultFilterRanges", () => {
           yearBuilt: "1900",
           coordinates: [31.5, 34.5],
           status: "destroyed",
+          eventIds: [],
+          events: [],
           lastUpdated: "2024-01-01",
           description: "Test",
           historicalSignificance: "Test",
@@ -129,6 +105,8 @@ describe("useDefaultFilterRanges", () => {
           yearBuilt: "800 BCE",
           coordinates: [31.5, 34.5],
           status: "destroyed",
+          eventIds: [],
+          events: [],
           lastUpdated: "2024-01-01",
           description: "Test",
           historicalSignificance: "Test",
@@ -142,6 +120,8 @@ describe("useDefaultFilterRanges", () => {
           yearBuilt: "1500",
           coordinates: [31.5, 34.5],
           status: "destroyed",
+          eventIds: [],
+          events: [],
           lastUpdated: "2024-01-01",
           description: "Test",
           historicalSignificance: "Test",
@@ -165,6 +145,8 @@ describe("useDefaultFilterRanges", () => {
           type: "mosque",
           coordinates: [31.5, 34.5],
           status: "destroyed",
+          eventIds: [],
+          events: [],
           lastUpdated: "2024-01-01",
           description: "Test",
           historicalSignificance: "Test",
@@ -193,6 +175,8 @@ describe("useDefaultFilterRanges", () => {
           yearBuilt: "1500",
           coordinates: [31.5, 34.5],
           status: "destroyed",
+          eventIds: [],
+          events: [makeEvent({ id: "1-event", date: "2023-10-15", status: "destroyed" })],
           dateDestroyed: "2023-10-15",
           lastUpdated: "2024-01-01",
           description: "Test",

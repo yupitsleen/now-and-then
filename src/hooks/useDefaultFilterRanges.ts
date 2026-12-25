@@ -19,7 +19,7 @@ import { useDefaultYearRange } from "./useDefaultYearRange";
  * // yearRange: { defaultStartYear, defaultEndYear, defaultStartEra }
  * ```
  *
- * @see useDefaultDateRange - For destruction date ranges
+ * @see useDefaultDateRange - For event date ranges
  * @see useDefaultYearRange - For creation year ranges
  */
 export function useDefaultFilterRanges(sites: SiteWithEvents[]) {

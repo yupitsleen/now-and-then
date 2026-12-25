@@ -2,6 +2,7 @@ import { renderHook, act } from "@testing-library/react";
 import { describe, it, expect, vi, beforeEach, afterEach } from "vitest";
 import { useTableExport } from "../useTableExport";
 import * as exportFormats from "../../config/exportFormats";
+import { makeEvent } from "../../test-utils/makeSite";
 import type { SiteWithEvents } from "../../types";
 
 // Mock exportSites
@@ -25,6 +26,8 @@ const mockSites: SiteWithEvents[] = [
     yearBuilt: "1277",
     coordinates: [31.5203, 34.4668],
     status: "destroyed",
+    eventIds: [],
+    events: [makeEvent({ id: "site-1-event", date: "2023-12-07", status: "destroyed" })],
     dateDestroyed: "2023-12-07",
     lastUpdated: "2024-01-15",
     description: "Historic mosque",
@@ -39,6 +42,8 @@ const mockSites: SiteWithEvents[] = [
     yearBuilt: "425",
     coordinates: [31.5, 34.5],
     status: "severely_damaged",
+    eventIds: [],
+    events: [makeEvent({ id: "site-2-event", date: "2024-01-10", status: "severely_damaged" })],
     dateDestroyed: "2024-01-10",
     lastUpdated: "2024-01-20",
     description: "Ancient church",

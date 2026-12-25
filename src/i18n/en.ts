@@ -31,9 +31,6 @@ export const en: Translations = {
     playTooltip: "Animate the left map to show site destruction events over time",
     speed: "Speed",
     syncMap: "Sync Map",
-    showUnknownDates: "Show Unknown Dates",
-    showUnknownDatesTooltip:
-      "Sites without destruction dates are shown using their survey date instead",
     zoomToSite: "Zoom to Site",
     showMapMarkers: "Show Map Markers",
     comparisonMode: "Comparison Mode",
@@ -128,7 +125,7 @@ export const en: Translations = {
     siteType: "Site Type",
     selectTypes: "Select types...",
     selectStatus: "Select status...",
-    destructionDate: "Destruction Date Range",
+    eventDate: "Event date",
     yearBuilt: "Year Built Range",
     showingCount: "Showing {{filtered}} of {{total}} sites",
     apply: "Apply",

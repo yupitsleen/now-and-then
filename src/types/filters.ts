@@ -1,7 +1,7 @@
 import type { SiteWithEvents } from "./index";
 
-/** Whether either end of the destruction-date range is set. */
-export function isDestructionDateFilterActive(start: Date | null, end: Date | null): boolean {
+/** Whether either end of the event-date range is set. */
+export function isEventDateFilterActive(start: Date | null, end: Date | null): boolean {
   return start !== null || end !== null;
 }
 
@@ -11,13 +11,12 @@ export function isDestructionDateFilterActive(start: Date | null, end: Date | nu
  */
 export interface FilterState {
   selectedTypes: Array<SiteWithEvents["type"]>;
-  selectedStatuses: Array<SiteWithEvents["status"]>;
-  destructionDateStart: Date | null;
-  destructionDateEnd: Date | null;
+  selectedStatuses: string[];
+  eventDateStart: Date | null;
+  eventDateEnd: Date | null;
   creationYearStart: number | null;
   creationYearEnd: number | null;
   searchTerm: string;
-  showUnknownDates: boolean; // Show sites without destruction dates (using sourceAssessmentDate)
 }
 
 /**
@@ -27,12 +26,11 @@ export function createEmptyFilterState(): FilterState {
   return {
     selectedTypes: [],
     selectedStatuses: [],
-    destructionDateStart: null,
-    destructionDateEnd: null,
+    eventDateStart: null,
+    eventDateEnd: null,
     creationYearStart: null,
     creationYearEnd: null,
     searchTerm: "",
-    showUnknownDates: true, // Default to showing sites without destruction dates
   };
 }
 
@@ -43,11 +41,10 @@ export function isFilterStateEmpty(state: FilterState): boolean {
   return (
     state.selectedTypes.length === 0 &&
     state.selectedStatuses.length === 0 &&
-    !isDestructionDateFilterActive(state.destructionDateStart, state.destructionDateEnd) &&
+    !isEventDateFilterActive(state.eventDateStart, state.eventDateEnd) &&
     state.creationYearStart === null &&
     state.creationYearEnd === null &&
-    state.searchTerm.trim().length === 0 &&
-    state.showUnknownDates === true // showUnknownDates=true is the default state
+    state.searchTerm.trim().length === 0
   );
 }
 
@@ -71,16 +68,15 @@ export function areFiltersEqual(a: FilterState, b: FilterState): boolean {
 
   // Compare dates (by timestamp)
   const startDateEqual =
-    a.destructionDateStart?.getTime() === b.destructionDateStart?.getTime();
+    a.eventDateStart?.getTime() === b.eventDateStart?.getTime();
 
   const endDateEqual =
-    a.destructionDateEnd?.getTime() === b.destructionDateEnd?.getTime();
+    a.eventDateEnd?.getTime() === b.eventDateEnd?.getTime();
 
   // Compare numbers and strings
   const creationStartEqual = a.creationYearStart === b.creationYearStart;
   const creationEndEqual = a.creationYearEnd === b.creationYearEnd;
   const searchEqual = a.searchTerm === b.searchTerm;
-  const showUnknownDatesEqual = a.showUnknownDates === b.showUnknownDates;
 
   return (
     typesEqual &&
@@ -89,7 +85,6 @@ export function areFiltersEqual(a: FilterState, b: FilterState): boolean {
     endDateEqual &&
     creationStartEqual &&
     creationEndEqual &&
-    searchEqual &&
-    showUnknownDatesEqual
+    searchEqual
   );
 }

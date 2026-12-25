@@ -8,13 +8,14 @@
 import { describe, it, expect, beforeEach, vi } from 'vitest';
 import { renderHook } from '@testing-library/react';
 import { useFilteredSites } from './useFilteredSites';
+import { makeEvent } from '../test-utils/makeSite';
 import type { SiteWithEvents } from '../types';
 import type { FilterState } from '../types/filters';
 
 // Mock the filter utilities
 vi.mock('../utils/siteFilters', () => ({
   filterSitesByTypeAndStatus: vi.fn((sites) => sites),
-  filterSitesByDestructionDate: vi.fn((sites) => sites),
+  filterSitesByEventDate: vi.fn((sites) => sites),
   filterSitesByCreationYear: vi.fn((sites) => sites),
   filterSitesBySearch: vi.fn((sites) => sites),
 }));
@@ -31,6 +32,8 @@ describe('useFilteredSites', () => {
     yearBuilt: '1200',
     coordinates: [31.5, 34.5],
     status: 'destroyed',
+    eventIds: [],
+    events: [makeEvent({ id: 'test-site-1-event', date: '2023-10-15', status: 'destroyed' })],
     dateDestroyed: '2023-10-15',
     lastUpdated: '2024-01-01',
     description: 'Test description',
@@ -49,8 +52,8 @@ describe('useFilteredSites', () => {
   const emptyFilters: FilterState = {
     selectedTypes: [],
     selectedStatuses: [],
-    destructionDateStart: null,
-    destructionDateEnd: null,
+    eventDateStart: null,
+    eventDateEnd: null,
     creationYearStart: null,
     creationYearEnd: null,
     searchTerm: '',
@@ -60,7 +63,7 @@ describe('useFilteredSites', () => {
     vi.clearAllMocks();
     // Reset mocks to return sites unchanged by default
     vi.mocked(siteFilters.filterSitesByTypeAndStatus).mockImplementation((sites) => sites);
-    vi.mocked(siteFilters.filterSitesByDestructionDate).mockImplementation((sites) => sites);
+    vi.mocked(siteFilters.filterSitesByEventDate).mockImplementation((sites) => sites);
     vi.mocked(siteFilters.filterSitesByCreationYear).mockImplementation((sites) => sites);
     vi.mocked(siteFilters.filterSitesBySearch).mockImplementation((sites) => sites);
   });
@@ -103,8 +106,8 @@ describe('useFilteredSites', () => {
       const filters: FilterState = {
         selectedTypes: ['mosque'],
         selectedStatuses: ['destroyed'],
-        destructionDateStart: '2023-01-01',
-        destructionDateEnd: '2023-12-31',
+        eventDateStart: '2023-01-01',
+        eventDateEnd: '2023-12-31',
         creationYearStart: '1000',
         creationYearEnd: '2000',
         searchTerm: 'test',
@@ -119,7 +122,7 @@ describe('useFilteredSites', () => {
         ['destroyed']
       );
 
-      expect(siteFilters.filterSitesByDestructionDate).toHaveBeenCalled();
+      expect(siteFilters.filterSitesByEventDate).toHaveBeenCalled();
       expect(siteFilters.filterSitesByCreationYear).toHaveBeenCalled();
       expect(siteFilters.filterSitesBySearch).toHaveBeenCalled();
     });
@@ -131,7 +134,7 @@ describe('useFilteredSites', () => {
       const stage4Result = [mockSites[0]];
 
       vi.mocked(siteFilters.filterSitesByTypeAndStatus).mockReturnValue(stage1Result);
-      vi.mocked(siteFilters.filterSitesByDestructionDate).mockReturnValue(stage2Result);
+      vi.mocked(siteFilters.filterSitesByEventDate).mockReturnValue(stage2Result);
       vi.mocked(siteFilters.filterSitesByCreationYear).mockReturnValue(stage3Result);
       vi.mocked(siteFilters.filterSitesBySearch).mockReturnValue(stage4Result);
 
@@ -212,20 +215,20 @@ describe('useFilteredSites', () => {
   describe('Date Range Filtering', () => {
     it('filters by destruction date range', () => {
       const filteredByDate = [mockSites[0]];
-      vi.mocked(siteFilters.filterSitesByDestructionDate).mockReturnValue(filteredByDate);
+      vi.mocked(siteFilters.filterSitesByEventDate).mockReturnValue(filteredByDate);
       vi.mocked(siteFilters.filterSitesBySearch).mockReturnValue(filteredByDate);
 
       const filters: FilterState = {
         ...emptyFilters,
-        destructionDateStart: '2023-01-01',
-        destructionDateEnd: '2023-12-31',
+        eventDateStart: '2023-01-01',
+        eventDateEnd: '2023-12-31',
       };
 
       const { result } = renderHook(() =>
         useFilteredSites(mockSites, filters)
       );
 
-      expect(siteFilters.filterSitesByDestructionDate).toHaveBeenCalled();
+      expect(siteFilters.filterSitesByEventDate).toHaveBeenCalled();
       expect(result.current.count).toBe(1);
     });
 
@@ -368,8 +371,8 @@ describe('useFilteredSites', () => {
       const filters: FilterState = {
         selectedTypes: [],
         selectedStatuses: [],
-        destructionDateStart: null,
-        destructionDateEnd: null,
+        eventDateStart: null,
+        eventDateEnd: null,
         creationYearStart: null,
         creationYearEnd: null,
         searchTerm: '',

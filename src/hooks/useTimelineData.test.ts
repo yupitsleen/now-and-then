@@ -1,6 +1,7 @@
 import { describe, it, expect } from "vitest";
 import { renderHook } from "@testing-library/react";
 import { useTimelineData } from "./useTimelineData";
+import { makeEvent } from "../test-utils/makeSite";
 import type { SiteWithEvents } from "../types";
 
 describe("useTimelineData", () => {
@@ -12,6 +13,8 @@ describe("useTimelineData", () => {
     yearBuilt: "1200",
     coordinates: [31.5, 34.5],
     status: "destroyed",
+    eventIds: [],
+    events: [makeEvent({ id: "1-event", date: "2023-10-15", status: "destroyed" })],
     dateDestroyed: "2023-10-15",
     sourceAssessmentDate: "2023-11-01",
     lastUpdated: "2024-01-01",
@@ -29,6 +32,8 @@ describe("useTimelineData", () => {
     yearBuilt: "1300",
     coordinates: [31.6, 34.6],
     status: "damaged",
+    eventIds: [],
+    events: [makeEvent({ id: "2-event", date: "2023-12-01", status: "damaged" })],
     dateDestroyed: undefined,
     sourceAssessmentDate: "2023-12-01",
     lastUpdated: "2024-01-01",
@@ -46,6 +51,8 @@ describe("useTimelineData", () => {
     yearBuilt: "BCE 500",
     coordinates: [31.7, 34.7],
     status: "threatened",
+    eventIds: [],
+    events: [],
     dateDestroyed: undefined,
     sourceAssessmentDate: undefined,
     lastUpdated: "2024-01-01",

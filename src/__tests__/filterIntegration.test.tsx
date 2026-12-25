@@ -19,19 +19,20 @@ import { SitesTable } from "../components/SitesTable";
 import { MapContainer } from "react-leaflet";
 import {
   filterSitesByTypeAndStatus,
-  filterSitesByDestructionDate,
+  filterSitesByEventDate,
   filterSitesByCreationYear,
   filterSitesBySearch,
 } from "../utils/siteFilters";
+import { makeEvent } from "../test-utils/makeSite";
 import type { SiteWithEvents, FilterState } from "../types";
 
 // Helper function to apply all filters (replicates useFilteredSites logic)
 function applyFilters(sites: SiteWithEvents[], filters: FilterState) {
   let filtered = filterSitesByTypeAndStatus(sites, filters.selectedTypes, filters.selectedStatuses);
-  filtered = filterSitesByDestructionDate(
+  filtered = filterSitesByEventDate(
     filtered,
-    filters.destructionDateStart,
-    filters.destructionDateEnd
+    filters.eventDateStart,
+    filters.eventDateEnd
   );
   filtered = filterSitesByCreationYear(
     filtered,
@@ -67,6 +68,8 @@ const createTestSites = (): SiteWithEvents[] => [
     yearBuilt: "1200",
     coordinates: [31.5, 34.5],
     status: "destroyed",
+    eventIds: [],
+    events: [makeEvent({ id: "mosque-1-event", date: "2023-10-15", status: "destroyed" })],
     dateDestroyed: "2023-10-15", // Changed from empty string to actual date
     lastUpdated: "2024-01-01",
     description: "Historic mosque",
@@ -81,6 +84,8 @@ const createTestSites = (): SiteWithEvents[] => [
     yearBuilt: "425",
     coordinates: [31.6, 34.6],
     status: "damaged",
+    eventIds: [],
+    events: [makeEvent({ id: "church-1-event", date: "2023-11-20", status: "damaged" })],
     dateDestroyed: "2023-11-20",
     lastUpdated: "2024-01-01",
     description: "Ancient church",
@@ -95,6 +100,8 @@ const createTestSites = (): SiteWithEvents[] => [
     yearBuilt: "1950",
     coordinates: [31.7, 34.7],
     status: "destroyed",
+    eventIds: [],
+    events: [makeEvent({ id: "museum-1-event", date: "2024-01-05", status: "destroyed" })],
     dateDestroyed: "2024-01-05",
     lastUpdated: "2024-01-01",
     description: "Modern museum",
@@ -107,8 +114,8 @@ const createTestSites = (): SiteWithEvents[] => [
 const emptyFilters: FilterState = {
   selectedTypes: [],
   selectedStatuses: [],
-  destructionDateStart: null,
-  destructionDateEnd: null,
+  eventDateStart: null,
+  eventDateEnd: null,
   creationYearStart: null,
   creationYearEnd: null,
   searchTerm: "",
@@ -225,8 +232,8 @@ describe("Filter Integration - Timeline Component", () => {
   it("shows sites within destruction date range filter", async () => {
     const dateRangeFilter: FilterState = {
       ...emptyFilters,
-      destructionDateStart: new Date("2023-10-01"),
-      destructionDateEnd: new Date("2023-12-31"),
+      eventDateStart: new Date("2023-10-01"),
+      eventDateEnd: new Date("2023-12-31"),
     };
 
     const filteredResult = applyFilters(testSites, dateRangeFilter);

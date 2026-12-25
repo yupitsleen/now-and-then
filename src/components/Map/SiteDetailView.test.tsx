@@ -2,6 +2,7 @@ import { describe, it, expect, vi, afterEach } from "vitest";
 import { renderWithTheme, screen, cleanup } from "../../test-utils/renderWithTheme";
 import { SiteDetailView } from "./SiteDetailView";
 import { AnimationProvider } from "../../contexts/AnimationContext";
+import { makeEvent } from "../../test-utils/makeSite";
 import type { SiteWithEvents } from "../../types";
 
 // Mock Leaflet library
@@ -78,6 +79,8 @@ const mockSites: SiteWithEvents[] = [
     yearBuilt: "7th century",
     coordinates: [31.52, 34.46],
     status: "destroyed",
+    eventIds: [],
+    events: [makeEvent({ id: "1-event", date: "2023-12-07", status: "destroyed" })],
     dateDestroyed: "2023-12-07",
     description: "Historic mosque",
     historicalSignificance: "Significant",
@@ -91,6 +94,8 @@ const mockSites: SiteWithEvents[] = [
     yearBuilt: "14th century",
     coordinates: [31.5, 34.45],
     status: "damaged",
+    eventIds: [],
+    events: [],
     description: "Historic mosque",
     historicalSignificance: "Significant",
     culturalValue: "High",

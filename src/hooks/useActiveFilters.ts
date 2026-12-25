@@ -1,6 +1,6 @@
 import { useMemo } from "react";
 import type { FilterState } from "../types";
-import { isDestructionDateFilterActive } from "../types/filters";
+import { isEventDateFilterActive } from "../types/filters";
 
 /**
  * Hook to calculate derived filter state (active count and flags)
@@ -18,9 +18,9 @@ export function useActiveFilters(filters: FilterState) {
     return (
       filters.selectedTypes.length +
       filters.selectedStatuses.length +
-      (isDestructionDateFilterActive(
-        filters.destructionDateStart,
-        filters.destructionDateEnd
+      (isEventDateFilterActive(
+        filters.eventDateStart,
+        filters.eventDateEnd
       )
         ? 1
         : 0) +
@@ -29,8 +29,8 @@ export function useActiveFilters(filters: FilterState) {
   }, [
     filters.selectedTypes.length,
     filters.selectedStatuses.length,
-    filters.destructionDateStart,
-    filters.destructionDateEnd,
+    filters.eventDateStart,
+    filters.eventDateEnd,
     filters.creationYearStart,
     filters.creationYearEnd,
   ]);
@@ -39,9 +39,9 @@ export function useActiveFilters(filters: FilterState) {
     return (
       filters.selectedTypes.length > 0 ||
       filters.selectedStatuses.length > 0 ||
-      isDestructionDateFilterActive(
-        filters.destructionDateStart,
-        filters.destructionDateEnd
+      isEventDateFilterActive(
+        filters.eventDateStart,
+        filters.eventDateEnd
       ) ||
       filters.creationYearStart !== null ||
       filters.creationYearEnd !== null ||
@@ -50,8 +50,8 @@ export function useActiveFilters(filters: FilterState) {
   }, [
     filters.selectedTypes.length,
     filters.selectedStatuses.length,
-    filters.destructionDateStart,
-    filters.destructionDateEnd,
+    filters.eventDateStart,
+    filters.eventDateEnd,
     filters.creationYearStart,
     filters.creationYearEnd,
     filters.searchTerm,
