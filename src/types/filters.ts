@@ -1,49 +1,8 @@
 import type { Site } from "./index";
-import { LOCATION } from "../config/locations";
 
-/**
- * Default destruction-date window for the initial view.
- *
- * Set per location. Gaza's is a bounded window, not "all data" — sites destroyed outside it are
- * hidden until the user widens the range. The Destruction Date facet therefore
- * always carries a count badge while a range is applied (see
- * `isDestructionDateRangeApplied`), so the narrowing is never silent.
- *
- * Users can expand/change via the date-range picker (min reaches back to the
- * earliest data) or "Clear all".
- */
-export const DEFAULT_DESTRUCTION_DATE_START = LOCATION.defaultDates.start;
-
-/** Default destruction-date end for the initial view. */
-export const DEFAULT_DESTRUCTION_DATE_END = LOCATION.defaultDates.end;
-
-/**
- * Whether the destruction-date range is a real user filter, i.e. it deviates
- * from the defaults. The default range on its own is NOT active.
- *
- * A cleared (null) bound is a deviation too, unless the location's own default
- * is unbounded.
- */
-export function isDestructionDateFilterActive(
-  start: Date | null,
-  end: Date | null
-): boolean {
-  return (
-    start?.getTime() !== DEFAULT_DESTRUCTION_DATE_START?.getTime() ||
-    end?.getTime() !== DEFAULT_DESTRUCTION_DATE_END?.getTime()
-  );
-}
-
-/**
- * Whether any destruction-date bound is constraining the results — including
- * the defaults. Drives the facet's count badge so a user can always see that
- * the list is date-limited, even before they touch the filter.
- */
-export function isDestructionDateRangeApplied(
-  start: Date | null,
-  end: Date | null
-): boolean {
-  return start != null || end != null;
+/** Whether either end of the destruction-date range is set. */
+export function isDestructionDateFilterActive(start: Date | null, end: Date | null): boolean {
+  return start !== null || end !== null;
 }
 
 /**
@@ -68,8 +27,8 @@ export function createEmptyFilterState(): FilterState {
   return {
     selectedTypes: [],
     selectedStatuses: [],
-    destructionDateStart: DEFAULT_DESTRUCTION_DATE_START,
-    destructionDateEnd: DEFAULT_DESTRUCTION_DATE_END,
+    destructionDateStart: null,
+    destructionDateEnd: null,
     creationYearStart: null,
     creationYearEnd: null,
     searchTerm: "",
@@ -84,11 +43,7 @@ export function isFilterStateEmpty(state: FilterState): boolean {
   return (
     state.selectedTypes.length === 0 &&
     state.selectedStatuses.length === 0 &&
-    // The default destruction-date range counts as "empty"
-    state.destructionDateStart?.getTime() ===
-      DEFAULT_DESTRUCTION_DATE_START?.getTime() &&
-    state.destructionDateEnd?.getTime() ===
-      DEFAULT_DESTRUCTION_DATE_END?.getTime() &&
+    !isDestructionDateFilterActive(state.destructionDateStart, state.destructionDateEnd) &&
     state.creationYearStart === null &&
     state.creationYearEnd === null &&
     state.searchTerm.trim().length === 0 &&

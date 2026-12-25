@@ -1,7 +1,7 @@
 import { cn } from "../../styles/theme";
 import { useThemeClasses } from "../../hooks/useThemeClasses";
 import { useLocale } from "../../contexts/LocaleContext";
-import { LOCATION } from "../../config/locations";
+import { CURRENT_GROUP } from "../../data/siteGroups";
 import { Z_INDEX } from "../../constants/layout";
 
 interface AppFooterProps {
@@ -14,7 +14,7 @@ interface AppFooterProps {
 export function AppFooter({ isMobile }: AppFooterProps) {
   const t = useThemeClasses();
   const { t: translate, getLabel } = useLocale();
-  const title = translate("footer.title").replace("{location}", getLabel(LOCATION.name, LOCATION.nameArabic));
+  const title = translate("footer.title").replace("{location}", getLabel(CURRENT_GROUP.name, CURRENT_GROUP.nameArabic));
   const copyright = `© ${new Date().getFullYear()} ${title}`;
 
   return (

@@ -1,7 +1,7 @@
 import { useMemo, useState, useEffect } from "react";
 import { MapContainer, TileLayer, Marker, Popup } from "react-leaflet";
 import type { Site } from "../../types";
-import { LOCATION } from "../../config/locations";
+import { CURRENT_GROUP } from "../../data/siteGroups";
 import { SITE_DETAIL_ZOOM, HISTORICAL_IMAGERY, MARKER_CLASSNAMES, type TimePeriod } from "../../constants/map";
 import { SITE_MARKER_CONFIG } from "../../constants/timeline";
 import { MapUpdater, ScrollWheelHandler, MapResizeHandler } from "./MapHelperComponents";
@@ -145,8 +145,8 @@ export function SiteDetailView({
     }
     // Default: location overview (or keep current position if zoomToSite is OFF)
     return {
-      center: LOCATION.center,
-      zoom: LOCATION.zoom,
+      center: CURRENT_GROUP.center,
+      zoom: CURRENT_GROUP.zoom,
     };
   }, [highlightedSite, periodMaxZoom, zoomToSiteEnabled, comparisonModeActive, dateLabel]);
 

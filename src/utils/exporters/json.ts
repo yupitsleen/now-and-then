@@ -8,7 +8,7 @@
  * - Data exchange
  */
 
-import { LOCATION, LOCATION_ID } from "../../config/locations";
+import { CURRENT_GROUP, CURRENT_GROUP_ID } from "../../data/siteGroups";
 import type { Site } from "../../types";
 import type { ExportConfig, ExportFunction } from "../../types/export";
 
@@ -37,10 +37,10 @@ interface JSONExport {
 export const exportJSON: ExportFunction = (sites: Site[]): string => {
   const jsonExport: JSONExport = {
     metadata: {
-      title: `${LOCATION.name} Heritage Sites`,
-      description: `Cultural heritage sites damaged or destroyed in ${LOCATION.name}`,
+      title: `${CURRENT_GROUP.name} Heritage Sites`,
+      description: `Cultural heritage sites damaged or destroyed in ${CURRENT_GROUP.name}`,
       generated: new Date().toISOString(),
-      source: `Now & Then (https://yupitsleen.github.io/now-and-then/${LOCATION_ID}/)`,
+      source: `Now & Then (https://yupitsleen.github.io/now-and-then/${CURRENT_GROUP_ID}/)`,
       license: "Educational Fair Use - Attribution Required",
       siteCount: sites.length,
       version: "1.0",

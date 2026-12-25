@@ -15,7 +15,7 @@ import { SiteTypeIcon } from "../Icons/SiteTypeIcon";
 import { useLocale } from "../../contexts/LocaleContext";
 import { useTheme } from "../../contexts/ThemeContext";
 import { useDefaultDateRange } from "../../hooks/useDefaultDateRange";
-import { isDestructionDateRangeApplied } from "../../types/filters";
+import { isDestructionDateFilterActive } from "../../types/filters";
 import { useDefaultYearRange } from "../../hooks/useDefaultYearRange";
 import { useActiveFilters } from "../../hooks/useActiveFilters";
 import { useDebounce } from "../../hooks/useDebounce";
@@ -278,9 +278,7 @@ export const FilterBar = memo(function FilterBar({
       key: "destructionDate",
       label: translate("filters.destructionDate"),
       heading: translate("filters.destructionDate"),
-      // Badge whenever a range is applied — including the default window — so the
-      // user can see the list is date-limited without opening the facet.
-      count: isDestructionDateRangeApplied(
+      count: isDestructionDateFilterActive(
         filters.destructionDateStart,
         filters.destructionDateEnd
       )

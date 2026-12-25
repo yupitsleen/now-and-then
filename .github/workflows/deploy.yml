@@ -87,7 +87,7 @@ jobs:
 
       # The build lives at <pages-root>/gaza/ so the public URL is now-and-then/gaza.
       # Every other location only needs index.html: its assets load from gaza/, and the
-      # app picks the location from the URL (see src/config/locations.ts).
+      # app picks the location from the URL (see src/data/siteGroups.ts).
       - name: Nest build under gaza/ and add the other locations
         run: |
           mkdir -p site/gaza site/west-bank site/lebanon site/cuba site/ukraine

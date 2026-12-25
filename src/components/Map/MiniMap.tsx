@@ -2,7 +2,7 @@ import { memo, useEffect } from "react";
 import { MapContainer, TileLayer, CircleMarker, useMap } from "react-leaflet";
 import type { Site } from "../../types";
 import { useTileConfig } from "../../hooks/useTileConfig";
-import { LOCATION } from "../../config/locations";
+import { CURRENT_GROUP } from "../../data/siteGroups";
 import { useTheme } from "../../contexts/ThemeContext";
 import "leaflet/dist/leaflet.css";
 
@@ -48,8 +48,8 @@ export const MiniMap = memo(function MiniMap({ highlightedSite }: MiniMapProps) 
 
   return (
     <MapContainer
-      center={LOCATION.miniMap.center}
-      zoom={LOCATION.miniMap.zoom}
+      center={CURRENT_GROUP.miniMap.center}
+      zoom={CURRENT_GROUP.miniMap.zoom}
       scrollWheelZoom={false}
       dragging={false}
       zoomControl={false}

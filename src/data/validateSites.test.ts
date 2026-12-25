@@ -3,9 +3,10 @@ import fs from "node:fs";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
 import { cubaSites } from "./cubaSites";
-import { LOCATION_SITES } from "./locationSites";
+import { GROUP_SITES } from "./locationSites";
 import { lebanonSites } from "./lebanonSites";
 import { mockSites } from "./mockSites";
+import { SITE_GROUPS } from "./siteGroups";
 import { ukraineSites } from "./ukraineSites";
 import { westBankSites } from "./westBankSites";
 import type { Site } from "../types";
@@ -15,7 +16,7 @@ const CAPTURE_MANIFEST_PATH = path.join(
   "../../public/images/sites/capture-manifest.json"
 );
 
-const allSites = Object.values(LOCATION_SITES).flat();
+const allSites = Object.values(GROUP_SITES).flat();
 
 /**
  * Data validation tests to ensure all sites meet schema requirements
@@ -271,6 +272,11 @@ describe("Site Data Validation", () => {
   });
 
   describe("Data Integrity", () => {
+    it("groups list only sites that exist, and every site is in a group", () => {
+      const grouped = new Set(Object.values(SITE_GROUPS).flatMap((group) => group.siteIds));
+      expect([...grouped].sort()).toEqual(allSites.map((site) => site.id).sort());
+    });
+
     it("sourceAssessmentDate is not before dateDestroyed", () => {
       allSites.forEach((site) => {
         if (!site.dateDestroyed || !site.sourceAssessmentDate) return;

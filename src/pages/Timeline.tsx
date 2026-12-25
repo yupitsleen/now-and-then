@@ -14,8 +14,8 @@ import { FilterBar } from "../components/FilterBar/FilterBar";
 import { FiltersToggleButton } from "../components/FilterBar/FiltersToggleButton";
 import { SitesTable } from "../components/SitesTable";
 import { TimelineHelpModal } from "../components/Help";
-import { LOCATION_ID } from "../config/locations";
-import { LOCATION_SITES } from "../data/locationSites";
+import { CURRENT_GROUP_ID } from "../data/siteGroups";
+import { GROUP_SITES } from "../data/locationSites";
 import { SkeletonMap } from "../components/Loading/Skeleton";
 import { useWaybackReleases } from "../hooks/useWaybackReleases";
 import { WaybackSlider, WaybackSettings, WaybackNav } from "../components/AdvancedTimeline";
@@ -49,7 +49,7 @@ const MiniMap = lazy(() =>
   import("../components/Map/MiniMap").then((m) => ({ default: m.MiniMap }))
 );
 
-const allSites = LOCATION_SITES[LOCATION_ID];
+const allSites = GROUP_SITES[CURRENT_GROUP_ID];
 
 /** Default "before" imagery baseline — pre-destruction reference point */
 const WAYBACK_BASELINE_DATE = new Date("2019-06-05");

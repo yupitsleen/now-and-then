@@ -1,21 +1,21 @@
 @import "tailwindcss";
 
 /* Flag color tokens (text-brand, bg-brand, border-accent, ...). The values come from
-   the current location in config/locations.ts, set on <html> at startup. */
+   the current location in data/siteGroups.ts, set on <html> at startup. */
 @theme {
-  --color-brand: var(--location-brand);
-  --color-brand-hover: var(--location-brand-hover);
-  --color-brand-muted: var(--location-brand-muted);
-  --color-accent: var(--location-accent);
-  --color-accent-muted: var(--location-accent-muted);
+  --color-brand: var(--group-brand);
+  --color-brand-hover: var(--group-brand-hover);
+  --color-brand-muted: var(--group-brand-muted);
+  --color-accent: var(--group-accent);
+  --color-accent-muted: var(--group-accent-muted);
 }
 
 /* A flag's dark blue can vanish on black, so dark surfaces use lighter shades. */
 [data-theme="dark"],
 .on-dark {
-  --color-brand: var(--location-brand-on-dark);
-  --color-brand-hover: color-mix(in srgb, var(--location-brand-on-dark), black 18%);
-  --color-accent: var(--location-accent-on-dark);
+  --color-brand: var(--group-brand-on-dark);
+  --color-brand-hover: color-mix(in srgb, var(--group-brand-on-dark), black 18%);
+  --color-accent: var(--group-accent-on-dark);
 }
 
 /* Apply Inter font globally */

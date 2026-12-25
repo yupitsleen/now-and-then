@@ -2,7 +2,7 @@ import { QuestionMarkCircleIcon } from "@heroicons/react/24/outline";
 import { useTranslation, useLocale } from "../../contexts/LocaleContext";
 import { useTheme } from "../../contexts/ThemeContext";
 import { getAllLocales } from "../../config/locales";
-import { LOCATION } from "../../config/locations";
+import { CURRENT_GROUP } from "../../data/siteGroups";
 import { useThemeClasses } from "../../hooks/useThemeClasses";
 import { IntervalSelector } from "./IntervalSelector";
 import { ReleaseDatePicker } from "./ReleaseDatePicker";
@@ -162,7 +162,7 @@ export function WaybackSettings({
           )}
 
           {/* Same shape as IntervalSelector so the settings tab reads as one list. */}
-          {LOCATION.nameArabic && (
+          {CURRENT_GROUP.nameArabic && (
             <div className="flex items-center gap-2 min-w-0">
               <label htmlFor="language-selector" className={`text-xs flex-shrink-0 ${t.text.primary}`}>
                 {translate("timeline.language")}:

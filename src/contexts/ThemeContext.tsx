@@ -31,7 +31,7 @@ import { createContext, useContext, useState, useEffect, type ReactNode } from "
  * border-gray-300 (subtle)      → border-gray-600
  * border-gray-400 (strong)      → border-gray-500
  *
- * Flag colors: per location, see config/locations.ts
+ * Flag colors: per location, see data/siteGroups.ts
  *
  * Usage:
  * ------

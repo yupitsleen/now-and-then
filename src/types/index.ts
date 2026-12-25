@@ -120,3 +120,35 @@ export interface SiteEvent {
 
 /** A site joined with its events, oldest first. */
 export type SiteWithEvents = Site & { events: SiteEvent[] };
+
+/** From the flag. Reach components as Tailwind classes (bg-brand, text-accent, ...) */
+export interface SiteGroupColors {
+  /** Buttons, focus rings, footer, "before" imagery */
+  brand: string;
+  brandHover: string;
+  /** `brand` for dark mode and the always-black header. Aim for 4.5:1 on #121212. */
+  brandOnDark: string;
+  /** Dark-mode footer and pressed toggles */
+  brandMuted: string;
+  /** Triangle, timeline dots, "after" imagery */
+  accent: string;
+  accentOnDark: string;
+  accentMuted: string;
+}
+
+/** A named set of sites, shown one at a time. Sites don't name their groups. */
+export interface SiteGroup {
+  /** Also the web address: "gaza", "cuba" */
+  id: string;
+  /** Shown in the header, footer, tab title and exports */
+  name: string;
+  /** Set only where the interface is offered in Arabic */
+  nameArabic?: string;
+  siteIds: string[];
+  /** Main maps when no site is selected: [latitude, longitude] */
+  center: [number, number];
+  zoom: number;
+  /** Small locator map beside the timeline */
+  miniMap: { center: [number, number]; zoom: number };
+  colors: SiteGroupColors;
+}
