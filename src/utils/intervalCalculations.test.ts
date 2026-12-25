@@ -127,15 +127,15 @@ describe("calculateBeforeDate", () => {
   });
 
   it("handles event before all releases for 'as_small_as_possible'", () => {
-    const earlyDestruction = new Date("2010-01-01");
+    const earlyEvent = new Date("2010-01-01");
     const beforeDate = calculateBeforeDate(
-      earlyDestruction,
+      earlyEvent,
       "as_small_as_possible",
       mockReleases
     );
 
     // Should fallback to 7 days before the event
-    const expectedDate = new Date(earlyDestruction);
+    const expectedDate = new Date(earlyEvent);
     expectedDate.setDate(expectedDate.getDate() - 7);
 
     expect(beforeDate.toISOString().split("T")[0]).toBe(
@@ -442,15 +442,15 @@ describe("findBeforeRelease (Wayback-Specific)", () => {
   });
 
   it("falls back to pure calculation when no release before the event", () => {
-    const earlyDestruction = new Date("2010-01-01");
+    const earlyEvent = new Date("2010-01-01");
     const result = findBeforeRelease(
-      earlyDestruction,
+      earlyEvent,
       "as_small_as_possible",
       mockReleases
     );
 
     // Should fallback to 7 days before
-    const expected = new Date(earlyDestruction);
+    const expected = new Date(earlyEvent);
     expected.setDate(expected.getDate() - 7);
 
     expect(result.toISOString().split("T")[0]).toBe(

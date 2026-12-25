@@ -11,7 +11,7 @@ export const COLORS = {
 
   FLAG_WHITE: '#fefefe',
 
-  // Comparison mode: "before" (intact) vs "after" (destroyed)
+  // Comparison mode: "before" vs "after"
   COMPARE_BEFORE: "var(--color-brand)",
   COMPARE_AFTER: "var(--color-accent)",
 

@@ -55,7 +55,7 @@ test.describe('Comparison Mode - Critical Workflows', () => {
    * on `.timeline-dot` / `[data-testid="timeline-dot"]`, selectors that do not exist: timeline
    * dots are D3-rendered inside an aria-hidden SVG, so `count()` was always 0 and every
    * assertion was silently skipped. Real site selection happens via the Previous/Next event
-   * buttons (aria-label "Go to next/previous destruction event"); rebuild these to select a
+   * buttons (aria-label "Go to next/previous event"); rebuild these to select a
    * site that way, then assert dual maps render, differing imagery periods, and the site name.
    */
   test.fixme('selecting a site enables dual-map comparison', async () => {});

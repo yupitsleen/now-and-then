@@ -438,14 +438,14 @@ export function TimelineScrubber({
             InfoIcon tooltip still carries the explanation. */}
         <div className="pointer-events-none absolute inset-x-0 mx-auto hidden w-fit max-w-full px-2 text-center xl:block">
           <p className={`truncate text-sm font-semibold leading-tight ${t.text.heading}`}>
-            Timeline of destructive assaults on culturally significant sites
+            Events at these sites
           </p>
           {/* Muted, not flag green: green means "before/intact" on the maps and
               the dots, and an instruction shouldn't borrow that meaning */}
           <p className={`truncate text-xs leading-tight ${t.text.muted}`}>
             {comparisonMode
-              ? "Click on a site dot to see a before-and-after view of Israel's genocidal destruction"
-              : "Click on a site dot to see what remains after Israel's genocidal destruction"}
+              ? "Click a dot to see its site before and after"
+              : "Click a dot to see its site"}
           </p>
         </div>
 

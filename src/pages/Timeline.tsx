@@ -52,7 +52,7 @@ const MiniMap = lazy(() =>
 
 const allSites = sitesInGroup(CURRENT_GROUP);
 
-/** Default "before" imagery baseline — pre-destruction reference point */
+/** Default "before" imagery baseline */
 const WAYBACK_BASELINE_DATE = new Date("2019-06-05");
 
 /**

@@ -2,6 +2,7 @@ import { describe, it as test, expect, vi } from "vitest";
 import { TRANSLATIONS, getTranslations, translate, hasTranslation, getLocalizedLabel } from "./index";
 import { en } from "./en";
 import { ar } from "./ar";
+import * as tooltips from "../config/tooltips";
 import type { LocaleCode, TranslationKey } from "../types/i18n";
 
 // Recursively collect dot-notation keys so parity is checked at every depth
@@ -35,6 +36,20 @@ describe("Translation Completeness", () => {
         expect(translate(code as LocaleCode, key as TranslationKey).trim()).not.toBe("");
       });
     });
+  });
+});
+
+describe("Neutral wording", () => {
+  // Statuses keep their names, and filters may still offer them
+  const strings = [
+    ...collectKeys(en)
+      .filter((key) => !key.startsWith("siteStatus."))
+      .map((key) => translate("en", key as TranslationKey)),
+    ...Object.values(tooltips).flatMap((group) => Object.values(group)),
+  ];
+
+  test("nothing in the interface assumes what kind of event happened", () => {
+    expect(strings.filter((text) => /destr|survey|islamic|verified|damage/i.test(text))).toEqual([]);
   });
 });
 

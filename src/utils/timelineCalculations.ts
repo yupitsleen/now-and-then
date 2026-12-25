@@ -6,10 +6,10 @@
 import type { TimelineEvent } from "./d3Timeline";
 
 /**
- * Calculate default date range from destruction events
- * Returns the earliest and latest destruction dates, or fallback dates if no events
+ * Calculate default date range from events
+ * Returns the earliest and latest event dates, or fallback dates if no events
  *
- * @param events - Array of timeline destruction events
+ * @param events - Array of timeline events
  * @param fallbackStart - Fallback start date if no events
  * @param fallbackEnd - Fallback end date if no events
  * @returns Object with defaultStartDate and defaultEndDate
@@ -35,10 +35,10 @@ export function calculateDefaultDateRange(
 }
 
 /**
- * Filter destruction events by date range
+ * Filter events by date range
  * Returns events that fall within the specified start and end dates
  *
- * @param events - Array of timeline destruction events
+ * @param events - Array of timeline events
  * @param startDate - Optional start date filter (inclusive)
  * @param endDate - Optional end date filter (inclusive)
  * @returns Filtered array of events

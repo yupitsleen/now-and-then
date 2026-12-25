@@ -6,7 +6,7 @@
 export const WAYBACK_TIMELINE = {
   // Marker configuration
   MAJOR_MARKER_INTERVAL: 10, // Every 10th release gets a taller, more visible marker
-  EVENT_MARKER_STACK_SPACING: 6, // Pixels between vertically stacked destruction event dots
+  EVENT_MARKER_STACK_SPACING: 6, // Pixels between vertically stacked event dots
 
   // Playback configuration
   YEAR_ADVANCE_INTERVAL_MS: 2000, // Pause duration at each year marker during playback

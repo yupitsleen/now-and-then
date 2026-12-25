@@ -1,6 +1,6 @@
 # Now & Then - Developer Guide
 
-**Palestinian cultural heritage destruction tracker with interactive satellite comparison**
+**A personal tool for exploring places and the events that happened at them, with before-and-after satellite imagery**
 
 **Stack:** React 19 + TypeScript + Vite + Tailwind CSS v4 + Leaflet + D3.js + PWA (vite-plugin-pwa) + Vitest + Playwright
 
@@ -73,9 +73,9 @@ There is no backend: the page reads the files in `src/data/` directly. Three obj
 
 - English everywhere; Arabic (RTL) on Gaza only. Both live in `src/i18n/`.
 - Use original Arabic names when available.
-- Evidence-based only (UNESCO, Forensic Architecture, Heritage for Peace); all sources linked and dated.
-- Factual language: "destruction" not "damage"; avoid bias.
-- Every new site needs dated sources, and its Arabic name where Arabic is used; every new UI string needs en and ar entries.
+- Researched data links its sources, with dates. Never add a fact from memory.
+- The interface stays neutral about what kind of event happened; the event's own name and description say it, factually.
+- Every new researched site needs dated sources, and its Arabic name where Arabic is used; every new UI string needs en and ar entries.
 - New location: follow the `add-location` skill (`.claude/skills/add-location/SKILL.md`). In components, use the `brand`/`accent` color tokens, never a flag's hex, and add the `on-dark` class to surfaces that are dark in both themes.
 
 ---

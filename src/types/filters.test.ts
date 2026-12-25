@@ -57,7 +57,7 @@ describe('Filter Utilities', () => {
       expect(isFilterStateEmpty(state)).toBe(false);
     });
 
-    it('returns false when destruction date start is set', () => {
+    it('returns false when event date start is set', () => {
       const state: FilterState = {
         ...createEmptyFilterState(),
         eventDateStart: new Date('2023-01-01'),
@@ -65,7 +65,7 @@ describe('Filter Utilities', () => {
       expect(isFilterStateEmpty(state)).toBe(false);
     });
 
-    it('returns false when destruction date end is set', () => {
+    it('returns false when event date end is set', () => {
       const state: FilterState = {
         ...createEmptyFilterState(),
         eventDateEnd: new Date('2024-01-01'),
@@ -175,7 +175,7 @@ describe('Filter Utilities', () => {
       expect(areFiltersEqual(a, b)).toBe(false);
     });
 
-    it('returns false when destruction start dates differ', () => {
+    it('returns false when event start dates differ', () => {
       const a: FilterState = {
         ...createEmptyFilterState(),
         eventDateStart: new Date('2023-01-01'),
@@ -187,7 +187,7 @@ describe('Filter Utilities', () => {
       expect(areFiltersEqual(a, b)).toBe(false);
     });
 
-    it('returns false when destruction end dates differ', () => {
+    it('returns false when event end dates differ', () => {
       const a: FilterState = {
         ...createEmptyFilterState(),
         eventDateEnd: new Date('2024-01-01'),

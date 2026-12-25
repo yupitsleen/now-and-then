@@ -40,7 +40,7 @@ export const WAYBACK_TIMELINE_REGISTRY: Record<string, WaybackTimelineConfig> = 
 
     markerConfig: {
       majorMarkerInterval: 10, // Every 10th release gets a major marker
-      eventMarkerStackSpacing: 6, // Pixels between stacked destruction event dots
+      eventMarkerStackSpacing: 6, // Pixels between stacked event dots
       minorMarker: {
         height: 4, // Height in pixels (h-4)
         width: 0.5, // Width in rem (w-0.5)
@@ -326,13 +326,13 @@ export const WAYBACK_TIMELINE = {
 export const WAYBACK_FALLBACKS = {
   /**
    * Fallback interval for "as_large_as_possible" mode (in years)
-   * Used when no releases are available before destruction date
+   * Used when no releases are available before the event date
    */
   LARGE_INTERVAL_YEARS: 10,
 
   /**
    * Fallback interval for "as_small_as_possible" mode (in days)
-   * Used when no releases are available immediately before destruction
+   * Used when no releases are available immediately before the event
    */
   SMALL_INTERVAL_DAYS: 7,
 

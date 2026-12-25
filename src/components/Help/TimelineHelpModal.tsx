@@ -28,7 +28,7 @@ export function TimelineHelpModal() {
             <li>Full-screen satellite view showing the entire region</li>
             <li>Click on site markers to view detailed information</li>
             <li>Markers update to match the currently selected satellite imagery date</li>
-            <li>Red markers indicate sites that were destroyed before or on the displayed date</li>
+            <li>Each marker's color shows the site's status as of the displayed date</li>
           </ul>
         </section>
 
@@ -37,7 +37,7 @@ export function TimelineHelpModal() {
           <ul className="text-sm space-y-1 list-disc list-inside">
             <li><strong>Year Markers:</strong> Vertical labels mark each calendar year</li>
             <li><strong>Gray Lines:</strong> Each line represents one satellite imagery capture date</li>
-            <li><strong>Red Dots:</strong> Show when sites were destroyed (vertically stacked for visibility)</li>
+            <li><strong>Red Dots:</strong> Show when events happened (vertically stacked for visibility)</li>
             <li><strong>Green Scrubber:</strong> Drag to view different dates, tooltip shows current date</li>
             <li>Click anywhere on the timeline to jump to that date</li>
           </ul>
@@ -51,8 +51,8 @@ export function TimelineHelpModal() {
             <li><strong>Yellow Scrubber:</strong> Controls the "before" date (appears below timeline with yellow tooltip)</li>
             <li><strong>Green Scrubber:</strong> Controls the "after" date (above timeline with green tooltip)</li>
             <li><strong>Click Timeline:</strong> Moves the closest scrubber to that date</li>
-            <li><strong>Auto-Sync:</strong> When clicking site dots with sync enabled, automatically sets before/after imagery around the destruction date</li>
-            <li>Perfect for comparing satellite imagery before and after destruction events</li>
+            <li><strong>Auto-Sync:</strong> When clicking site dots with sync enabled, automatically sets before/after imagery around the event date</li>
+            <li>Perfect for comparing satellite imagery before and after an event</li>
           </ul>
         </section>
 
@@ -69,17 +69,17 @@ export function TimelineHelpModal() {
         <section>
           <h3 className={`text-lg font-semibold mb-2 ${t.text.subheading}`}>Site Timeline (Bottom)</h3>
           <ul className="text-sm space-y-1 list-disc list-inside">
-            <li>Shows destruction events for all heritage sites</li>
+            <li>Shows the events at every site</li>
             <li>Click a red dot to highlight the site on the map</li>
             <li>Highlighted sites show with a black dot and enlarged marker</li>
-            <li>Use the "Sync map on dot click" toggle to automatically jump to the destruction date in Wayback imagery</li>
+            <li>Use the "Sync map on dot click" toggle to automatically jump to the event date in Wayback imagery</li>
           </ul>
         </section>
 
         <section>
           <h3 className={`text-lg font-semibold mb-2 ${t.text.subheading}`}>Tips</h3>
           <ul className="text-sm space-y-1 list-disc list-inside">
-            <li>Compare satellite imagery before and after destruction events</li>
+            <li>Compare satellite imagery before and after an event</li>
             <li>Watch seasonal changes in the landscape over the years</li>
             <li>Notice the density of gray lines - ESRI updates imagery more frequently in recent years</li>
             <li>Use the footer links to access Statistics, About, and donation information</li>

@@ -131,10 +131,10 @@ export function SiteDetailPanel({ site, onViewOnMap }: SiteDetailPanelProps) {
         </section>
       )}
 
-      {/* Cultural Value / What Was Lost */}
+      {/* Cultural value */}
       {site.culturalValue && (
         <section>
-          <h4 className={`text-lg font-semibold mb-2 ${t.text.heading}`}>{translate("siteDetail.whatWasLost")}</h4>
+          <h4 className={`text-lg font-semibold mb-2 ${t.text.heading}`}>{translate("siteDetail.culturalValue")}</h4>
           <p className={`leading-relaxed ${t.text.body}`}>{site.culturalValue}</p>
         </section>
       )}
@@ -148,22 +148,22 @@ export function SiteDetailPanel({ site, onViewOnMap }: SiteDetailPanelProps) {
             {site.images?.before ? (
               <SiteImage
                 image={site.images.before}
-                alt={`${site.name} - ${translate("siteDetail.beforeDestruction")}`}
-                label={translate("siteDetail.beforeDestruction")}
+                alt={`${site.name} - ${translate("siteDetail.before")}`}
+                label={translate("siteDetail.before")}
               />
             ) : (
-              <SiteImagePlaceholder label={translate("siteDetail.beforeDestruction")} />
+              <SiteImagePlaceholder label={translate("siteDetail.before")} />
             )}
 
             {/* After image */}
             {site.images?.after ? (
               <SiteImage
                 image={site.images.after}
-                alt={`${site.name} - ${translate("siteDetail.afterDestruction")}`}
-                label={translate("siteDetail.afterDestruction")}
+                alt={`${site.name} - ${translate("siteDetail.after")}`}
+                label={translate("siteDetail.after")}
               />
             ) : (
-              <SiteImagePlaceholder label={translate("siteDetail.afterDestruction")} />
+              <SiteImagePlaceholder label={translate("siteDetail.after")} />
             )}
 
             {/* Satellite image (optional, only show if provided) */}

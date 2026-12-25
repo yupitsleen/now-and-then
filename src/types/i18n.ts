@@ -205,9 +205,9 @@ export interface Translations {
     noEvents: string;
     lastUpdated: string;
     description: string;
-    whatWasLost: string;
-    beforeDestruction: string;
-    afterDestruction: string;
+    culturalValue: string;
+    before: string;
+    after: string;
     seeMore: string;
   };
 

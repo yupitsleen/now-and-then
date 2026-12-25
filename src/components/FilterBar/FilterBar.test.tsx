@@ -73,12 +73,12 @@ describe("FilterBar", () => {
       },
     ];
 
-    it("calculates destruction date range from sites data", () => {
+    it("calculates event date range from sites data", () => {
       renderWithTheme(
           <FilterBar {...mockProps} sites={mockSites} />
       );
 
-      // Check that the destruction date filter button exists
+      // Check that the event date filter button exists
       const eventDateButton = screen.getByText("Event date");
       expect(eventDateButton).toBeInTheDocument();
     });
@@ -100,7 +100,7 @@ describe("FilterBar", () => {
       expect(container).toBeInTheDocument();
     });
 
-    it("handles sites without destruction dates", () => {
+    it("handles sites without events", () => {
       const sitesWithoutDates: SiteWithEvents[] = [
         {
           id: "1",

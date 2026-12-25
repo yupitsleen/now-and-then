@@ -211,7 +211,7 @@ describe('useFilteredSites', () => {
   });
 
   describe('Date Range Filtering', () => {
-    it('filters by destruction date range', () => {
+    it('filters by event date range', () => {
       const filteredByDate = [mockSites[0]];
       vi.mocked(siteFilters.filterSitesByEventDate).mockReturnValue(filteredByDate);
       vi.mocked(siteFilters.filterSitesBySearch).mockReturnValue(filteredByDate);

@@ -119,7 +119,7 @@ describe("TimelineScrubber", () => {
   });
 
   // Event markers
-  it("displays event markers for destruction dates", () => {
+  it("displays event markers", () => {
     const { container } = renderWithTheme(
       <AnimationProvider sites={mockSites}>
         <TimelineScrubber sites={mockSites} />
@@ -154,7 +154,7 @@ describe("TimelineScrubber", () => {
   });
 
   // Edge case - sites without events
-  it("handles sites without destruction dates", () => {
+  it("handles sites without events", () => {
     const sitesWithoutDates: SiteWithEvents[] = [
       {
         id: "test-site-no-date",
@@ -406,8 +406,8 @@ describe("TimelineScrubber", () => {
       );
 
       // Should show Previous and Next buttons in center
-      expect(getByRole("button", { name: /previous destruction event/i })).toBeInTheDocument();
-      expect(getByRole("button", { name: /next destruction event/i })).toBeInTheDocument();
+      expect(getByRole("button", { name: /previous event/i })).toBeInTheDocument();
+      expect(getByRole("button", { name: /next event/i })).toBeInTheDocument();
     });
 
     it("does not render Previous/Next buttons in normal mode", () => {
@@ -418,8 +418,8 @@ describe("TimelineScrubber", () => {
       );
 
       // Should NOT show Previous/Next in normal mode
-      expect(queryByRole("button", { name: /previous destruction event/i })).not.toBeInTheDocument();
-      expect(queryByRole("button", { name: /next destruction event/i })).not.toBeInTheDocument();
+      expect(queryByRole("button", { name: /previous event/i })).not.toBeInTheDocument();
+      expect(queryByRole("button", { name: /next event/i })).not.toBeInTheDocument();
     });
 
     it("does not show Previous/Next or current date display in normal mode", () => {
@@ -430,8 +430,8 @@ describe("TimelineScrubber", () => {
       );
 
       // Should NOT show Previous/Next in normal mode
-      expect(queryByRole("button", { name: /previous destruction event/i })).not.toBeInTheDocument();
-      expect(queryByRole("button", { name: /next destruction event/i })).not.toBeInTheDocument();
+      expect(queryByRole("button", { name: /previous event/i })).not.toBeInTheDocument();
+      expect(queryByRole("button", { name: /next event/i })).not.toBeInTheDocument();
       // Should NOT show "Current:" date display (removed for space)
       expect(queryByText(/Current:/i)).not.toBeInTheDocument();
     });
@@ -467,8 +467,8 @@ describe("TimelineScrubber", () => {
       );
 
       // Find buttons by aria-label
-      const prevButton = container.querySelector('[aria-label*="previous destruction event"]');
-      const nextButton = container.querySelector('[aria-label*="next destruction event"]');
+      const prevButton = container.querySelector('[aria-label*="previous event"]');
+      const nextButton = container.querySelector('[aria-label*="next event"]');
 
       expect(prevButton).toBeInTheDocument();
       expect(nextButton).toBeInTheDocument();
@@ -488,8 +488,8 @@ describe("TimelineScrubber", () => {
       );
 
       // Buttons are wrapped in Tooltip components, so we check for aria-label instead
-      const prevButton = container.querySelector('[aria-label*="previous destruction event"]');
-      const nextButton = container.querySelector('[aria-label*="next destruction event"]');
+      const prevButton = container.querySelector('[aria-label*="previous event"]');
+      const nextButton = container.querySelector('[aria-label*="next event"]');
 
       expect(prevButton).toBeInTheDocument();
       expect(nextButton).toBeInTheDocument();
@@ -513,7 +513,7 @@ describe("TimelineScrubber", () => {
 
       // Timeline starts before all events (index -1)
       // Click Next button to move forward to first site (index 0)
-      const nextButton = screen.getByLabelText(/next destruction event/i);
+      const nextButton = screen.getByLabelText(/next event/i);
       await user.click(nextButton);
 
       // Should have called onSiteHighlight with first site's ID
@@ -532,7 +532,7 @@ describe("TimelineScrubber", () => {
       mockOnSiteHighlight.mockClear();
 
       // Now click Previous button to go back to first site (index 0)
-      const prevButton = screen.getByLabelText(/previous destruction event/i);
+      const prevButton = screen.getByLabelText(/previous event/i);
       await user.click(prevButton);
 
       // Should have called onSiteHighlight with first site's ID
@@ -592,6 +592,17 @@ describe("TimelineScrubber", () => {
       expect(onSiteHighlight).toHaveBeenCalledWith("b", "b1");
     });
 
+    it("captions the timeline without assuming what happened", () => {
+      renderWithTheme(
+        <AnimationProvider sites={mockSites}>
+          <TimelineScrubber sites={mockSites} comparisonMode />
+        </AnimationProvider>
+      );
+
+      expect(screen.getByText("Events at these sites")).toBeInTheDocument();
+      expect(screen.getByText("Click a dot to see its site before and after")).toBeInTheDocument();
+    });
+
     it("renders an empty timeline when no site has events", () => {
       const sites = [makeSite()];
       const { container } = renderWithTheme(
@@ -623,7 +634,7 @@ describe("TimelineScrubber", () => {
 
       // Timeline starts before all events (index -1)
       // Click Next button to move forward to first site (index 0)
-      const nextButton = screen.getByLabelText(/next destruction event/i);
+      const nextButton = screen.getByLabelText(/next event/i);
       await user.click(nextButton);
 
       // Should have called onSiteHighlight with first site's ID
@@ -633,7 +644,7 @@ describe("TimelineScrubber", () => {
       mockOnSiteHighlight.mockClear();
 
       // Now at first event (index 0), click Previous to go back to start position (index -1)
-      const prevButton = screen.getByLabelText(/previous destruction event/i);
+      const prevButton = screen.getByLabelText(/previous event/i);
       await user.click(prevButton);
 
       // Should have called onSiteHighlight with null to clear the highlighted site
@@ -663,7 +674,7 @@ describe("TimelineScrubber", () => {
 
       // Timeline starts before all events (index -1)
       // Click Next button to move forward to first site (index 0)
-      const nextButton = screen.getByLabelText(/next destruction event/i);
+      const nextButton = screen.getByLabelText(/next event/i);
       await user.click(nextButton);
 
       // Should have called onSiteHighlight with first site's ID
@@ -694,7 +705,7 @@ describe("TimelineScrubber", () => {
 
       // Move timeline forward first so Reset button becomes enabled
       // Click Next button to navigate away from start
-      const nextButton = screen.getByLabelText(/next destruction event/i);
+      const nextButton = screen.getByLabelText(/next event/i);
       await user.click(nextButton);
 
       // Now find and click Reset button

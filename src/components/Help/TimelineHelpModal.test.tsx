@@ -70,13 +70,13 @@ describe("TimelineHelpModal", () => {
 
     it("renders site timeline instructions", () => {
       renderWithTheme(<TimelineHelpModal />);
-      expect(screen.getByText(/Shows destruction events for all heritage sites/i)).toBeInTheDocument();
+      expect(screen.getByText(/Shows the events at every site/i)).toBeInTheDocument();
       expect(screen.getByText(/Sync map on dot click/i)).toBeInTheDocument();
     });
 
     it("renders tips section", () => {
       renderWithTheme(<TimelineHelpModal />);
-      expect(screen.getByText(/Compare satellite imagery before and after destruction events/i)).toBeInTheDocument();
+      expect(screen.getByText(/Compare satellite imagery before and after an event/i)).toBeInTheDocument();
       expect(screen.getByText(/Watch seasonal changes in the landscape/i)).toBeInTheDocument();
     });
   });

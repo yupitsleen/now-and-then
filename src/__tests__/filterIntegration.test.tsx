@@ -131,7 +131,7 @@ describe("Filter Integration - Timeline Component", () => {
       </AnimationProvider>
     );
 
-    // Wait for D3 to render all destruction date dots
+    // Wait for D3 to render all event date dots
     await waitFor(() => {
       const dots = container.querySelectorAll(".event-marker");
       expect(dots.length).toBe(3);
@@ -223,7 +223,7 @@ describe("Filter Integration - Timeline Component", () => {
     expect(filteredResult.filteredSites[0].id).toBe("mosque-1");
   });
 
-  it("shows sites within destruction date range filter", async () => {
+  it("shows sites within event date range filter", async () => {
     const dateRangeFilter: FilterState = {
       ...emptyFilters,
       eventDateStart: new Date("2023-10-01"),

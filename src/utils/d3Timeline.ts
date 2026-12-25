@@ -140,7 +140,7 @@ const MAX_ROWS = 6;
 const BASELINE_GAP = 5;
 
 /**
- * Height of the lane under the axis that holds month-only events. Separating them
+ * Height of the lane under the axis that holds events without a known day. Separating them
  * by lane — rather than by fill, or by a bracket drawn around their month — is
  * what lets them spread across the month without the spread reading as a claim
  * about which day. Adjacent uncertain months would make any per-month container
@@ -316,11 +316,11 @@ export class D3TimelineRenderer {
    * bin-packed by pixel gap, which also stacked *consecutive* days — at this span
    * a day is narrower than the gap — so columns encoded crowding, not counts.)
    *
-   * Month-only events leave the stack entirely for the lane below the axis, where
+   * Events without a known day leave the stack entirely for the lane below the axis, where
    * they spread evenly across the month the sources give.
    */
   private placeEvents(events: TimelineEvent[]): PlacedEvent[] {
-    // Rows are per-date, and only dated events take one — month-only events go to
+    // Rows are per-date, and only events with a known day take one — the rest go to
     // the lane. Counting them together would let a date's dated events consume the
     // rows and overflow the cap.
     const seenDated = new Map<number, number>();
@@ -328,7 +328,7 @@ export class D3TimelineRenderer {
     return [...events]
       .sort((a, b) => a.date.getTime() - b.date.getTime())
       .map((event) => {
-        // Month-only events drop into the lane under the axis, at the point
+        // Events without a known day drop into the lane under the axis, at the point
         // withMarkDates() spread them to. The lane is what says "day unknown", so
         // the spread reads as a window rather than as a claim about a date.
         if (isImprecise(event)) {
