@@ -42,6 +42,14 @@ const mockReleases: WaybackRelease[] = [
   },
 ];
 
+// jsdom has no pointer capture
+Element.prototype.setPointerCapture = vi.fn();
+
+const clickLine = (line: Element, at: { clientX: number }): void => {
+  fireEvent.pointerDown(line, at);
+  fireEvent.pointerUp(line, at);
+};
+
 describe("WaybackSlider", () => {
   describe("Rendering", () => {
     it("is only the line and its scrubber: no buttons, titles or year labels", () => {
@@ -149,7 +157,7 @@ describe("WaybackSlider", () => {
         });
 
         // Click at 50% position (middle of timeline)
-        fireEvent.click(timeline, { clientX: 50 });
+        clickLine(timeline, { clientX: 50 });
 
         // Should call onIndexChange with some index
         expect(onIndexChange).toHaveBeenCalled();
@@ -177,13 +185,71 @@ describe("WaybackSlider", () => {
         });
 
         // Click at start (should select first release)
-        fireEvent.click(timeline, { clientX: 0 });
+        clickLine(timeline, { clientX: 0 });
         expect(onIndexChange).toHaveBeenCalledWith(0);
 
         // Click at end (should select last release)
-        fireEvent.click(timeline, { clientX: 100 });
+        clickLine(timeline, { clientX: 100 });
         expect(onIndexChange).toHaveBeenCalledWith(4);
       }
+    });
+  });
+
+  describe("Dragging", () => {
+    const setup = () => {
+      const onIndexChange = vi.fn();
+      const onBeforeIndexChange = vi.fn();
+      renderWithTheme(
+        <WaybackSlider
+          releases={mockReleases}
+          currentIndex={4}
+          onIndexChange={onIndexChange}
+          comparisonMode={true}
+          beforeIndex={0}
+          onBeforeIndexChange={onBeforeIndexChange}
+        />
+      );
+      const line = screen.getByRole("slider");
+      vi.spyOn(line, "getBoundingClientRect").mockReturnValue({ left: 0, width: 1000 } as DOMRect);
+      return { line, onIndexChange, onBeforeIndexChange };
+    };
+
+    it("keeps hold of the scrubber it grabbed, even past the other one", () => {
+      const { line, onIndexChange, onBeforeIndexChange } = setup();
+      fireEvent.pointerDown(line, { clientX: 0 });
+      fireEvent.pointerMove(line, { clientX: 990 });
+      fireEvent.pointerUp(line, { clientX: 990 });
+      expect(onBeforeIndexChange).toHaveBeenCalledExactlyOnceWith(4);
+      expect(onIndexChange).not.toHaveBeenCalled();
+    });
+
+    it("previews the date while dragging and changes the maps only on release", () => {
+      const { line, onIndexChange } = setup();
+      fireEvent.pointerDown(line, { clientX: 1000 });
+      fireEvent.pointerMove(line, { clientX: 155 });
+      expect(screen.getByTestId("wayback-drag-date")).toHaveTextContent("2014-06-15");
+      expect(parseFloat(screen.getByTestId("wayback-current-scrubber").style.left)).toBeCloseTo(15.5, 0);
+      expect(onIndexChange).not.toHaveBeenCalled();
+
+      fireEvent.pointerUp(line, { clientX: 155 });
+      expect(onIndexChange).toHaveBeenCalledExactlyOnceWith(1);
+      expect(screen.queryByTestId("wayback-drag-date")).not.toBeInTheDocument();
+    });
+
+    it("puts the scrubber back when the drag is cancelled", () => {
+      const { line, onIndexChange } = setup();
+      fireEvent.pointerDown(line, { clientX: 1000 });
+      fireEvent.pointerMove(line, { clientX: 155 });
+      fireEvent.pointerCancel(line);
+      expect(onIndexChange).not.toHaveBeenCalled();
+      expect(screen.getByTestId("wayback-current-scrubber").style.left).toBe("100%");
+    });
+
+    it("ignores the right mouse button", () => {
+      const { line, onBeforeIndexChange } = setup();
+      fireEvent.pointerDown(line, { clientX: 155, button: 2 });
+      fireEvent.pointerUp(line, { clientX: 155, button: 2 });
+      expect(onBeforeIndexChange).not.toHaveBeenCalled();
     });
   });
 
@@ -359,7 +425,7 @@ describe("WaybackSlider", () => {
           const rect = { left: 0, width: 1000 } as DOMRect;
           vi.spyOn(timeline, "getBoundingClientRect").mockReturnValue(rect);
 
-          fireEvent.click(timeline, { clientX: 100 }); // 10% position
+          clickLine(timeline, { clientX: 100 }); // 10% position
         }
 
         // Should call onBeforeIndexChange, not onIndexChange
@@ -389,7 +455,7 @@ describe("WaybackSlider", () => {
           const rect = { left: 0, width: 1000 } as DOMRect;
           vi.spyOn(timeline, "getBoundingClientRect").mockReturnValue(rect);
 
-          fireEvent.click(timeline, { clientX: 900 }); // 90% position
+          clickLine(timeline, { clientX: 900 }); // 90% position
         }
 
         // Should call onIndexChange, not onBeforeIndexChange
@@ -417,7 +483,7 @@ describe("WaybackSlider", () => {
           const rect = { left: 0, width: 1000 } as DOMRect;
           vi.spyOn(timeline, "getBoundingClientRect").mockReturnValue(rect);
 
-          fireEvent.click(timeline, { clientX: 500 }); // 50% position
+          clickLine(timeline, { clientX: 500 }); // 50% position
         }
 
         // Either handler should be called (which one depends on scrubber positions)
@@ -443,7 +509,7 @@ describe("WaybackSlider", () => {
           const rect = { left: 0, width: 1000 } as DOMRect;
           vi.spyOn(timeline, "getBoundingClientRect").mockReturnValue(rect);
 
-          fireEvent.click(timeline, { clientX: 500 });
+          clickLine(timeline, { clientX: 500 });
         }
 
         expect(onIndexChange).toHaveBeenCalled();
@@ -469,7 +535,7 @@ describe("WaybackSlider", () => {
           const rect = { left: 0, width: 1000 } as DOMRect;
           vi.spyOn(timeline, "getBoundingClientRect").mockReturnValue(rect);
 
-          fireEvent.click(timeline, { clientX: 500 });
+          clickLine(timeline, { clientX: 500 });
         }
 
         expect(onBeforeIndexChange).not.toHaveBeenCalled();
@@ -497,7 +563,7 @@ describe("WaybackSlider", () => {
           vi.spyOn(timeline, "getBoundingClientRect").mockReturnValue(rect);
 
           expect(() => {
-            fireEvent.click(timeline, { clientX: 100 });
+            clickLine(timeline, { clientX: 100 });
           }).not.toThrow();
         }
       });
