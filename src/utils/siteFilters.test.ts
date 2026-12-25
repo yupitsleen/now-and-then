@@ -20,7 +20,6 @@ const mockSites: Site[] = [
     description: "Ancient site",
     historicalSignificance: "Test",
     culturalValue: "Test",
-    verifiedBy: ["UNESCO"],
     images: { before: { url: "/test.jpg", credit: "Test" } },
     sources: [],
   },
@@ -36,7 +35,6 @@ const mockSites: Site[] = [
     description: "Medieval site",
     historicalSignificance: "Test",
     culturalValue: "Test",
-    verifiedBy: ["UNESCO"],
     images: { before: { url: "/test.jpg", credit: "Test" } },
     sources: [],
   },
@@ -52,7 +50,6 @@ const mockSites: Site[] = [
     description: "Modern site",
     historicalSignificance: "Test",
     culturalValue: "Test",
-    verifiedBy: ["UNESCO"],
     images: { before: { url: "/test.jpg", credit: "Test" } },
     sources: [],
   },
@@ -71,7 +68,6 @@ const surveyOnlySite2025: Site = {
   description: "Site with only survey date in 2025",
   historicalSignificance: "Test",
   culturalValue: "Test",
-  verifiedBy: ["UNESCO"],
   images: { before: { url: "/test.jpg", credit: "Test" } },
   sources: [],
 };
@@ -88,7 +84,6 @@ const surveyOnlySite2023: Site = {
   description: "Site with only survey date in 2023",
   historicalSignificance: "Test",
   culturalValue: "Test",
-  verifiedBy: ["UNESCO"],
   images: { before: { url: "/test.jpg", credit: "Test" } },
   sources: [],
 };
@@ -191,7 +186,6 @@ describe("filterSitesByDestructionDate", () => {
       description: "Test",
       historicalSignificance: "Test",
       culturalValue: "Test",
-      verifiedBy: ["UNESCO"],
       images: { before: { url: "/test.jpg", credit: "Test" } },
       sources: [],
     };
@@ -218,7 +212,6 @@ describe("filterSitesByDestructionDate", () => {
       description: "Test",
       historicalSignificance: "Test",
       culturalValue: "Test",
-      verifiedBy: ["UNESCO"],
       images: { before: { url: "/test.jpg", credit: "Test" } },
       sources: [],
     };

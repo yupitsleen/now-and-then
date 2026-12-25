@@ -1,5 +1,4 @@
 import { BrowserRouter, Routes, Route } from "react-router-dom";
-import { CalendarProvider } from "./contexts/CalendarContext";
 import { ThemeProvider } from "./contexts/ThemeContext";
 import { LocaleProvider } from "./contexts/LocaleContext";
 import { ErrorBoundary } from "./components/ErrorBoundary/ErrorBoundary";
@@ -13,13 +12,11 @@ export function App() {
       <ScrollToTop />
       <LocaleProvider>
         <ThemeProvider>
-          <CalendarProvider>
-            <ErrorBoundary>
-              <Routes>
-                <Route path="/" element={<Timeline />} />
-              </Routes>
-            </ErrorBoundary>
-          </CalendarProvider>
+          <ErrorBoundary>
+            <Routes>
+              <Route path="/" element={<Timeline />} />
+            </Routes>
+          </ErrorBoundary>
         </ThemeProvider>
       </LocaleProvider>
     </BrowserRouter>

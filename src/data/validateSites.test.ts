@@ -44,7 +44,13 @@ describe("Site Data Validation", () => {
         expect(site.coordinates, `Site ${site.name} missing coordinates`).toBeDefined();
         expect(site.status, `Site ${site.name} missing status`).toBeDefined();
         expect(site.sources, `Site ${site.name} missing sources`).toBeDefined();
-        expect(site.verifiedBy, `Site ${site.name} missing verifiedBy`).toBeDefined();
+      });
+    });
+
+    it("sites carry no Islamic dates or certification", () => {
+      const dropped = ["yearBuiltIslamic", "dateDestroyedIslamic", "verifiedBy", "verified"];
+      allSites.forEach((site) => {
+        dropped.forEach((key) => expect(site, site.id).not.toHaveProperty(key));
       });
     });
 
@@ -262,114 +268,9 @@ describe("Site Data Validation", () => {
         ).toBeGreaterThanOrEqual(50);
       });
     });
-
-    it("all sites have verifiedBy array with at least one entry", () => {
-      allSites.forEach((site) => {
-        expect(
-          site.verifiedBy.length,
-          `Site ${site.name} has no verification sources`
-        ).toBeGreaterThan(0);
-      });
-    });
-  });
-
-  describe("Islamic Calendar Validation (Optional)", () => {
-    it("if dateDestroyedIslamic exists, it should be non-empty", () => {
-      allSites.forEach((site) => {
-        if (site.dateDestroyedIslamic) {
-          expect(
-            site.dateDestroyedIslamic.trim().length,
-            `Site ${site.name} has empty dateDestroyedIslamic`
-          ).toBeGreaterThan(0);
-        }
-      });
-    });
-
-    it("if yearBuiltIslamic exists, it should be non-empty", () => {
-      allSites.forEach((site) => {
-        if (site.yearBuiltIslamic) {
-          expect(
-            site.yearBuiltIslamic.trim().length,
-            `Site ${site.name} has empty yearBuiltIslamic`
-          ).toBeGreaterThan(0);
-        }
-      });
-    });
   });
 
   describe("Data Integrity", () => {
-    it("dateDestroyedIslamic matches dateDestroyed (Umm al-Qura ±1 day, any variant)", () => {
-      const MONTH_NUM = (raw: string): number | null => {
-        const t = raw.toLowerCase().replace(/[^a-z]/g, "");
-        if (t.includes("muharram")) return 1;
-        if (t.includes("safar")) return 2;
-        if (t.includes("rabi")) return t.includes("thani") || t.includes("akhir") || /ii$/.test(t) ? 4 : 3;
-        if (t.includes("jumada")) return t.includes("thani") || t.includes("akhir") || /ii$/.test(t) ? 6 : 5;
-        if (t.includes("rajab")) return 7;
-        if (t.includes("shaban")) return 8;
-        if (t.includes("ramadan")) return 9;
-        if (t.includes("shawwal")) return 10;
-        if (t.includes("qidah") || t.includes("qada")) return 11;
-        if (t.includes("hijjah")) return 12;
-        return null;
-      };
-      const VARIANTS = ["islamic-umalqura", "islamic-civil", "islamic-tbla", "islamic"];
-      const gregToIslamic = (iso: string, variant: string, offsetDays: number) => {
-        const dt = new Date(`${iso}T12:00:00Z`);
-        dt.setUTCDate(dt.getUTCDate() + offsetDays);
-        const parts = new Intl.DateTimeFormat(`en-u-ca-${variant}`, {
-          day: "numeric",
-          month: "numeric",
-          year: "numeric",
-          timeZone: "UTC",
-        }).formatToParts(dt);
-        const get = (type: string): number =>
-          Number(parts.find((p) => p.type === type)?.value);
-        return { d: get("day"), m: get("month"), y: get("year") };
-      };
-
-      allSites.forEach((site) => {
-        if (!site.dateDestroyed || !site.dateDestroyedIslamic) return;
-        if (!/^\d{4}-\d{2}-\d{2}$/.test(site.dateDestroyed)) return;
-
-        const match = site.dateDestroyedIslamic.match(/^(\d{1,2})\s+(.+?)\s+(\d{3,4})\s*AH$/i);
-        expect(
-          match,
-          `Site ${site.name} dateDestroyedIslamic "${site.dateDestroyedIslamic}" is not "<day> <month> <year> AH"`
-        ).not.toBeNull();
-        const claimedMonth = MONTH_NUM(match![2]);
-        expect(
-          claimedMonth,
-          `Site ${site.name} has unrecognized Islamic month "${match![2]}"`
-        ).not.toBeNull();
-        const claimed = { d: Number(match![1]), m: claimedMonth, y: Number(match![3]) };
-
-        const matched = VARIANTS.some((variant) =>
-          [0, -1, 1].some((offset) => {
-            const got = gregToIslamic(site.dateDestroyed!, variant, offset);
-            return got.d === claimed.d && got.m === claimed.m && got.y === claimed.y;
-          })
-        );
-        const reference = gregToIslamic(site.dateDestroyed, "islamic-umalqura", 0);
-        expect(
-          matched,
-          `Site ${site.name}: dateDestroyedIslamic "${site.dateDestroyedIslamic}" does not match ` +
-            `dateDestroyed ${site.dateDestroyed} (expected ~${reference.d}/${reference.m}/${reference.y} AH)`
-        ).toBe(true);
-      });
-    });
-
-    it("month-precision destruction dates carry no day-precision Islamic date", () => {
-      allSites.forEach((site) => {
-        if (site.dateDestroyed && /^\d{4}-\d{2}$/.test(site.dateDestroyed)) {
-          expect(
-            site.dateDestroyedIslamic,
-            `Site ${site.name} has month-precision dateDestroyed but a day-precision dateDestroyedIslamic "${site.dateDestroyedIslamic}"`
-          ).toBeUndefined();
-        }
-      });
-    });
-
     it("sourceAssessmentDate is not before dateDestroyed", () => {
       allSites.forEach((site) => {
         if (!site.dateDestroyed || !site.sourceAssessmentDate) return;
@@ -486,17 +387,6 @@ describe("Site Data Validation", () => {
       });
 
       expect(Object.keys(statusCount).length).toBeGreaterThan(0);
-    });
-
-    it("reports Islamic calendar coverage", () => {
-      const withIslamicDate = allSites.filter((site) => site.dateDestroyedIslamic).length;
-      const withIslamicYear = allSites.filter((site) => site.yearBuiltIslamic).length;
-
-      console.log("\n✓ Islamic calendar coverage:");
-      console.log(`  - Sites with Islamic destruction date: ${withIslamicDate}/${allSites.length}`);
-      console.log(`  - Sites with Islamic year built: ${withIslamicYear}/${allSites.length}`);
-
-      // No assertions - Islamic dates are optional
     });
   });
 });

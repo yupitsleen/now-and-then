@@ -1,12 +1,12 @@
-import type { LocaleCode } from "../types/i18n";
-
 /**
  * Everything that differs between places. Adding a location = one entry here,
  * its sites in data/locationSites.ts, and its id in deploy.yml.
  */
 export interface LocationConfig {
   /** Shown in the header, footer, tab title and exports */
-  name: Record<LocaleCode, string>;
+  name: string;
+  /** Set only where the interface is offered in Arabic */
+  nameArabic?: string;
   /** Main maps when no site is selected: [latitude, longitude] */
   center: [number, number];
   zoom: number;
@@ -42,7 +42,8 @@ const PALESTINE_COLORS: LocationConfig["colors"] = {
 
 export const LOCATIONS = {
   gaza: {
-    name: { en: "Gaza", ar: "غزة", it: "Gaza" },
+    name: "Gaza",
+    nameArabic: "غزة",
     // Slightly north of true center, to fit the strip in the viewport
     center: [31.42, 34.38],
     zoom: 10.5,
@@ -52,7 +53,7 @@ export const LOCATIONS = {
     colors: PALESTINE_COLORS,
   },
   "west-bank": {
-    name: { en: "West Bank", ar: "الضفة الغربية", it: "Cisgiordania" },
+    name: "West Bank",
     center: [31.95, 35.25],
     zoom: 9,
     miniMap: { center: [31.95, 35.25], zoom: 7 },
@@ -60,7 +61,7 @@ export const LOCATIONS = {
     colors: PALESTINE_COLORS,
   },
   lebanon: {
-    name: { en: "Lebanon", ar: "لبنان", it: "Libano" },
+    name: "Lebanon",
     center: [33.87, 35.85],
     zoom: 8,
     miniMap: { center: [33.87, 35.85], zoom: 6 },
@@ -77,7 +78,7 @@ export const LOCATIONS = {
     },
   },
   cuba: {
-    name: { en: "Cuba", ar: "كوبا", it: "Cuba" },
+    name: "Cuba",
     center: [21.6, -79.5],
     zoom: 5,
     miniMap: { center: [21.6, -79.5], zoom: 4 },
@@ -93,7 +94,7 @@ export const LOCATIONS = {
     },
   },
   ukraine: {
-    name: { en: "Ukraine", ar: "أوكرانيا", it: "Ucraina" },
+    name: "Ukraine",
     center: [48.4, 31.2],
     zoom: 5,
     miniMap: { center: [48.4, 31.2], zoom: 4 },

@@ -2,7 +2,6 @@ import { describe, it as test, expect, vi } from "vitest";
 import { TRANSLATIONS, getTranslations, translate, hasTranslation, getLocalizedLabel } from "./index";
 import { en } from "./en";
 import { ar } from "./ar";
-import { it } from "./it";
 import type { LocaleCode, TranslationKey } from "../types/i18n";
 
 // Recursively collect dot-notation keys so parity is checked at every depth
@@ -13,7 +12,7 @@ function collectKeys(obj: object, prefix = ""): string[] {
   });
 }
 
-const locales = { en, ar, it };
+const locales = { en, ar };
 
 describe("Translation Completeness", () => {
   const enKeys = collectKeys(en).sort();
@@ -43,7 +42,6 @@ describe("getTranslations", () => {
   test("returns the matching locale's translations", () => {
     expect(getTranslations("en")).toBe(en);
     expect(getTranslations("ar")).toBe(ar);
-    expect(getTranslations("it")).toBe(it);
   });
 
   test("falls back to English for invalid locale", () => {

@@ -8,7 +8,7 @@
 /**
  * Supported locale codes (BCP 47 language tags)
  */
-export type LocaleCode = "en" | "ar" | "it";
+export type LocaleCode = "en" | "ar";
 
 /**
  * Text direction for locale
@@ -47,62 +47,21 @@ export interface Translations {
   /** Common UI elements */
   common: {
     loading: string;
-    error: string;
-    success: string;
-    cancel: string;
-    save: string;
     close: string;
-    back: string;
     next: string;
     previous: string;
     reset: string;
-    apply: string;
-    clear: string;
-    search: string;
-    filter: string;
-    export: string;
-    share: string;
-    info: string;
     help: string;
-    settings: string;
-    about: string;
-    na: string; // "N/A"
     unknown: string; // "Unknown"
   };
 
   /** Header navigation */
   header: {
     title: string;
-    subtitle: string;
-    dashboard: string;
-    data: string;
-    timeline: string;
-    statistics: string;
-    helpPalestine: string;
-    about: string;
-    resources: {
-      title: string;
-      donate: string;
-      organizations: string;
-      research: string;
-      media: string;
-      education: string;
-      legal: string;
-      trackers: string;
-      howItWorks: string;
-    };
   };
 
   /** Map component */
   map: {
-    streetView: string;
-    satelliteView: string;
-    baseline2014: string;
-    preConflict2023: string;
-    current: string;
-    zoomIn: string;
-    zoomOut: string;
-    showSiteMarkers: string;
     switchTo: string;
     satelliteImagery: string;
   };
@@ -119,24 +78,11 @@ export interface Translations {
     zoomToSite: string;
     showMapMarkers: string;
     comparisonMode: string;
-    dateRange: string;
-    startDate: string;
-    endDate: string;
-    previous: string;
     previousAriaLabel: string;
     previousTitle: string;
-    next: string;
     nextAriaLabel: string;
     nextTitle: string;
-    dateFilter: string;
-    from: string;
     to: string;
-    clear: string;
-    clearFilter: string;
-    keyboard: string;
-    playPause: string;
-    step: string;
-    jump: string;
     tooltipDefault: string;
     tooltipAdvanced: string;
     tooltipImagery: string;
@@ -153,8 +99,6 @@ export interface Translations {
     interval5YearsTooltip: string;
     syncMapVersion: string;
     syncMapVersionTooltip: string;
-    mapVersionRange: string;
-    mapVersionRangeTooltip: string;
     beforeImageryDate: string;
     afterImageryDate: string;
     manualMapVersion: string;
@@ -172,41 +116,27 @@ export interface Translations {
 
   /** Table component */
   table: {
-    name: string;
     type: string;
     status: string;
     yearBuilt: string;
     dateDestroyed: string;
-    location: string;
-    verifiedBy: string;
-    compact: string;
-    expanded: string;
-    mobile: string;
     viewDetails: string;
-    sortBy: string;
     heritageSites: string;
     expandTable: string;
     selectExportFormat: string;
     export: string;
     siteName: string;
     destructionDate: string;
-    destructionDateGregorian: string;
-    destructionDateIslamic: string;
     surveyDate: string;
-    builtGregorian: string;
-    builtIslamic: string;
     showing: string;
     site: string;
     sites: string;
-    islamic: string;
     description: string;
     coordinates: string;
     sources: string;
     tooltip: string;
-    tooltipDashboard: string;
     tooltipDataPage: string;
     lastUpdated: string;
-    showIslamicDates: string;
   };
 
   /** Filter bar */
@@ -225,18 +155,8 @@ export interface Translations {
     showFilters: string;
     switchToSidebar: string;
     switchToTopBar: string;
-    typeFilter: string;
-    statusFilter: string;
-    allTypes: string;
-    allStatuses: string;
-    creationYearRange: string;
-    destructionDateRange: string;
-    applyFilters: string;
-    clearFilters: string;
     siteType: string;
-    type: string;
     selectTypes: string;
-    status: string;
     selectStatus: string;
     destructionDate: string;
     yearBuilt: string;
@@ -274,42 +194,13 @@ export interface Translations {
     unharmed: string;
   };
 
-  /** Statistics dashboard */
-  stats: {
-    title: string;
-    totalSites: string;
-    destroyed: string;
-    damaged: string;
-    ancientSites: string;
-    legalFramework: string;
-    notableLosses: string;
-  };
-
-  /** Timeline page */
-  timelinePage: {
-    title: string;
-    backToMain: string;
-    releases: string;
-    satelliteDates: string;
-    siteDestruction: string;
-    playAnimation: string;
-    pauseAnimation: string;
-    resetTimeline: string;
-    nextEvent: string;
-    previousEvent: string;
-    waybackTooltip: string;
-  };
-
   /** Site detail panel */
   siteDetail: {
-    overview: string;
     historicalSignificance: string;
-    culturalValue: string;
     sources: string;
     images: string;
     coordinates: string;
     coordinatesApproximate: string;
-    verificationSources: string;
     siteType: string;
     yearBuilt: string;
     status: string;
@@ -323,43 +214,12 @@ export interface Translations {
     seeMore: string;
   };
 
-  /** Modal dialogs */
-  modals: {
-    confirmClose: string;
-    unsavedChanges: string;
-  };
-
-  /** Error messages */
-  errors: {
-    loadingFailed: string;
-    networkError: string;
-    notFound: string;
-    invalidData: string;
-    exportFailed: string;
-    somethingWrong: string;
-    unexpectedError: string;
-    tryAgain: string;
-    persistsContact: string;
-  };
-
   /** Accessibility labels */
   aria: {
-    openMenu: string;
-    closeMenu: string;
-    toggleTheme: string;
-    toggleLanguage: string;
-    filterControl: string;
-    timelineControl: string;
-    mapControl: string;
-    switchToLightMode: string;
-    switchToDarkMode: string;
     changeLocation: string;
     viewGithub: string;
-    helpPalestineDonate: string;
-    aboutHeritageTracker: string;
     resizeTable: string;
     dragToResizeTable: string;
-    clearSearch: string;
   };
 
   /** Pagination component */
@@ -378,158 +238,10 @@ export interface Translations {
     pleaseWait: string;
   };
 
-  /** Donate modal */
-  donate: {
-    title: string;
-    description: string;
-    focus: string;
-    donateButton: string;
-    disclaimer: string;
-    disclaimerText: string;
-    organizationsSection: string;
-    unrwaDesc: string;
-    mapDesc: string;
-    pcrfDesc: string;
-    msfDesc: string;
-  };
-
   /** Footer component */
   footer: {
     title: string;
-    sources: string;
     github: string;
-    donate: string;
-    about: string;
-    lastUpdated: string;
-  };
-
-  /** Map legend */
-  legend: {
-    colorKey: string;
-  };
-
-  /** Resources pages */
-  resources: {
-    organizations: {
-      title: string;
-      description: string;
-      heritageSection: string;
-      humanRightsSection: string;
-      humanitarianSection: string;
-      legalSection: string;
-      unescoDesc: string;
-      h4pDesc: string;
-      forensicDesc: string;
-      alhaqDesc: string;
-      btselemDesc: string;
-      amnestyDesc: string;
-      hrwDesc: string;
-      unrwaDesc: string;
-      mapDesc: string;
-      pcrfDesc: string;
-      icjDesc: string;
-      iccDesc: string;
-    };
-    research: {
-      title: string;
-      description: string;
-      officialReportsSection: string;
-      documentationSection: string;
-      academicSection: string;
-      databasesSection: string;
-      unescoReportDesc: string;
-      ochaDesc: string;
-      unrwaReportsDesc: string;
-      forensicProjectsDesc: string;
-      airwarsDesc: string;
-      euromedDesc: string;
-      palestineStudiesDesc: string;
-      holyLandJournalDesc: string;
-      meripDesc: string;
-      openMapsDesc: string;
-      rememberedDesc: string;
-    };
-    media: {
-      title: string;
-      description: string;
-      photoArchivesSection: string;
-      newsOutletsSection: string;
-      documentariesSection: string;
-      socialMediaSection: string;
-      palMuseumDesc: string;
-      unrwaArchiveDesc: string;
-      alJazeeraDesc: string;
-      meeDesc: string;
-      eintifadaDesc: string;
-      mondoweissDesc: string;
-      "972Desc": string;
-      occupationMindDesc: string;
-      gazaFightsDesc: string;
-      eyeOnPalDesc: string;
-      pymDesc: string;
-    };
-    education: {
-      title: string;
-      description: string;
-      teachingResourcesSection: string;
-      historicalContextSection: string;
-      booksSection: string;
-      youthResourcesSection: string;
-      zinnDesc: string;
-      t4cDesc: string;
-      rethinkingDesc: string;
-      timelineDesc: string;
-      nakbaArchiveDesc: string;
-      ipsDesc: string;
-      khalidiDesc: string;
-      pappeDesc: string;
-      masalhaDesc: string;
-      pisforpalDesc: string;
-      sittisKeyDesc: string;
-    };
-    legal: {
-      title: string;
-      description: string;
-      internationalCourtsSection: string;
-      legalAdvocacySection: string;
-      unResolutionsSection: string;
-      advocacyCampaignsSection: string;
-      icjCaseDesc: string;
-      iccInvestigationDesc: string;
-      unRapporteurDesc: string;
-      ccrDesc: string;
-      palLegalDesc: string;
-      adalahDesc: string;
-      alhaqLegalDesc: string;
-      gaResolutionsDesc: string;
-      scResolutionsDesc: string;
-      unCommitteeDesc: string;
-      bdsDesc: string;
-      jvpDesc: string;
-      ampDesc: string;
-      uscprDesc: string;
-    };
-    trackers: {
-      title: string;
-      description: string;
-      palestineSection: string;
-      syriaSection: string;
-      yemenSection: string;
-      ukraineSection: string;
-      globalSection: string;
-      openMapsDesc: string;
-      vizPalDesc: string;
-      syrianArchiveDesc: string;
-      dayAfterDesc: string;
-      asorSyriaDesc: string;
-      yemenDataDesc: string;
-      yemenArchiveDesc: string;
-      ukraineLabDesc: string;
-      smithsonianDesc: string;
-      bellingcatDesc: string;
-      syrianArchiveOrgDesc: string;
-      mnemonicDesc: string;
-    };
   };
 }
 
@@ -542,30 +254,17 @@ export interface Translations {
 export type TranslationKey =
   | `common.${keyof Translations["common"]}`
   | `header.${keyof Translations["header"]}`
-  | `header.resources.${keyof Translations["header"]["resources"]}`
   | `map.${keyof Translations["map"]}`
   | `timeline.${keyof Translations["timeline"]}`
   | `table.${keyof Translations["table"]}`
   | `filters.${keyof Translations["filters"]}`
   | `siteTypes.${keyof Translations["siteTypes"]}`
   | `siteStatus.${keyof Translations["siteStatus"]}`
-  | `stats.${keyof Translations["stats"]}`
-  | `timelinePage.${keyof Translations["timelinePage"]}`
   | `siteDetail.${keyof Translations["siteDetail"]}`
-  | `modals.${keyof Translations["modals"]}`
-  | `errors.${keyof Translations["errors"]}`
   | `aria.${keyof Translations["aria"]}`
   | `pagination.${keyof Translations["pagination"]}`
   | `loading.${keyof Translations["loading"]}`
-  | `donate.${keyof Translations["donate"]}`
-  | `footer.${keyof Translations["footer"]}`
-  | `legend.${keyof Translations["legend"]}`
-  | `resources.organizations.${keyof Translations["resources"]["organizations"]}`
-  | `resources.research.${keyof Translations["resources"]["research"]}`
-  | `resources.media.${keyof Translations["resources"]["media"]}`
-  | `resources.education.${keyof Translations["resources"]["education"]}`
-  | `resources.legal.${keyof Translations["resources"]["legal"]}`
-  | `resources.trackers.${keyof Translations["resources"]["trackers"]}`;
+  | `footer.${keyof Translations["footer"]}`;
 
 /**
  * Translation function type

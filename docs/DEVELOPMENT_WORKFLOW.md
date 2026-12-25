@@ -42,7 +42,7 @@
 
 - **No hardcoded text** - All UI labels/functionality text must use i18n translations
 - **Check for existing code** - Before creating components or abstractions, verify we don't already have similar code
-- **Data source awareness** - `mockData.ts` is temporary; we'll migrate to backend API calls via our mock API layer
+- **Data source awareness** - Site data lives in `src/data/`; there is no backend
 
 ## Remember
 

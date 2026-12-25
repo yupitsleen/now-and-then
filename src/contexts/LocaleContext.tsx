@@ -2,6 +2,7 @@ import { createContext, useContext, useState, useCallback, useEffect, useMemo, t
 import type { LocaleCode, LocaleConfig, TranslationKey, TranslateFunction } from "../types/i18n";
 import { getLocaleConfig, getDefaultLocale } from "../config/locales";
 import { translate, getLocalizedLabel } from "../i18n";
+import { LOCATION } from "../config/locations";
 
 /**
  * Locale context value
@@ -29,6 +30,8 @@ const LOCALE_STORAGE_KEY = "heritage-tracker-locale";
 
 interface LocaleProviderProps {
   children: ReactNode;
+  /** Without it the page is English, and a saved choice of Arabic is left alone */
+  arabicAvailable?: boolean;
 }
 
 /**
@@ -37,9 +40,14 @@ interface LocaleProviderProps {
  * Manages locale state and provides translation functions.
  * Persists locale preference to localStorage.
  */
-export function LocaleProvider({ children }: LocaleProviderProps) {
+export function LocaleProvider({
+  children,
+  arabicAvailable = LOCATION.nameArabic !== undefined,
+}: LocaleProviderProps) {
   // Initialize locale from localStorage or browser language
   const [locale, setLocaleState] = useState<LocaleCode>(() => {
+    if (!arabicAvailable) return getDefaultLocale().code;
+
     // Check localStorage first
     const stored = localStorage.getItem(LOCALE_STORAGE_KEY);
     if (stored === "en" || stored === "ar") {
@@ -61,12 +69,12 @@ export function LocaleProvider({ children }: LocaleProviderProps) {
 
   // Save locale to localStorage when it changes
   useEffect(() => {
-    localStorage.setItem(LOCALE_STORAGE_KEY, locale);
+    if (arabicAvailable) localStorage.setItem(LOCALE_STORAGE_KEY, locale);
 
     // Update HTML lang and dir attributes
     document.documentElement.lang = localeConfig.bcp47;
     document.documentElement.dir = localeConfig.direction;
-  }, [locale, localeConfig]);
+  }, [locale, localeConfig, arabicAvailable]);
 
   // Set locale with validation
   const setLocale = useCallback((newLocale: LocaleCode) => {

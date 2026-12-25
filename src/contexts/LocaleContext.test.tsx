@@ -206,6 +206,36 @@ describe("LocaleContext", () => {
   });
 });
 
+describe("where Arabic is unavailable", () => {
+  beforeEach(() => {
+    localStorageMock.clear();
+  });
+
+  const renderLocale = () =>
+    render(
+      <LocaleProvider arabicAvailable={false}>
+        <TestComponent />
+      </LocaleProvider>
+    );
+
+  it("stays in English and keeps the saved Arabic choice", () => {
+    localStorageMock.setItem("heritage-tracker-locale", "ar");
+    renderLocale();
+
+    expect(screen.getByTestId("locale").textContent).toBe("en");
+    expect(document.documentElement.lang).toBe("en-US");
+    expect(localStorageMock.getItem("heritage-tracker-locale")).toBe("ar");
+  });
+
+  it("ignores an Arabic browser", () => {
+    const language = vi.spyOn(navigator, "language", "get").mockReturnValue("ar-EG");
+    renderLocale();
+
+    expect(screen.getByTestId("locale").textContent).toBe("en");
+    language.mockRestore();
+  });
+});
+
 describe("useTranslation", () => {
   beforeEach(() => {
     localStorageMock.clear();

@@ -176,7 +176,6 @@ describe("AnimationContext", () => {
         description: "Test site 1",
         historicalSignificance: "Test",
         culturalValue: "Test",
-        verifiedBy: [],
         sources: [],
       },
       {
@@ -189,7 +188,6 @@ describe("AnimationContext", () => {
         description: "Test site 2",
         historicalSignificance: "Test",
         culturalValue: "Test",
-        verifiedBy: [],
         sources: [],
       },
     ];

@@ -8,7 +8,6 @@ export const westBankSites: Site[] = [
     nameArabic: "مسجد الخضرة",
     type: "mosque",
     yearBuilt: "1290",
-    yearBuiltIslamic: "689 AH",
     // From the Palestinian tourism listing below. Wikipedia's point is over 1 km away, outside the Old City.
     coordinates: [32.21946, 35.25831],
     // The listing says Ras al-Ein Street borders the mosque, but this point is about 100 m east of it
@@ -23,8 +22,6 @@ export const westBankSites: Site[] = [
       "Described by ICOMOS as the oldest mosque in Nablus. A Crusader church on the site became a mosque in 1187, and an inscription records its rebuilding under the Mamluk sultan Qalawun, who added the square minaret.",
     culturalValue:
       "Served the Yasmina and Qaryun quarters of the Old City. Local Muslim tradition holds that Jacob wept here for his son Joseph, and Samaritan tradition places an earlier synagogue on the site.",
-    verifiedBy: ["ICOMOS Palestine"],
-    religiousSignificance: true,
     sources: [
       {
         organization: "ICOMOS",
@@ -63,7 +60,6 @@ export const westBankSites: Site[] = [
     coordinates: [32.21896, 35.26155],
     status: "damaged",
     dateDestroyed: "2025-03-07",
-    dateDestroyedIslamic: "7 Ramadan 1446 AH",
     lastUpdated: "2026-12-23",
     description:
       "Mosque on the central square of the Old City of Nablus, partially burned during an Israeli military raid on March 7, 2025, the first Friday of Ramadan. Witnesses said the fire destroyed the imam's quarters and damaged walls and carpets. Palestinian officials said Israeli forces set the fire and blocked firefighters; the Israeli army gave AFP no immediate comment. It reopened in June 2025.",
@@ -71,8 +67,6 @@ export const westBankSites: Site[] = [
       "Stands on the site of a Byzantine and later Crusader church that became a mosque in 1187. The earlier mosque was destroyed by the 1927 earthquake and replaced by the present building in 1935.",
     culturalValue:
       "Its turquoise dome is a landmark of the Old City. The Nablus municipality describes it as a historical mosque and an important heritage landmark.",
-    verifiedBy: ["Agence France-Presse"],
-    religiousSignificance: true,
     sources: [
       {
         organization: "Agence France-Presse / Al-Monitor",

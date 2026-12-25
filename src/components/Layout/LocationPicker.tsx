@@ -1,5 +1,5 @@
 import { Menu, MenuButton, MenuItem, MenuItems } from "@headlessui/react";
-import { LOCATIONS, LOCATION_ID, locationUrl, type LocationId } from "../../config/locations";
+import { LOCATIONS, LOCATION_ID, locationUrl, type LocationConfig, type LocationId } from "../../config/locations";
 import { Z_INDEX } from "../../constants/layout";
 import { useLocale } from "../../contexts/LocaleContext";
 import { FlagIcon } from "../Icons/FlagIcon";
@@ -12,8 +12,12 @@ const LOCATION_IDS = Object.keys(LOCATIONS) as LocationId[];
  * one loads that location's page fresh.
  */
 export function LocationPicker({ compact = false }: { /** Flag only, for narrow screens */ compact?: boolean }) {
-  const { t, locale } = useLocale();
-  const current = LOCATIONS[LOCATION_ID].name[locale];
+  const { t, getLabel } = useLocale();
+  const nameOf = (id: LocationId): string => {
+    const { name, nameArabic }: LocationConfig = LOCATIONS[id];
+    return getLabel(name, nameArabic);
+  };
+  const current = nameOf(LOCATION_ID);
 
   return (
     <Menu>
@@ -39,7 +43,7 @@ export function LocationPicker({ compact = false }: { /** Flag only, for narrow 
               className="flex items-center gap-2 px-3 py-2 data-[focus]:bg-white/15 aria-[current]:font-bold"
             >
               <FlagIcon location={id} />
-              {LOCATIONS[id].name[locale]}
+              {nameOf(id)}
             </a>
           </MenuItem>
         ))}

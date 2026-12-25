@@ -18,7 +18,6 @@ describe("useTimelineData", () => {
     description: "Test site",
     historicalSignificance: "Test significance",
     culturalValue: "Test value",
-    verifiedBy: ["UNESCO"],
     sources: [],
   };
 
@@ -36,7 +35,6 @@ describe("useTimelineData", () => {
     description: "Test site 2",
     historicalSignificance: "Test significance 2",
     culturalValue: "Test value 2",
-    verifiedBy: ["UNESCO"],
     sources: [],
   };
 
@@ -54,7 +52,6 @@ describe("useTimelineData", () => {
     description: "Test site 3",
     historicalSignificance: "Test significance 3",
     culturalValue: "Test value 3",
-    verifiedBy: ["UNESCO"],
     sources: [],
   };
 

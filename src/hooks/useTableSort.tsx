@@ -9,10 +9,8 @@ export type SortField =
   | "type"
   | "status"
   | "dateDestroyed"
-  | "dateDestroyedIslamic"
   | "sourceAssessmentDate"
   | "yearBuilt"
-  | "yearBuiltIslamic"
   | "lastUpdated";
 
 /**

@@ -77,7 +77,6 @@ const mockSites: Site[] = [
     historicalSignificance: "Significant",
     culturalValue: "High",
     sources: [],
-    verifiedBy: ["UNESCO"],
   },
   {
     id: "2",
@@ -90,7 +89,6 @@ const mockSites: Site[] = [
     historicalSignificance: "Significant",
     culturalValue: "High",
     sources: [],
-    verifiedBy: [],
   },
 ];
 

@@ -26,8 +26,8 @@ export function AppHeader({
   centered?: boolean;
 }) {
   const { isDark } = useTheme();
-  const { t, locale } = useLocale();
-  const place = LOCATION.name[locale];
+  const { t, getLabel } = useLocale();
+  const place = getLabel(LOCATION.name, LOCATION.nameArabic);
   const navigate = useNavigate();
 
   // ponytail: split on "&" — every locale keeps the latin "Then & Now".

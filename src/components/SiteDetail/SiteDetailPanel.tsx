@@ -1,4 +1,3 @@
-import { useState } from "react";
 import type { Site } from "../../types";
 import { StatusBadge } from "../StatusBadge";
 import { formatLabel, translateSiteType, translateStatus } from "../../utils/format";
@@ -6,10 +5,6 @@ import { cn } from "../../styles/theme";
 import { SiteImage, SiteImagePlaceholder } from "./SiteImage";
 import { useThemeClasses } from "../../hooks/useThemeClasses";
 import { useTranslation } from "../../contexts/LocaleContext";
-import { InfoIcon } from "../Icons";
-
-const VERIFIED_TOOLTIP =
-  "Information about this site was initially gathered by AI. This indicates whether a human has since reviewed and verified the site and all its associated information.";
 
 interface SiteDetailPanelProps {
   site: Site;
@@ -23,7 +18,6 @@ interface SiteDetailPanelProps {
 export function SiteDetailPanel({ site, onViewOnMap }: SiteDetailPanelProps) {
   const t = useThemeClasses();
   const translate = useTranslation();
-  const [showVerifiedTooltip, setShowVerifiedTooltip] = useState(false);
 
   // Translate site type and status
   const siteTypeLabel = translateSiteType(translate, site.type);
@@ -37,33 +31,6 @@ export function SiteDetailPanel({ site, onViewOnMap }: SiteDetailPanelProps) {
       {/* Header Section */}
       <div className="space-y-3">
         <StatusBadge status={site.status} className="inline-block" />
-
-        {/* ponytail: read-only indicator, glyph instead of an icon component */}
-        <p className={`relative flex w-fit items-center gap-2 text-sm italic ${t.text.muted}`}>
-          <span
-            aria-hidden="true"
-            className={site.verified ? "text-green-600" : "text-red-600"}
-          >
-            {site.verified ? "✓" : "✗"}
-          </span>
-          {site.verified ? "Verified" : "Unverified"}
-          <button
-            type="button"
-            onClick={() => setShowVerifiedTooltip((shown) => !shown)}
-            aria-expanded={showVerifiedTooltip}
-            aria-label={VERIFIED_TOOLTIP}
-          >
-            <InfoIcon className="w-4 h-4" title={VERIFIED_TOOLTIP} />
-          </button>
-          {showVerifiedTooltip && (
-            <span
-              role="tooltip"
-              className={`absolute top-full left-0 z-10 mt-1 w-64 rounded-lg p-2 text-xs not-italic shadow-lg ${t.bg.primary} ${t.text.body} border ${t.border.default}`}
-            >
-              {VERIFIED_TOOLTIP}
-            </span>
-          )}
-        </p>
 
         {/* Site Names */}
         <div className="text-center">
@@ -97,9 +64,6 @@ export function SiteDetailPanel({ site, onViewOnMap }: SiteDetailPanelProps) {
         <div>
           <span className={`text-sm font-semibold ${t.text.body}`}>{translate("siteDetail.yearBuilt")}:</span>
           <p className={`mt-1 ${t.text.heading}`}>{site.yearBuilt}</p>
-          {site.yearBuiltIslamic && (
-            <p className={`text-sm mt-1 ${t.text.muted}`}>{site.yearBuiltIslamic}</p>
-          )}
         </div>
         <InfoItem label={translate("siteDetail.status")} value={siteStatusLabel} t={t} />
         <div>
@@ -107,9 +71,6 @@ export function SiteDetailPanel({ site, onViewOnMap }: SiteDetailPanelProps) {
           <p className={`mt-1 ${t.text.heading}`}>
             {displayDestructionDate || translate("common.unknown")}
           </p>
-          {site.dateDestroyedIslamic && displayDestructionDate && (
-            <p className={`text-sm mt-1 ${t.text.muted}`}>{site.dateDestroyedIslamic}</p>
-          )}
         </div>
         {site.sourceAssessmentDate && (
           <InfoItem label={translate("siteDetail.surveyDate")} value={site.sourceAssessmentDate} t={t} />

@@ -42,7 +42,6 @@ const createMockSite = (overrides?: Partial<Site>): Site => ({
   description: "A test mosque for sync testing",
   culturalSignificance: "Test significance",
   architecturalStyle: "Test style",
-  verifiedBy: ["Test Source"],
   sources: [],
   ...overrides,
 });

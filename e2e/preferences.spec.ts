@@ -11,8 +11,8 @@ import { test, expect } from "@playwright/test";
  */
 
 /** Opens the Advanced Settings block that holds the theme and language controls. */
-async function openAdvancedSettings(page: import("@playwright/test").Page) {
-  await page.goto("/");
+async function openAdvancedSettings(page: import("@playwright/test").Page, path = "/") {
+  await page.goto(path);
   // The sidebar may load railed or open; either way, end up open before reaching the tabs.
   const show = page.getByRole("button", { name: /show filters/i });
   if (await show.isVisible()) await show.click();
@@ -49,6 +49,19 @@ test.describe("User preferences", () => {
 
     await page.reload();
     await expect(html).toHaveAttribute("dir", "rtl");
+  });
+
+  test("only Gaza offers Arabic, and other places leave the saved choice alone", async ({ page }) => {
+    await openAdvancedSettings(page);
+    await page.getByRole("combobox", { name: /language/i }).selectOption("ar");
+
+    await openAdvancedSettings(page, "/cuba");
+    await expect(page.locator("html")).toHaveAttribute("dir", "ltr");
+    await expect(page.getByRole("checkbox", { name: /dark mode/i })).toBeVisible();
+    await expect(page.getByRole("combobox", { name: /language/i })).toHaveCount(0);
+
+    await page.goto("/");
+    await expect(page.locator("html")).toHaveAttribute("dir", "rtl");
   });
 
   test("help is reachable from Advanced Settings", async ({ page }) => {

@@ -32,7 +32,6 @@ const mockSites: Site[] = [
     description: "Test description",
     historicalSignificance: "Test significance",
     culturalValue: "Test value",
-    verifiedBy: ["UNESCO"],
     sources: [],
   },
   {
@@ -46,7 +45,6 @@ const mockSites: Site[] = [
     description: "Test description 2",
     historicalSignificance: "Test significance 2",
     culturalValue: "Test value 2",
-    verifiedBy: ["UNESCO"],
     sources: [],
   },
 ];
@@ -166,7 +164,6 @@ describe("TimelineScrubber", () => {
         description: "Test",
         historicalSignificance: "Test",
         culturalValue: "Test",
-        verifiedBy: ["UNESCO"],
         sources: [],
       },
     ];

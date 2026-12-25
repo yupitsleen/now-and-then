@@ -13,8 +13,8 @@ interface AppFooterProps {
  */
 export function AppFooter({ isMobile }: AppFooterProps) {
   const t = useThemeClasses();
-  const { t: translate, locale } = useLocale();
-  const title = translate("footer.title").replace("{location}", LOCATION.name[locale]);
+  const { t: translate, getLabel } = useLocale();
+  const title = translate("footer.title").replace("{location}", getLabel(LOCATION.name, LOCATION.nameArabic));
   const copyright = `© ${new Date().getFullYear()} ${title}`;
 
   return (

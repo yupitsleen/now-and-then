@@ -33,12 +33,6 @@ export interface ImageWithAttribution {
 
 /**
  * Heritage site (MVP simplified schema)
- *
- * Islamic Calendar Dates:
- * - yearBuiltIslamic and dateDestroyedIslamic are manually entered and should be
- *   verified using Islamic calendar conversion tools before data entry
- * - These dates are stored as formatted strings for display purposes
- * - All filtering logic uses Gregorian dates for consistency
  */
 export interface Site {
   id: string;
@@ -46,7 +40,6 @@ export interface Site {
   nameArabic?: string;
   type: string; // Now accepts any string - use SITE_TYPE_REGISTRY for valid types
   yearBuilt: string;
-  yearBuiltIslamic?: string; // Manually verified Islamic calendar date
   coordinates: [number, number]; // [latitude, longitude] - Leaflet format
 
   /**
@@ -67,7 +60,6 @@ export interface Site {
    */
   dateDestroyed?: string;
 
-  dateDestroyedIslamic?: string; // Manually verified Islamic calendar date
   lastUpdated: string; // ISO date string - tracks when WE last modified this data row
 
   /**
@@ -94,9 +86,6 @@ export interface Site {
   description: string;
   historicalSignificance: string;
   culturalValue: string;
-  verifiedBy: string[];
-  /** A human manually reviewed every field on this site */
-  verified?: boolean;
   images?: {
     before?: ImageWithAttribution;
     after?: ImageWithAttribution;
@@ -107,10 +96,6 @@ export interface Site {
   // Timeline animation enhancements (Phase 2+)
   unescoListed?: boolean;
   artifactCount?: number;
-  isUnique?: boolean; // Only one of its kind in Gaza
-  religiousSignificance?: boolean;
-  communityGatheringPlace?: boolean;
-  historicalEvents?: string[];
 
   // Metadata for grouped collections
   metadata?: {

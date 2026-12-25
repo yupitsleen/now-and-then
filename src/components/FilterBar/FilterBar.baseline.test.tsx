@@ -5,7 +5,6 @@ import { userEvent } from "@testing-library/user-event";
 import { FilterBar } from "./FilterBar";
 import { ThemeProvider } from "../../contexts/ThemeContext";
 import { LocaleProvider } from "../../contexts/LocaleContext";
-import { CalendarProvider } from "../../contexts/CalendarContext";
 import { SITE_TYPES } from "../../constants/filters";
 import { createEmptyFilterState } from "../../types/filters";
 import type { Site } from "../../types";
@@ -30,7 +29,7 @@ import type { Site } from "../../types";
 const Wrapper = ({ children }: { children: React.ReactNode }) => (
   <LocaleProvider>
     <ThemeProvider>
-      <CalendarProvider>{children}</CalendarProvider>
+      {children}
     </ThemeProvider>
   </LocaleProvider>
 );
@@ -48,7 +47,6 @@ function makeSite(overrides: Partial<Site>): Site {
     description: "d",
     historicalSignificance: "h",
     culturalValue: "c",
-    verifiedBy: [],
     sources: [],
     ...overrides,
   };

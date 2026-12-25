@@ -32,9 +32,6 @@ jobs:
         run: npm run lint
 
       - name: Run unit tests (Vitest only)
-        env:
-          # Use mock backend in CI unit tests to avoid requiring Supabase credentials
-          TEST_BACKEND: mock
         run: npx vitest --run
 
       - name: Run mobile smoke test
@@ -42,7 +39,7 @@ jobs:
           # Only run the mobile smoke test if the App.mobile.test file exists in the repo
           if git ls-files -- 'src/**/App.mobile.test.*' | grep -q .; then
             echo "Found mobile smoke test; running it..."
-            TEST_BACKEND=mock npx vitest --run src/**/App.mobile.test.*
+            npx vitest --run src/**/App.mobile.test.*
           else
             echo "Skipping mobile smoke test: no matching file found."
           fi
@@ -138,8 +135,6 @@ jobs:
         run: npm run e2e
         env:
           CI: true
-          VITE_USE_MOCK_API: true
-          VITE_USE_LOCAL_BACKEND: false
 
       - name: Upload Playwright report
         uses: actions/upload-artifact@v4

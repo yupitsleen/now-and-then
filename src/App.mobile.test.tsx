@@ -33,7 +33,7 @@ describe('App - Mobile View', () => {
     expect(mobileLayout).toBeDefined();
   });
 
-  it('does not render HeritageMap on mobile', () => {
+  it('does not render a map on mobile', () => {
     const { container } = render(<App />);
     // Map should not be rendered on mobile (it uses Leaflet which would throw errors if rendered)
     // Check that the leaflet-container class (from Leaflet map) is not present

@@ -29,11 +29,10 @@ drop the claim or tell the user which facts rest on an excerpt.
 | `coordinatesApproximate` | `true` when no source gives the building, or the sources and imagery disagree. Never move a pin to rubble that no source identifies. |
 | `status` | `destroyed`, `heavily-damaged`, `damaged`, `abandoned`. Follow descriptions of the damage, not headlines: "destroyed" is often used for a building still standing. |
 | `dateDestroyed` | `YYYY-MM-DD`, or `YYYY-MM` when sources give only the month. Never invent a day. |
-| `dateDestroyedIslamic` | Only with a full date, as `"7 Ramadan 1446 AH"`. A test checks the conversion. |
 | `yearBuilt` | The present building. When sources disagree, pick one and name the other in a code comment. |
 | `nameArabic` | Only for places where Arabic is used, copied from a source. |
 | `description` | Attribute disputed claims, death tolls and blame, and include the accused party's response. Say if it was rebuilt. |
-| `sources` | Two or more, at least one not Wikipedia. `verifiedBy` names organizations that reported it first-hand. |
+| `sources` | Two or more, at least one not Wikipedia. |
 
 Put a short comment on any value where you had to choose between sources.
 
@@ -45,7 +44,7 @@ The id is the URL segment: lowercase, hyphenated (`west-bank`).
 |---|---|
 | `src/data/<name>Sites.ts` | New `Site[]`; copy the shape of `lebanonSites.ts` |
 | `src/data/locationSites.ts` | Import and entry |
-| `src/config/locations.ts` | Name in en/ar/it, maps, `defaultDates` (null bounds unless sites outside a window should start hidden), colors |
+| `src/config/locations.ts` | Name, maps, `defaultDates` (null bounds unless sites outside a window should start hidden), colors |
 | `src/components/Icons/FlagIcon.tsx` | SVG flag in a 60x30 box; reuse a shared one if the flag is the same |
 | `scripts/check-links.mjs` | Import and add to `sites` |
 | `.github/workflows/deploy.yml` | Add to `mkdir` and add a `cp` line. **Nothing fails if you forget; the page just 404s in production.** |

@@ -17,7 +17,6 @@ describe("useDefaultDateRange", () => {
       historicalSignificance: "High",
       culturalValue: "High",
       sources: [],
-      verifiedBy: [],
     },
     {
       id: "2",
@@ -31,7 +30,6 @@ describe("useDefaultDateRange", () => {
       historicalSignificance: "High",
       culturalValue: "High",
       sources: [],
-      verifiedBy: [],
     },
   ];
 

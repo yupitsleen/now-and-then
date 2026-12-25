@@ -37,8 +37,8 @@ interface JSONExport {
 export const exportJSON: ExportFunction = (sites: Site[]): string => {
   const jsonExport: JSONExport = {
     metadata: {
-      title: `${LOCATION.name.en} Heritage Sites`,
-      description: `Cultural heritage sites damaged or destroyed in ${LOCATION.name.en}`,
+      title: `${LOCATION.name} Heritage Sites`,
+      description: `Cultural heritage sites damaged or destroyed in ${LOCATION.name}`,
       generated: new Date().toISOString(),
       source: `Now & Then (https://yupitsleen.github.io/now-and-then/${LOCATION_ID}/)`,
       license: "Educational Fair Use - Attribution Required",

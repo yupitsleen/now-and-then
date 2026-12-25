@@ -10,15 +10,12 @@ const mockSites: Site[] = [
     nameArabic: "مسجد الاختبار",
     type: "mosque",
     yearBuilt: "1200 CE",
-    yearBuiltIslamic: "597 AH",
     coordinates: [31.5, 34.4],
     status: "destroyed",
     dateDestroyed: "2023-12-07",
-    dateDestroyedIslamic: "22 Jumada al-Awwal 1445",
     description: "Historic mosque",
     historicalSignificance: "Important religious site",
     culturalValue: "Significant cultural heritage",
-    verifiedBy: ["UNESCO", "Heritage for Peace"],
     images: { before: { url: "/test.jpg", credit: "Test" } },
     sources: [],
   },
@@ -34,7 +31,6 @@ const mockSites: Site[] = [
     description: "Byzantine church",
     historicalSignificance: "Early Christian architecture",
     culturalValue: "Archaeological importance",
-    verifiedBy: ["Forensic Architecture"],
     images: { before: { url: "/test2.jpg", credit: "Test" } },
     sources: [],
   },
@@ -98,10 +94,6 @@ describe("exportCSV", () => {
     expect(csv).toContain("31.6, 34.5");
   });
 
-  it("joins verifiedBy array with semicolons", () => {
-    const csv = exportCSV(mockSites);
-    expect(csv).toContain("UNESCO; Heritage for Peace");
-  });
 });
 
 describe("exportCSVWithOptions", () => {
@@ -169,12 +161,9 @@ describe("exportCSVWithOptions", () => {
         "type",
         "status",
         "yearBuilt",
-        "yearBuiltIslamic",
         "dateDestroyed",
-        "dateDestroyedIslamic",
         "description",
         "coordinates",
-        "verifiedBy",
         "historicalSignificance",
         "culturalValue",
       ],
@@ -193,17 +182,15 @@ describe("exportCSVWithOptions", () => {
     const siteWithNulls: Site = {
       ...mockSites[0],
       nameArabic: undefined,
-      yearBuiltIslamic: undefined,
-      dateDestroyedIslamic: undefined,
     };
 
     const csv = exportCSVWithOptions([siteWithNulls], {
-      columns: ["name", "nameArabic", "yearBuiltIslamic"],
+      columns: ["name", "nameArabic"],
     });
 
     const lines = csv.split("\n");
     // Empty fields should be empty strings
-    expect(lines[1]).toBe("Test Mosque,,");
+    expect(lines[1]).toBe("Test Mosque,");
   });
 
   it("uses default columns when no columns specified", () => {
@@ -316,19 +303,16 @@ describe("Column Customization Integration", () => {
         "type",
         "status",
         "yearBuilt",
-        "yearBuiltIslamic",
         "dateDestroyed",
-        "dateDestroyedIslamic",
         "description",
         "coordinates",
-        "verifiedBy",
         "historicalSignificance",
         "culturalValue",
       ],
     });
 
     const lines = csv.split("\n");
-    // Check headers - all 13 columns should be present
+    // Check headers - all columns should be present
     const headerLine = lines[0];
     expect(headerLine).toContain("Name");
     expect(headerLine).toContain("Coordinates");
@@ -340,13 +324,12 @@ describe("Column Customization Integration", () => {
 
   it("exports data correctly for each column type", () => {
     const csv = exportCSVWithOptions([mockSites[0]], {
-      columns: ["name", "coordinates", "verifiedBy"],
+      columns: ["name", "coordinates"],
     });
 
     const lines = csv.split("\n");
     expect(lines[1]).toContain("Test Mosque");
     expect(lines[1]).toContain("31.5, 34.4");
-    expect(lines[1]).toContain("UNESCO; Heritage for Peace");
   });
 });
 
@@ -536,7 +519,6 @@ describe("Data Integrity Tests (Task 1.1)", () => {
     expect(headerLine).toContain("Year Built");
     expect(headerLine).toContain("Destruction Date");
     expect(headerLine).toContain("Coordinates");
-    expect(headerLine).toContain("Verified By");
 
     // Verify we have multiple columns
     const headers = headerLine.split(",");
@@ -560,12 +542,9 @@ describe("Data Integrity Tests (Task 1.1)", () => {
       "type",
       "status",
       "yearBuilt",
-      "yearBuiltIslamic",
       "dateDestroyed",
-      "dateDestroyedIslamic",
       "description",
       "coordinates",
-      "verifiedBy",
       "historicalSignificance",
       "culturalValue",
     ] as const;
@@ -580,12 +559,9 @@ describe("Data Integrity Tests (Task 1.1)", () => {
     expect(csv).toContain("mosque");
     expect(csv).toContain("destroyed");
     expect(csv).toContain("1200 CE");
-    expect(csv).toContain("597 AH");
     expect(csv).toContain("2023-12-07");
-    expect(csv).toContain("22 Jumada al-Awwal 1445");
     expect(csv).toContain("Historic mosque");
     expect(csv).toContain("31.5, 34.4");
-    expect(csv).toContain("UNESCO; Heritage for Peace");
     expect(csv).toContain("Important religious site");
     expect(csv).toContain("Significant cultural heritage");
   });

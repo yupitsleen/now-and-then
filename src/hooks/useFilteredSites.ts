@@ -6,7 +6,7 @@ import {
   filterSitesByCreationYear,
   filterSitesBySearch,
 } from "../utils/siteFilters";
-import type { FilterState } from "./useAppState";
+import type { FilterState } from "../types/filters";
 
 /**
  * Hook to filter sites based on filter criteria

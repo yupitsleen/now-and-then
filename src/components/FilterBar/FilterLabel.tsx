@@ -20,7 +20,7 @@ interface FilterLabelProps {
  * ```tsx
  * <FilterLabel
  *   label="Date Range"
- *   tooltip="Date filters use Gregorian calendar only"
+ *   tooltip="Matches any event in the range"
  * />
  * ```
  */

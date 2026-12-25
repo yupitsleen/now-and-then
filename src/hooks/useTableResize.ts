@@ -96,17 +96,11 @@ export function useTableResize(
     if (tableWidth >= TABLE_CONFIG.COLUMN_BREAKPOINTS.dateDestroyed) {
       columns.push("dateDestroyed");
     }
-    if (tableWidth >= TABLE_CONFIG.COLUMN_BREAKPOINTS.dateDestroyedIslamic) {
-      columns.push("dateDestroyedIslamic");
-    }
     if (tableWidth >= TABLE_CONFIG.COLUMN_BREAKPOINTS.sourceAssessmentDate) {
       columns.push("sourceAssessmentDate");
     }
     if (tableWidth >= TABLE_CONFIG.COLUMN_BREAKPOINTS.yearBuilt) {
       columns.push("yearBuilt");
-    }
-    if (tableWidth >= TABLE_CONFIG.COLUMN_BREAKPOINTS.yearBuiltIslamic) {
-      columns.push("yearBuiltIslamic");
     }
 
     return columns;

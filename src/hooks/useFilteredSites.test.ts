@@ -9,7 +9,7 @@ import { describe, it, expect, beforeEach, vi } from 'vitest';
 import { renderHook } from '@testing-library/react';
 import { useFilteredSites } from './useFilteredSites';
 import type { Site } from '../types';
-import type { FilterState } from './useAppState';
+import type { FilterState } from '../types/filters';
 
 // Mock the filter utilities
 vi.mock('../utils/siteFilters', () => ({
@@ -36,7 +36,6 @@ describe('useFilteredSites', () => {
     description: 'Test description',
     historicalSignificance: 'Test significance',
     culturalValue: 'Test value',
-    verifiedBy: ['UNESCO'],
     sources: [],
     ...overrides,
   });
