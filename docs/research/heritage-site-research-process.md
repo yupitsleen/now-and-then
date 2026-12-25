@@ -1,6 +1,6 @@
 # Heritage Site Research Process
 
-This document describes the methodology for researching and adding new Palestinian cultural heritage sites to `src/data/mockSites.ts`. Follow this process exactly to maintain data quality and avoid duplicates.
+This document describes the methodology for researching and adding new Palestinian cultural heritage sites. A site is a place (`src/data/mockSites.ts`); what happened to it is an event (`src/data/events.ts`). The `add-location` skill (`.claude/skills/add-location/SKILL.md`) has the rules for each field. Follow this process exactly to maintain data quality and avoid duplicates.
 
 ---
 
@@ -17,17 +17,19 @@ Also check the current count and year distribution:
 ```bash
 npx tsx -e "
 import { mockSites } from './src/data/mockSites.ts';
+import { events } from './src/data/events.ts';
 console.log('Total:', mockSites.length);
+const ids = new Set(mockSites.flatMap(s => s.eventIds));
 const byYear = {};
-mockSites.filter(s => s.dateDestroyed || s.sourceAssessmentDate).forEach(s => {
-  const y = (s.dateDestroyed || s.sourceAssessmentDate).substring(0,4);
+events.filter(e => ids.has(e.id)).forEach(e => {
+  const y = e.date.substring(0,4);
   byYear[y] = (byYear[y]||0)+1;
 });
-console.log('By year:', JSON.stringify(Object.fromEntries(Object.entries(byYear).sort())));
+console.log('Events by year:', JSON.stringify(byYear));
 "
 ```
 
-Note the most recent `dateDestroyed` value — that's the current coverage cutoff.
+Note the most recent event `date` — that's the current coverage cutoff.
 
 ---
 
@@ -150,26 +152,22 @@ Common deduplication traps:
 
 ### Data format
 
-All entries follow this TypeScript structure in `src/data/mockSites.ts`:
+The site goes in `src/data/mockSites.ts`, and its id in Gaza's `siteIds` in `src/data/siteGroups.ts`:
 
 ```typescript
 {
   id: "kebab-case-unique-id",
   name: "English Name",
   nameArabic: "الاسم بالعربية",
-  type: "mosque" | "church" | "archaeological" | "museum" | "historic-building" | "monument" | "cemetery" | "archive",
+  type: "mosque",                      // see src/types/siteTypes.ts
   yearBuilt: "year or description string",
-  yearBuiltIslamic: "NNN AH",          // optional
   coordinates: [lat, lng],             // [number, number]
-  status: "destroyed" | "heavily-damaged" | "damaged",
-  dateDestroyed: "YYYY-MM-DD",         // omit if unknown
-  dateDestroyedIslamic: "DD Month YYYY AH",  // optional
-  sourceAssessmentDate: "YYYY-MM-DD",  // fallback date for unknown-date sites
+  coordinatesApproximate: true,        // only when no source gives the building
+  eventIds: ["kebab-case-unique-id-destroyed"],  // [] when nothing is recorded
   lastUpdated: "YYYY-MM-DD",
   description: "...",
   historicalSignificance: "...",
   culturalValue: "...",
-  verifiedBy: ["Organization1", "Organization2"],
   sources: [
     {
       organization: "Org Name",
@@ -182,22 +180,25 @@ All entries follow this TypeScript structure in `src/data/mockSites.ts`:
 }
 ```
 
+What happened goes in `src/data/events.ts`. Several sites can list the same event:
+
+```typescript
+{
+  id: "kebab-case-unique-id-destroyed",
+  name: "Destruction of English Name",
+  date: "YYYY-MM-DD",
+  status: "destroyed" | "heavily-damaged" | "damaged" | "abandoned",  // optional
+}
+```
+
 ### Coordinate precision
 - Confirmed street address: use lat/lng derived from Maps, precise to 4 decimal places
 - Confirmed neighborhood: use neighborhood centroid, note `// Neighborhood name, City` in comment
 - Approximate (city only): use city centroid, note `// [City] (approximate — neighborhood unconfirmed)` in comment
 
 ### Date handling
-- If exact date known: use `dateDestroyed: "YYYY-MM-DD"`
-- If only month/year known: use first of month `"YYYY-MM-01"` with a note in the description
-- If only year known or date is assessment date: omit `dateDestroyed`, use `sourceAssessmentDate`
-- Sites with only `sourceAssessmentDate` are treated as "unknown date" and hidden by the `showUnknownDates` toggle in the UI
-
-### Update the site count comment
-At the end of the file, update:
-```typescript
-  // NEW SITES END - Total: N sites
-```
+- Write only what the sources give: `"YYYY-MM-DD"`, `"YYYY-MM"` or `"YYYY"`. Never fill in a day or month.
+- An event always needs a date. With no date at all, leave the event out and add the site with `eventIds: []`.
 
 ---
 
@@ -214,7 +215,7 @@ npx tsx -e "import { mockSites } from './src/data/mockSites.ts'; console.log('To
 npm test
 ```
 
-All 20 validation tests must pass before committing.
+All validation tests must pass before committing.
 
 ---
 
@@ -222,7 +223,7 @@ All 20 validation tests must pass before committing.
 
 Research often surfaces better information about sites already in the database:
 - More precise GPS coordinates
-- Confirmed destruction dates (vs. sourceAssessmentDate fallback)
+- More precise event dates
 - Additional verified sources
 - Updated status (damaged → destroyed)
 - Expanded descriptions
@@ -262,5 +263,5 @@ Palestine, Al Jazeera, Anadolu Agency, and Literary Hub.
 
 ---
 
-*Last updated: 2026-05-18*
+*Last updated: 2026-12-25*
 *Methodology developed across research sessions adding sites 71–102.*

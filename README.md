@@ -63,4 +63,4 @@ Built on documentation by UNESCO, Forensic Architecture, Heritage for Peace, Pal
 
 **Special Thanks:**
 - Anthropic's Claude for research assistance and code review
-- Open source community for critical tools (React, Leaflet, D3.js, PostgreSQL)
+- Open source community for critical tools (React, Leaflet, D3.js)
