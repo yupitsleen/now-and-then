@@ -12,69 +12,16 @@ function renderWithTheme(component: React.ReactElement) {
 }
 
 describe("TimelineHelpModal", () => {
-  describe("Smoke Tests", () => {
-    it("renders without crashing", () => {
-      renderWithTheme(<TimelineHelpModal />);
-      expect(screen.getByText("How to Use Satellite Timeline")).toBeInTheDocument();
-    });
+  it("covers each part of the page", () => {
+    renderWithTheme(<TimelineHelpModal />);
+    for (const name of ["Maps", "Imagery line", "Sites list", "Events timeline", "Settings"]) {
+      expect(screen.getByRole("heading", { level: 3, name })).toBeInTheDocument();
+    }
   });
 
-  describe("Content Tests", () => {
-    it("renders all section headings", () => {
-      renderWithTheme(<TimelineHelpModal />);
-
-      expect(screen.getByText("Overview")).toBeInTheDocument();
-      expect(screen.getByText("Satellite Map")).toBeInTheDocument();
-      expect(screen.getByText("Imagery Line")).toBeInTheDocument();
-      expect(screen.getByText("Comparison Mode")).toBeInTheDocument();
-      expect(screen.getByText("Navigation Controls")).toBeInTheDocument();
-      expect(screen.getByText("Site Timeline (Bottom)")).toBeInTheDocument();
-      expect(screen.getByText("Tips")).toBeInTheDocument();
-    });
-
-    it("renders overview description", () => {
-      renderWithTheme(<TimelineHelpModal />);
-      expect(
-        screen.getByText(/The Satellite Timeline provides access to historical satellite imagery/i)
-      ).toBeInTheDocument();
-    });
-
-    it("renders satellite map instructions", () => {
-      renderWithTheme(<TimelineHelpModal />);
-      expect(screen.getByText(/Full-screen satellite view showing the entire region/i)).toBeInTheDocument();
-    });
-
-    it("renders wayback timeline slider instructions", () => {
-      renderWithTheme(<TimelineHelpModal />);
-      expect(screen.getByText(/Colored Dots:/i)).toBeInTheDocument();
-      expect(screen.getByText(/Gray Lines:/i)).toBeInTheDocument();
-    });
-
-    it("renders comparison mode instructions", () => {
-      renderWithTheme(<TimelineHelpModal />);
-      expect(screen.getByText(/Turn on Comparison Mode in Settings/i)).toBeInTheDocument();
-      expect(screen.getByText(/Green Dot:/i)).toBeInTheDocument();
-    });
-
-    it("renders navigation controls instructions", () => {
-      renderWithTheme(<TimelineHelpModal />);
-      expect(screen.getByText(/Reset:/i)).toBeInTheDocument();
-      expect(screen.getByText(/Previous \(⏮\):/i)).toBeInTheDocument();
-      expect(screen.getByText(/Play\/Pause \(▶\/⏸\):/i)).toBeInTheDocument();
-      expect(screen.getByText(/Next \(⏭\):/i)).toBeInTheDocument();
-    });
-
-    it("renders site timeline instructions", () => {
-      renderWithTheme(<TimelineHelpModal />);
-      expect(screen.getByText(/Shows the events at every site/i)).toBeInTheDocument();
-      expect(screen.getByText(/Sync map on dot click/i)).toBeInTheDocument();
-    });
-
-    it("renders tips section", () => {
-      renderWithTheme(<TimelineHelpModal />);
-      expect(screen.getByText(/Compare satellite imagery before and after an event/i)).toBeInTheDocument();
-      expect(screen.getByText(/Watch seasonal changes in the landscape/i)).toBeInTheDocument();
-    });
+  it("doesn't describe controls the page no longer has", () => {
+    const { container } = renderWithTheme(<TimelineHelpModal />);
+    expect(container).not.toHaveTextContent(/footer|statistics|donation|play\/pause|year marker/i);
   });
 
   describe("Accessibility Tests", () => {
@@ -82,12 +29,12 @@ describe("TimelineHelpModal", () => {
       renderWithTheme(<TimelineHelpModal />);
 
       // Check for h2 heading
-      const mainHeading = screen.getByRole("heading", { level: 2, name: /How to Use Satellite Timeline/i });
+      const mainHeading = screen.getByRole("heading", { level: 2, name: /How to use this page/i });
       expect(mainHeading).toBeInTheDocument();
 
       // Check for h3 subheadings
       const subheadings = screen.getAllByRole("heading", { level: 3 });
-      expect(subheadings.length).toBeGreaterThan(5);
+      expect(subheadings.length).toBe(5);
     });
 
     it("uses unordered lists for bullet points", () => {
@@ -95,7 +42,7 @@ describe("TimelineHelpModal", () => {
 
       // Check for multiple lists
       const lists = container.querySelectorAll("ul");
-      expect(lists.length).toBeGreaterThan(5);
+      expect(lists.length).toBe(5);
     });
   });
 });
