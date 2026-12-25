@@ -39,12 +39,12 @@ export const STATUS_REGISTRY: Record<string, StatusConfig> = {
   },
   "abandoned": {
     id: "abandoned",
-    markerColor: "gray",
+    markerColor: "grey",
     description: "No longer in use or maintained, but structurally intact"
   },
   "unknown": {
     id: "unknown",
-    markerColor: "lightgray",
+    markerColor: "grey",
     description: "Status cannot be verified or is uncertain"
   },
   "unharmed": {
@@ -78,8 +78,8 @@ export function getStatusConfig(statusId: string): StatusConfig {
 /**
  * Get marker color for a status
  */
-export function getMarkerColor(statusId: string): string {
-  return getStatusConfig(statusId).markerColor;
+export function getMarkerColor(statusId?: string): string {
+  return getStatusConfig(statusId ?? "unknown").markerColor;
 }
 
 // ============================================================================

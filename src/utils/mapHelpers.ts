@@ -11,7 +11,7 @@ import {
  * Now uses STATUS_REGISTRY for extensibility
  * Colors match leaflet-color-markers library
  */
-export const getMarkerColor = (status: string): string => {
+export const getMarkerColor = (status?: string): string => {
   return getMarkerColorFromRegistry(status);
 };
 
@@ -19,7 +19,7 @@ export const getMarkerColor = (status: string): string => {
  * Create a Leaflet marker icon based on status and highlight state
  */
 export const createMarkerIcon = (
-  status: string,
+  status: string | undefined,
   isHighlighted: boolean
 ): Icon => {
   const color = getMarkerColor(status);

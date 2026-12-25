@@ -1,8 +1,9 @@
 import type { SiteWithEvents } from "../../types";
 import { StatusBadge } from "../StatusBadge";
+import { latestEvent } from "../../utils/events";
 import { useThemeClasses } from "../../hooks/useThemeClasses";
 import { useLocale, useTranslation } from "../../contexts/LocaleContext";
-import { translateSiteType, getEffectiveDestructionDate } from "../../utils/format";
+import { formatDateStandard, translateSiteType } from "../../utils/format";
 
 interface SitePopupProps {
   site: SiteWithEvents;
@@ -21,8 +22,7 @@ export function SitePopup({ site, onViewMore }: SitePopupProps) {
   const translate = useTranslation();
   const isRTL = localeConfig.direction === "rtl";
 
-  // Get effective destruction date (with fallback to sourceAssessmentDate)
-  const effectiveDestructionDate = getEffectiveDestructionDate(site);
+  const event = latestEvent(site);
 
   // Translate site type
   const siteTypeLabel = translateSiteType(translate, site.type);
@@ -32,8 +32,7 @@ export function SitePopup({ site, onViewMore }: SitePopupProps) {
       className={`p-1.5 max-h-[250px] overflow-y-auto ${t.bg.primary} ${t.text.heading}`}
       dir={localeConfig.direction}
     >
-      {/* Status Badge */}
-      <StatusBadge status={site.status} className="text-[10px] px-1.5 py-0.5 rounded mb-1" />
+      {event && <StatusBadge event={event} className="text-[10px] px-1.5 py-0.5 rounded mb-1" />}
 
       {/* Site Info */}
       <h3 className={`text-sm font-bold mb-0.5 leading-tight ${t.text.heading}`}>{site.name}</h3>
@@ -52,10 +51,10 @@ export function SitePopup({ site, onViewMore }: SitePopupProps) {
           <span className="font-semibold">{translate("filters.yearBuilt")}: </span>
           {site.yearBuilt}
         </p>
-        {effectiveDestructionDate && (
+        {event && (
           <p className="leading-tight">
-            <span className="font-semibold">{translate("table.dateDestroyed")}: </span>
-            {effectiveDestructionDate}
+            <span className="font-semibold">{translate("table.eventDate")}: </span>
+            {formatDateStandard(event.date, localeConfig.bcp47)}
           </p>
         )}
       </div>

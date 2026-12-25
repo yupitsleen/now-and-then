@@ -58,7 +58,7 @@ describe("TimelineScrubber", () => {
   // Smoke test
   it("renders without crashing", () => {
     const { container } = renderWithTheme(
-      <AnimationProvider>
+      <AnimationProvider sites={mockSites}>
         <TimelineScrubber sites={mockSites} />
       </AnimationProvider>
     );
@@ -69,7 +69,7 @@ describe("TimelineScrubber", () => {
   // Play/Pause functionality
   it("toggles between play and pause states", () => {
     const { container } = renderWithTheme(
-      <AnimationProvider>
+      <AnimationProvider sites={mockSites}>
         <TimelineScrubber sites={mockSites} />
       </AnimationProvider>
     );
@@ -80,7 +80,7 @@ describe("TimelineScrubber", () => {
   // Reset functionality
   it("resets timeline to start date when reset button is clicked", () => {
     const { container } = renderWithTheme(
-      <AnimationProvider>
+      <AnimationProvider sites={mockSites}>
         <TimelineScrubber sites={mockSites} />
       </AnimationProvider>
     );
@@ -91,7 +91,7 @@ describe("TimelineScrubber", () => {
   // Speed control
   it("changes animation speed when speed dropdown is changed", () => {
     const { container } = renderWithTheme(
-      <AnimationProvider>
+      <AnimationProvider sites={mockSites}>
         <TimelineScrubber sites={mockSites} />
       </AnimationProvider>
     );
@@ -102,7 +102,7 @@ describe("TimelineScrubber", () => {
   // Keyboard controls - Space
   it("pauses timeline when space key is pressed while playing", () => {
     const { container } = renderWithTheme(
-      <AnimationProvider>
+      <AnimationProvider sites={mockSites}>
         <TimelineScrubber sites={mockSites} />
       </AnimationProvider>
     );
@@ -113,7 +113,7 @@ describe("TimelineScrubber", () => {
   // Keyboard controls - Home/End
   it("jumps to start when Home key is pressed", () => {
     const { container } = renderWithTheme(
-      <AnimationProvider>
+      <AnimationProvider sites={mockSites}>
         <TimelineScrubber sites={mockSites} />
       </AnimationProvider>
     );
@@ -124,7 +124,7 @@ describe("TimelineScrubber", () => {
   // Event markers
   it("displays event markers for destruction dates", () => {
     const { container } = renderWithTheme(
-      <AnimationProvider>
+      <AnimationProvider sites={mockSites}>
         <TimelineScrubber sites={mockSites} />
       </AnimationProvider>
     );
@@ -137,7 +137,7 @@ describe("TimelineScrubber", () => {
   // Accessibility - ARIA labels
   it("has proper ARIA labels for accessibility", () => {
     const { container } = renderWithTheme(
-      <AnimationProvider>
+      <AnimationProvider sites={mockSites}>
         <TimelineScrubber sites={mockSites} />
       </AnimationProvider>
     );
@@ -148,7 +148,7 @@ describe("TimelineScrubber", () => {
   // Edge case - empty sites array
   it("handles empty sites array without crashing", () => {
     const { container } = renderWithTheme(
-      <AnimationProvider>
+      <AnimationProvider sites={mockSites}>
         <TimelineScrubber sites={[]} />
       </AnimationProvider>
     );
@@ -176,7 +176,7 @@ describe("TimelineScrubber", () => {
     ];
 
     const { container } = renderWithTheme(
-      <AnimationProvider>
+      <AnimationProvider sites={mockSites}>
         <TimelineScrubber sites={sitesWithoutDates} />
       </AnimationProvider>
     );
@@ -187,7 +187,7 @@ describe("TimelineScrubber", () => {
   // Visual elements
   it("displays current date", () => {
     const { container } = renderWithTheme(
-      <AnimationProvider>
+      <AnimationProvider sites={mockSites}>
         <TimelineScrubber sites={mockSites} />
       </AnimationProvider>
     );
@@ -198,7 +198,7 @@ describe("TimelineScrubber", () => {
   // Keyboard shortcuts hint
   it("displays keyboard shortcuts hint", () => {
     const { container } = renderWithTheme(
-      <AnimationProvider>
+      <AnimationProvider sites={mockSites}>
         <TimelineScrubber sites={mockSites} />
       </AnimationProvider>
     );
@@ -211,7 +211,7 @@ describe("TimelineScrubber", () => {
   describe("Scrubber Tooltip", () => {
     it("renders floating date tooltip for scrubber", () => {
       const { container } = renderWithTheme(
-        <AnimationProvider>
+        <AnimationProvider sites={mockSites}>
           <TimelineScrubber sites={mockSites} />
         </AnimationProvider>
       );
@@ -227,7 +227,7 @@ describe("TimelineScrubber", () => {
 
     it("positions tooltip below timeline to avoid covering controls", () => {
       const { container } = renderWithTheme(
-        <AnimationProvider>
+        <AnimationProvider sites={mockSites}>
           <TimelineScrubber sites={mockSites} />
         </AnimationProvider>
       );
@@ -240,7 +240,7 @@ describe("TimelineScrubber", () => {
 
     it("uses high z-index for tooltip to appear above other elements", () => {
       const { container } = renderWithTheme(
-        <AnimationProvider>
+        <AnimationProvider sites={mockSites}>
           <TimelineScrubber sites={mockSites} />
         </AnimationProvider>
       );
@@ -254,7 +254,7 @@ describe("TimelineScrubber", () => {
   describe("Zoom to Site Toggle", () => {
     it("renders Zoom to Site toggle button", () => {
       const { getByText } = renderWithTheme(
-        <AnimationProvider>
+        <AnimationProvider sites={mockSites}>
           <TimelineScrubber sites={mockSites} />
         </AnimationProvider>
       );
@@ -266,7 +266,7 @@ describe("TimelineScrubber", () => {
 
     it("has proper ARIA label for Zoom to Site button", () => {
       const { container } = renderWithTheme(
-        <AnimationProvider>
+        <AnimationProvider sites={mockSites}>
           <TimelineScrubber sites={mockSites} />
         </AnimationProvider>
       );
@@ -278,7 +278,7 @@ describe("TimelineScrubber", () => {
 
     it("displays checkmark when Zoom to Site is enabled", () => {
       const { getByText } = renderWithTheme(
-        <AnimationProvider>
+        <AnimationProvider sites={mockSites}>
           <TimelineScrubber sites={mockSites} />
         </AnimationProvider>
       );
@@ -290,7 +290,7 @@ describe("TimelineScrubber", () => {
 
     it("shows descriptive title attribute explaining feature", () => {
       const { container } = renderWithTheme(
-        <AnimationProvider>
+        <AnimationProvider sites={mockSites}>
           <TimelineScrubber sites={mockSites} />
         </AnimationProvider>
       );
@@ -304,7 +304,7 @@ describe("TimelineScrubber", () => {
   describe("Sync Map Version Toggle", () => {
     it("renders Sync map version button in advanced mode", () => {
       renderWithTheme(
-        <AnimationProvider>
+        <AnimationProvider sites={mockSites}>
           <TimelineScrubber
             sites={mockSites}
             advancedMode={{
@@ -322,7 +322,7 @@ describe("TimelineScrubber", () => {
 
     it("does not render Sync map version button in normal mode", () => {
       const { queryByText } = renderWithTheme(
-        <AnimationProvider>
+        <AnimationProvider sites={mockSites}>
           <TimelineScrubber sites={mockSites} />
         </AnimationProvider>
       );
@@ -333,7 +333,7 @@ describe("TimelineScrubber", () => {
 
     it("has proper ARIA label for Sync map version button in advanced mode", () => {
       const { container } = renderWithTheme(
-        <AnimationProvider>
+        <AnimationProvider sites={mockSites}>
           <TimelineScrubber
             sites={mockSites}
             advancedMode={{
@@ -353,7 +353,7 @@ describe("TimelineScrubber", () => {
   describe("SVG Mount Detection", () => {
     it("ensures SVG is mounted before D3 rendering", () => {
       const { container } = renderWithTheme(
-        <AnimationProvider>
+        <AnimationProvider sites={mockSites}>
           <TimelineScrubber sites={mockSites} />
         </AnimationProvider>
       );
@@ -367,7 +367,7 @@ describe("TimelineScrubber", () => {
 
     it("renders SVG with proper accessibility attributes", () => {
       const { container } = renderWithTheme(
-        <AnimationProvider>
+        <AnimationProvider sites={mockSites}>
           <TimelineScrubber sites={mockSites} />
         </AnimationProvider>
       );
@@ -384,7 +384,7 @@ describe("TimelineScrubber", () => {
 
     it("container has overflow-hidden to clip dots outside timeline bounds", () => {
       const { container } = renderWithTheme(
-        <AnimationProvider>
+        <AnimationProvider sites={mockSites}>
           <TimelineScrubber sites={mockSites} />
         </AnimationProvider>
       );
@@ -398,7 +398,7 @@ describe("TimelineScrubber", () => {
   describe("Previous/Next Navigation (Advanced Mode)", () => {
     it("renders Previous and Next buttons in advanced mode", () => {
       const { getByRole } = renderWithTheme(
-        <AnimationProvider>
+        <AnimationProvider sites={mockSites}>
           <TimelineScrubber
             sites={mockSites}
             advancedMode={{
@@ -416,7 +416,7 @@ describe("TimelineScrubber", () => {
 
     it("does not render Previous/Next buttons in normal mode", () => {
       const { queryByRole } = renderWithTheme(
-        <AnimationProvider>
+        <AnimationProvider sites={mockSites}>
           <TimelineScrubber sites={mockSites} />
         </AnimationProvider>
       );
@@ -428,7 +428,7 @@ describe("TimelineScrubber", () => {
 
     it("does not show Previous/Next or current date display in normal mode", () => {
       const { queryByText, queryByRole } = renderWithTheme(
-        <AnimationProvider>
+        <AnimationProvider sites={mockSites}>
           <TimelineScrubber sites={mockSites} />
         </AnimationProvider>
       );
@@ -442,7 +442,7 @@ describe("TimelineScrubber", () => {
 
     it("does not show current date display in advanced mode", () => {
       const { queryByText } = renderWithTheme(
-        <AnimationProvider>
+        <AnimationProvider sites={mockSites}>
           <TimelineScrubber
             sites={mockSites}
             advancedMode={{
@@ -459,7 +459,7 @@ describe("TimelineScrubber", () => {
 
     it("has proper ARIA labels for Previous/Next buttons", () => {
       const { container } = renderWithTheme(
-        <AnimationProvider>
+        <AnimationProvider sites={mockSites}>
           <TimelineScrubber
             sites={mockSites}
             advancedMode={{
@@ -480,7 +480,7 @@ describe("TimelineScrubber", () => {
 
     it("Previous/Next buttons have descriptive title tooltips", () => {
       const { container } = renderWithTheme(
-        <AnimationProvider>
+        <AnimationProvider sites={mockSites}>
           <TimelineScrubber
             sites={mockSites}
             advancedMode={{
@@ -503,7 +503,7 @@ describe("TimelineScrubber", () => {
       const user = userEvent.setup();
       const mockOnSiteHighlight = vi.fn();
       renderWithTheme(
-        <AnimationProvider>
+        <AnimationProvider sites={mockSites}>
           <TimelineScrubber
             sites={mockSites}
             onSiteHighlight={mockOnSiteHighlight}
@@ -548,7 +548,7 @@ describe("TimelineScrubber", () => {
       const user = userEvent.setup();
       const mockOnSiteHighlight = vi.fn();
       renderWithTheme(
-        <AnimationProvider>
+        <AnimationProvider sites={mockSites}>
           <TimelineScrubber
             sites={mockSites}
             onSiteHighlight={mockOnSiteHighlight}
@@ -588,7 +588,7 @@ describe("TimelineScrubber", () => {
       const user = userEvent.setup();
       const mockOnSiteHighlight = vi.fn();
       renderWithTheme(
-        <AnimationProvider>
+        <AnimationProvider sites={mockSites}>
           <TimelineScrubber
             sites={mockSites}
             onSiteHighlight={mockOnSiteHighlight}
@@ -623,7 +623,7 @@ describe("TimelineScrubber", () => {
       };
 
       renderWithTheme(
-        <AnimationProvider>
+        <AnimationProvider sites={mockSites}>
           <TimelineScrubber
             sites={mockSites}
             advancedMode={advancedMode}

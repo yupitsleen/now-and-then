@@ -1,36 +1,16 @@
-import type { SiteWithEvents } from "../types";
+import type { SiteEvent } from "../types";
 import { getStatusColor, cn } from "../styles/theme";
-import { useTranslation } from "../contexts/LocaleContext";
 
 interface StatusBadgeProps {
-  status: SiteWithEvents["status"];
+  event: SiteEvent;
   className?: string;
 }
 
-/**
- * Reusable status badge component showing damage level
- * Used in: SiteCard, HeritageMap popups, and detail panels
- * Now supports i18n for status labels
- */
-export function StatusBadge({ status, className }: StatusBadgeProps) {
-  const t = useTranslation();
-
-  // Map status values to translation keys (kebab-case to camelCase)
-  const statusKeyMap: Record<SiteWithEvents["status"], string> = {
-    destroyed: "siteStatus.destroyed",
-    "heavily-damaged": "siteStatus.heavilyDamaged",
-    damaged: "siteStatus.damaged",
-  };
-
+/** An event's name on its status color. */
+export function StatusBadge({ event, className }: StatusBadgeProps): React.ReactElement {
   return (
-    <div
-      className={cn(
-        getStatusColor(status),
-        "px-4 py-2 text-sm font-semibold text-white",
-        className
-      )}
-    >
-      {t(statusKeyMap[status] as "siteStatus.destroyed" | "siteStatus.heavilyDamaged" | "siteStatus.damaged").toUpperCase()}
+    <div className={cn(getStatusColor(event.status), "px-4 py-2 text-sm font-semibold text-white", className)}>
+      {event.name}
     </div>
   );
 }

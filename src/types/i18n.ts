@@ -117,7 +117,6 @@ export interface Translations {
     type: string;
     status: string;
     yearBuilt: string;
-    dateDestroyed: string;
     viewDetails: string;
     heritageSites: string;
     expandTable: string;
@@ -201,9 +200,9 @@ export interface Translations {
     coordinatesApproximate: string;
     siteType: string;
     yearBuilt: string;
-    status: string;
-    dateDestroyed: string;
-    surveyDate: string;
+    events: string;
+    alsoAt: string;
+    noEvents: string;
     lastUpdated: string;
     description: string;
     whatWasLost: string;

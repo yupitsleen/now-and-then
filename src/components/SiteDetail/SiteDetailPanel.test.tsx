@@ -1,8 +1,14 @@
-import { describe, it, expect } from "vitest";
+import { describe, it, expect, vi } from "vitest";
+import { within } from "@testing-library/react";
 import { renderWithTheme, screen } from "../../test-utils/renderWithTheme";
 import { SiteDetailPanel } from "./SiteDetailPanel";
-import { makeEvent } from "../../test-utils/makeSite";
+import { makeEvent, makeSite } from "../../test-utils/makeSite";
 import type { SiteWithEvents } from "../../types";
+
+vi.mock("../../data/groupSites", () => ({
+  otherSitesWithEvent: (eventId: string) =>
+    eventId === "shared" ? [{ id: "a", name: "Old Harbor" }, { id: "b", name: "Clock Tower" }] : [],
+}));
 
 describe("SiteDetailPanel", () => {
   it("renders without crashing with full site data", () => {
@@ -75,5 +81,40 @@ describe("SiteDetailPanel", () => {
 
     expect(screen.getByText("Minimal Site")).toBeInTheDocument();
     expect(screen.getByText("A minimal site")).toBeInTheDocument();
+  });
+
+  it("lists the events oldest first, with the other sites each one happened at", () => {
+    const site = makeSite({
+      events: [
+        makeEvent({ id: "old", name: "Flood", date: "2004", status: undefined, description: "The river rose." }),
+        makeEvent({
+          id: "shared",
+          name: "Night raid",
+          date: "2023-10",
+          status: "damaged",
+          sources: [{ organization: "UNESCO", type: "official", title: "Raid report", url: "https://example.com/raid" }],
+        }),
+      ],
+    });
+
+    renderWithTheme(<SiteDetailPanel site={site} />);
+
+    const section = screen.getByRole("heading", { name: "Events" }).closest("section")!;
+    const [flood, raid, ...rest] = within(section).getAllByRole("listitem");
+    expect(rest).toEqual([]);
+    expect(flood).toHaveTextContent("Flood");
+    expect(flood).toHaveTextContent("2004");
+    expect(flood).toHaveTextContent("The river rose.");
+    expect(flood).not.toHaveTextContent("Also at");
+    expect(raid).toHaveTextContent("Night raid");
+    expect(raid).toHaveTextContent("October 2023");
+    expect(raid).toHaveTextContent("Moderately Damaged");
+    expect(raid).toHaveTextContent("Also at: Old Harbor, Clock Tower");
+    expect(within(raid).getByRole("link", { name: "Raid report" })).toHaveAttribute("href", "https://example.com/raid");
+  });
+
+  it("says so when a site has no events", () => {
+    renderWithTheme(<SiteDetailPanel site={makeSite()} />);
+    expect(screen.getByText("No events yet")).toBeInTheDocument();
   });
 });

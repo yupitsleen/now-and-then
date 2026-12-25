@@ -68,7 +68,7 @@ export function SiteDetailView({
   stacked = false,
 }: SiteDetailViewProps) {
   // Get animation context for timeline sync and zoom toggle
-  const { currentTimestamp, syncActive, zoomToSiteEnabled: contextZoomToSite, mapMarkersVisible: contextMapMarkers, setZoomToSiteEnabled: contextSetZoomToSite, setMapMarkersVisible: contextSetMapMarkers } = useAnimation();
+  const { currentTimestamp, startDate, syncActive, zoomToSiteEnabled: contextZoomToSite, mapMarkersVisible: contextMapMarkers, setZoomToSiteEnabled: contextSetZoomToSite, setMapMarkersVisible: contextSetMapMarkers } = useAnimation();
   const translate = useTranslation();
   const t = useThemeClasses();
 
@@ -227,7 +227,8 @@ export function SiteDetailView({
                 sites={sites}
                 highlightedSiteId={highlightedSiteId}
                 onSiteClick={onSiteClick}
-                currentTimestamp={currentTimestamp}
+                // The clock starts before every event: until it moves, show how things are now.
+                currentTimestamp={currentTimestamp > startDate ? currentTimestamp : undefined}
               />
             )}
           </>
