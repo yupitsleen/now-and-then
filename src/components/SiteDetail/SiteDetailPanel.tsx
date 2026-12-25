@@ -1,4 +1,4 @@
-import type { Site } from "../../types";
+import type { SiteWithEvents } from "../../types";
 import { StatusBadge } from "../StatusBadge";
 import { formatLabel, translateSiteType, translateStatus } from "../../utils/format";
 import { cn } from "../../styles/theme";
@@ -7,7 +7,7 @@ import { useThemeClasses } from "../../hooks/useThemeClasses";
 import { useTranslation } from "../../contexts/LocaleContext";
 
 interface SiteDetailPanelProps {
-  site: Site;
+  site: SiteWithEvents;
   onViewOnMap?: (siteId: string) => void;
 }
 

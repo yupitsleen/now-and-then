@@ -4,7 +4,7 @@ import { screen } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { TimelineScrubber } from "../components/Timeline/TimelineScrubber";
 import { AnimationProvider } from "../contexts/AnimationContext";
-import type { Site } from "../types";
+import type { SiteWithEvents } from "../types";
 import { TIMELINE_CONFIG } from "../constants/timeline";
 
 // Mock ResizeObserver for jsdom environment
@@ -20,7 +20,7 @@ global.ResizeObserver = class ResizeObserver {
   }
 };
 
-const mockSites: Site[] = [
+const mockSites: SiteWithEvents[] = [
   {
     id: "test-site-1",
     name: "Test Site 1",
@@ -153,7 +153,7 @@ describe("TimelineScrubber", () => {
 
   // Edge case - sites without dateDestroyed
   it("handles sites without destruction dates", () => {
-    const sitesWithoutDates: Site[] = [
+    const sitesWithoutDates: SiteWithEvents[] = [
       {
         id: "test-site-no-date",
         name: "Test Site No Date",

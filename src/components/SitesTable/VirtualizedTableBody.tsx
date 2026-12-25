@@ -7,13 +7,13 @@
 
 import { useRef } from 'react';
 import { useVirtualizer } from '@tanstack/react-virtual';
-import type { Site } from '../../types';
+import type { SiteWithEvents } from '../../types';
 import { SiteTableRow } from './SiteTableRow';
 
 interface VirtualizedTableBodyProps {
-  sites: Site[];
-  onSiteClick?: (site: Site) => void;
-  onSiteTypeClick?: (site: Site) => void;
+  sites: SiteWithEvents[];
+  onSiteClick?: (site: SiteWithEvents) => void;
+  onSiteTypeClick?: (site: SiteWithEvents) => void;
   onSiteHighlight?: (siteId: string | null) => void;
   highlightedSiteId?: string | null;
   variant: 'compact' | 'expanded';

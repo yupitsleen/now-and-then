@@ -1,12 +1,12 @@
 import { renderHook } from "@testing-library/react";
 import { describe, it, expect } from "vitest";
 import { useDefaultFilterRanges } from "./useDefaultFilterRanges";
-import type { Site } from "../types";
+import type { SiteWithEvents } from "../types";
 
 describe("useDefaultFilterRanges", () => {
   describe("Date Range", () => {
     it("returns earliest and latest destruction dates", () => {
-      const sites: Site[] = [
+      const sites: SiteWithEvents[] = [
         {
           id: "1",
           name: "Site 1",
@@ -48,7 +48,7 @@ describe("useDefaultFilterRanges", () => {
     });
 
     it("returns default dates when no sites have destruction dates", () => {
-      const sites: Site[] = [
+      const sites: SiteWithEvents[] = [
         {
           id: "1",
           name: "Site 1",
@@ -84,7 +84,7 @@ describe("useDefaultFilterRanges", () => {
 
   describe("Year Range", () => {
     it("returns earliest and latest creation years (CE)", () => {
-      const sites: Site[] = [
+      const sites: SiteWithEvents[] = [
         {
           id: "1",
           name: "Site 1",
@@ -121,7 +121,7 @@ describe("useDefaultFilterRanges", () => {
     });
 
     it("handles BCE years correctly", () => {
-      const sites: Site[] = [
+      const sites: SiteWithEvents[] = [
         {
           id: "1",
           name: "Ancient Site",
@@ -158,7 +158,7 @@ describe("useDefaultFilterRanges", () => {
     });
 
     it("returns default years when no sites have creation years", () => {
-      const sites: Site[] = [
+      const sites: SiteWithEvents[] = [
         {
           id: "1",
           name: "Site 1",
@@ -185,7 +185,7 @@ describe("useDefaultFilterRanges", () => {
 
   describe("Memoization", () => {
     it("returns stable references when sites don't change", () => {
-      const sites: Site[] = [
+      const sites: SiteWithEvents[] = [
         {
           id: "1",
           name: "Site 1",

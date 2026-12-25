@@ -11,7 +11,7 @@
  */
 
 import { CURRENT_GROUP, CURRENT_GROUP_ID } from "../../data/siteGroups";
-import type { Site } from "../../types";
+import type { SiteWithEvents } from "../../types";
 import type { ExportConfig, ExportFunction } from "../../types/export";
 
 /**
@@ -65,7 +65,7 @@ interface GeoJSONFeatureCollection {
  * IMPORTANT: GeoJSON uses [longitude, latitude] order (opposite of Leaflet)
  * Leaflet uses [lat, lng], GeoJSON uses [lng, lat]
  */
-function siteToGeoJSONFeature(site: Site): GeoJSONFeature {
+function siteToGeoJSONFeature(site: SiteWithEvents): GeoJSONFeature {
   const [lat, lng] = site.coordinates; // Leaflet format: [lat, lng]
 
   return {
@@ -95,7 +95,7 @@ function siteToGeoJSONFeature(site: Site): GeoJSONFeature {
  * @param sites - Array of sites to export
  * @returns GeoJSON string (RFC 7946 compliant)
  */
-export const exportGeoJSON: ExportFunction = (sites: Site[]): string => {
+export const exportGeoJSON: ExportFunction = (sites: SiteWithEvents[]): string => {
   const featureCollection: GeoJSONFeatureCollection = {
     type: "FeatureCollection",
     features: sites.map(siteToGeoJSONFeature),

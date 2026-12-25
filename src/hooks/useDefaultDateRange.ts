@@ -1,5 +1,5 @@
 import { useMemo } from "react";
-import type { Site } from "../types";
+import type { SiteWithEvents } from "../types";
 
 /**
  * Calculates default date range from sites' destruction dates
@@ -13,7 +13,7 @@ import type { Site } from "../types";
  * const { defaultStartDate, defaultEndDate } = useDefaultDateRange(sites);
  * ```
  */
-export function useDefaultDateRange(sites: Site[]) {
+export function useDefaultDateRange(sites: SiteWithEvents[]) {
   return useMemo(() => {
     const destructionDates = sites
       .filter(site => site.dateDestroyed)

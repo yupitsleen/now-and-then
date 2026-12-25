@@ -7,7 +7,7 @@ import { ThemeProvider } from "../../contexts/ThemeContext";
 import { LocaleProvider } from "../../contexts/LocaleContext";
 import { SITE_TYPES } from "../../constants/filters";
 import { createEmptyFilterState } from "../../types/filters";
-import type { Site } from "../../types";
+import type { SiteWithEvents } from "../../types";
 
 /**
  * Baseline (characterization) tests for FilterBar.
@@ -34,7 +34,7 @@ const Wrapper = ({ children }: { children: React.ReactNode }) => (
   </LocaleProvider>
 );
 
-function makeSite(overrides: Partial<Site>): Site {
+function makeSite(overrides: Partial<SiteWithEvents>): SiteWithEvents {
   return {
     id: "1",
     name: "Test Site",

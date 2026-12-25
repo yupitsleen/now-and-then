@@ -20,7 +20,7 @@
  * ```
  */
 
-import type { Site } from "../types";
+import type { SiteWithEvents } from "../types";
 import type {
   ExportConfig,
   ExportFormatId,
@@ -133,7 +133,7 @@ export function isFormatRegistered(formatId: ExportFormatId): boolean {
  * @returns Formatted data string
  * @throws Error if format not found
  */
-export function exportToFormat(sites: Site[], formatId: ExportFormatId): string {
+export function exportToFormat(sites: SiteWithEvents[], formatId: ExportFormatId): string {
   const exporter = getExporter(formatId);
 
   if (!exporter) {

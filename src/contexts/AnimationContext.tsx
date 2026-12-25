@@ -1,5 +1,5 @@
 import { createContext, useContext, useState, useCallback, useEffect, useRef, useMemo, type ReactNode } from "react";
-import type { Site } from "../types";
+import type { SiteWithEvents } from "../types";
 import { ANIMATION_CONFIG, getDefaultSpeed, isValidSpeed } from "../config/animation";
 import { logger } from "../utils/logger";
 import { getEffectiveDestructionDate } from "../utils/format";
@@ -50,7 +50,7 @@ const DEFAULT_TIMELINE_END = new Date(); // Current date
 
 interface AnimationProviderProps {
   children: ReactNode;
-  sites?: Site[];
+  sites?: SiteWithEvents[];
 }
 
 export function AnimationProvider({ children, sites = [] }: AnimationProviderProps) {

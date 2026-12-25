@@ -1,4 +1,4 @@
-import type { Site } from "../types";
+import type { SiteWithEvents } from "../types";
 import { getEffectiveDestructionDate } from "./format";
 
 /**
@@ -6,10 +6,10 @@ import { getEffectiveDestructionDate } from "./format";
  * Returns all sites if no filters are selected
  */
 export const filterSitesByTypeAndStatus = (
-  sites: Site[],
-  selectedTypes: Array<Site["type"]>,
-  selectedStatuses: Array<Site["status"]>
-): Site[] => {
+  sites: SiteWithEvents[],
+  selectedTypes: Array<SiteWithEvents["type"]>,
+  selectedStatuses: Array<SiteWithEvents["status"]>
+): SiteWithEvents[] => {
   return sites.filter((site) => {
     // Type filter (only filter if types are selected)
     if (selectedTypes.length > 0 && !selectedTypes.includes(site.type)) {
@@ -31,10 +31,10 @@ export const filterSitesByTypeAndStatus = (
  * Uses effective destruction date (dateDestroyed or sourceAssessmentDate fallback)
  */
 export const filterSitesByDestructionDate = (
-  sites: Site[],
+  sites: SiteWithEvents[],
   startDate: Date | null,
   endDate: Date | null
-): Site[] => {
+): SiteWithEvents[] => {
   if (!startDate && !endDate) return sites;
 
   return sites.filter((site) => {
@@ -141,10 +141,10 @@ export const parseYearBuilt = (yearBuilt: string): number | null => {
  * Returns all sites if no year range is specified
  */
 export const filterSitesByCreationYear = (
-  sites: Site[],
+  sites: SiteWithEvents[],
   startYear: number | null,
   endYear: number | null
-): Site[] => {
+): SiteWithEvents[] => {
   if (!startYear && !endYear) return sites;
 
   return sites.filter((site) => {
@@ -172,9 +172,9 @@ export const filterSitesByCreationYear = (
  * Returns all sites if search term is empty
  */
 export const filterSitesBySearch = (
-  sites: Site[],
+  sites: SiteWithEvents[],
   searchTerm: string
-): Site[] => {
+): SiteWithEvents[] => {
   if (!searchTerm || searchTerm.trim().length === 0) return sites;
 
   const lowerSearch = searchTerm.toLowerCase().trim();

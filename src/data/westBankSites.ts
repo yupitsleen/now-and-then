@@ -12,9 +12,7 @@ export const westBankSites: Site[] = [
     coordinates: [32.21946, 35.25831],
     // The listing says Ras al-Ein Street borders the mosque, but this point is about 100 m east of it
     coordinatesApproximate: true,
-    status: "heavily-damaged",
-    // ICOMOS dates the bombardment to 3-21 April; no source gives the day the mosque was hit
-    dateDestroyed: "2002-04",
+    eventIds: ["al-khadra-mosque-nablus-heavily-damaged"],
     lastUpdated: "2026-12-23",
     description:
       "Mosque at the southwestern edge of the Old City of Nablus. During the Israeli military assault on the city of April 3-21, 2002, tank fire and a bulldozer destroyed large parts of it, including the main prayer hall and facade. ICOMOS Palestine rated the damage grade 4 of 5. It was rebuilt in 2004.",
@@ -58,8 +56,7 @@ export const westBankSites: Site[] = [
     // The present building; the site has been a mosque since 1187
     yearBuilt: "1935",
     coordinates: [32.21896, 35.26155],
-    status: "damaged",
-    dateDestroyed: "2025-03-07",
+    eventIds: ["an-nasr-mosque-nablus-damaged"],
     lastUpdated: "2026-12-23",
     description:
       "Mosque on the central square of the Old City of Nablus, partially burned during an Israeli military raid on March 7, 2025, the first Friday of Ramadan. Witnesses said the fire destroyed the imam's quarters and damaged walls and carpets. Palestinian officials said Israeli forces set the fire and blocked firefighters; the Israeli army gave AFP no immediate comment. It reopened in June 2025.",

@@ -1,15 +1,15 @@
 import { useMemo, memo } from "react";
 import { Marker, CircleMarker, Popup } from "react-leaflet";
-import type { Site } from "../../types";
+import type { SiteWithEvents } from "../../types";
 import { createMarkerIcon } from "../../utils/mapHelpers";
 import { getStatusHexColor } from "../../utils/colorHelpers";
 import { getEffectiveDestructionDate } from "../../utils/format";
 import { SitePopup } from "./SitePopup";
 
 interface MapMarkersProps {
-  sites: Site[];
+  sites: SiteWithEvents[];
   highlightedSiteId?: string | null;
-  onSiteClick?: (site: Site) => void;
+  onSiteClick?: (site: SiteWithEvents) => void;
   onSiteHighlight?: (siteId: string | null) => void;
   currentTimestamp?: Date;
 }

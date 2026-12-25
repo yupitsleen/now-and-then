@@ -1,10 +1,10 @@
 import { describe, it, expect } from "vitest";
 import { renderHook } from "@testing-library/react";
 import { useDefaultDateRange } from "./useDefaultDateRange";
-import type { Site } from "../types";
+import type { SiteWithEvents } from "../types";
 
 describe("useDefaultDateRange", () => {
-  const mockSites: Site[] = [
+  const mockSites: SiteWithEvents[] = [
     {
       id: "1",
       name: "Test Site 1",
@@ -41,7 +41,7 @@ describe("useDefaultDateRange", () => {
   });
 
   it("returns fallback dates when no sites have destruction dates", () => {
-    const sitesWithoutDates: Site[] = [
+    const sitesWithoutDates: SiteWithEvents[] = [
       {
         ...mockSites[0],
         dateDestroyed: undefined,
@@ -62,7 +62,7 @@ describe("useDefaultDateRange", () => {
   });
 
   it("handles single site correctly", () => {
-    const singleSite: Site[] = [mockSites[0]];
+    const singleSite: SiteWithEvents[] = [mockSites[0]];
     const { result } = renderHook(() => useDefaultDateRange(singleSite));
 
     expect(result.current.defaultStartDate).toEqual(new Date("2023-10-15"));

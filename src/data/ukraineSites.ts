@@ -10,9 +10,7 @@ export const ukraineSites: Site[] = [
     yearBuilt: "1967",
     // OpenStreetMap's point for the obelisk on the summit. Wikipedia's is about 100 m north, on the slope
     coordinates: [47.92204, 38.74037],
-    status: "destroyed",
-    // The day the obelisk fell. The soldier statue had already fallen by August 10
-    dateDestroyed: "2014-08-21",
+    eventIds: ["savur-mohyla-memorial-destroyed"],
     lastUpdated: "2026-12-23",
     description:
       "Second World War memorial on a hilltop in Donetsk Oblast, fought over by Ukrainian forces and Russian-backed separatists in the summer of 2014. By August 10 its nine-meter statue of a soldier had fallen, and the carved pylons were badly damaged. On August 21 artillery fire brought down the 36-meter obelisk. Ukrainian reports that day did not say who fired; Russia's defense ministry blames Ukrainian shelling. Russia, which occupies the area, opened a rebuilt memorial on September 8, 2022, adding images of separatist commanders.",
@@ -74,10 +72,7 @@ export const ukraineSites: Site[] = [
     yearBuilt: "18th century",
     // OpenStreetMap's outline of the museum building. Ukrainian Wikipedia's point is about 90 m east, in the park
     coordinates: [50.15698, 35.76733],
-    // Not "destroyed", as in the headlines: Suspilne's reporters found the walls standing
-    status: "heavily-damaged",
-    // The director was phoned at 22:50 and prosecutors say 23:30, so May 6, not the "May 7" of some reports
-    dateDestroyed: "2022-05-06",
+    eventIds: ["skovoroda-museum-heavily-damaged"],
     lastUpdated: "2026-12-23",
     description:
       "Museum in the village of Skovorodynivka, Kharkiv Oblast, dedicated to the philosopher Hryhorii Skovoroda. A Russian missile hit it late on May 6, 2022. The roof and ceilings were lost and fire gutted the building, leaving only the walls. The director's son, who was guarding it, was injured. The most valuable exhibits had been moved to safety. Ukrainian prosecutors say the museum was targeted deliberately and have charged a Russian general; Russia's defense ministry confirmed strikes in the area that day. A drone damaged the shelter built over the ruins on May 12, 2026.",

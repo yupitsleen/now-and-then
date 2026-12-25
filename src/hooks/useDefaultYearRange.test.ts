@@ -1,10 +1,10 @@
 import { describe, it, expect } from "vitest";
 import { renderHook } from "@testing-library/react";
 import { useDefaultYearRange } from "./useDefaultYearRange";
-import type { Site } from "../types";
+import type { SiteWithEvents } from "../types";
 
 describe("useDefaultYearRange", () => {
-  const mockSites: Site[] = [
+  const mockSites: SiteWithEvents[] = [
     {
       id: "1",
       name: "Ancient Site",
@@ -42,7 +42,7 @@ describe("useDefaultYearRange", () => {
   });
 
   it("returns fallback values when no sites have yearBuilt", () => {
-    const sitesWithoutYears: Site[] = [
+    const sitesWithoutYears: SiteWithEvents[] = [
       {
         ...mockSites[0],
         yearBuilt: undefined,
@@ -67,7 +67,7 @@ describe("useDefaultYearRange", () => {
   });
 
   it("handles CE-only sites correctly", () => {
-    const ceSites: Site[] = [
+    const ceSites: SiteWithEvents[] = [
       {
         ...mockSites[0],
         yearBuilt: "1200",
@@ -86,7 +86,7 @@ describe("useDefaultYearRange", () => {
   });
 
   it("formats negative years as absolute values (for BCE display)", () => {
-    const bceSites: Site[] = [
+    const bceSites: SiteWithEvents[] = [
       {
         ...mockSites[0],
         yearBuilt: "500 BCE",

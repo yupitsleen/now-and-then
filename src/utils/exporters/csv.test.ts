@@ -1,9 +1,9 @@
 import { describe, it, expect } from "vitest";
 import { exportCSV, exportCSVWithOptions, getDefaultCSVColumnIds } from "./csv";
-import type { Site } from "../../types";
+import type { SiteWithEvents } from "../../types";
 
 // Mock site data
-const mockSites: Site[] = [
+const mockSites: SiteWithEvents[] = [
   {
     id: "site-1",
     name: "Test Mosque",
@@ -70,7 +70,7 @@ describe("exportCSV", () => {
   });
 
   it("escapes CSV special characters", () => {
-    const siteWithComma: Site = {
+    const siteWithComma: SiteWithEvents = {
       ...mockSites[0],
       name: 'Site, with "comma"',
     };
@@ -179,7 +179,7 @@ describe("exportCSVWithOptions", () => {
   });
 
   it("handles undefined/null values gracefully", () => {
-    const siteWithNulls: Site = {
+    const siteWithNulls: SiteWithEvents = {
       ...mockSites[0],
       nameArabic: undefined,
     };
@@ -238,7 +238,7 @@ describe("getDefaultCSVColumnIds", () => {
 
 describe("CSV RFC 4180 Compliance", () => {
   it("escapes quotes by doubling them", () => {
-    const siteWithQuotes: Site = {
+    const siteWithQuotes: SiteWithEvents = {
       ...mockSites[0],
       name: 'Site with "quotes"',
     };
@@ -248,7 +248,7 @@ describe("CSV RFC 4180 Compliance", () => {
   });
 
   it("wraps fields with commas in quotes", () => {
-    const siteWithComma: Site = {
+    const siteWithComma: SiteWithEvents = {
       ...mockSites[0],
       description: "Description, with comma",
     };
@@ -261,7 +261,7 @@ describe("CSV RFC 4180 Compliance", () => {
   });
 
   it("wraps fields with newlines in quotes", () => {
-    const siteWithNewline: Site = {
+    const siteWithNewline: SiteWithEvents = {
       ...mockSites[0],
       description: "Line 1\nLine 2",
     };
@@ -364,7 +364,7 @@ describe("Arabic Encoding Tests (Task 1.1)", () => {
   });
 
   it("Test 3: Mixed Arabic/English text exports correctly", () => {
-    const mixedSite: Site = {
+    const mixedSite: SiteWithEvents = {
       ...mockSites[0],
       description: "Built in 1200 CE - بني في عام 1200 م",
     };
@@ -380,7 +380,7 @@ describe("Arabic Encoding Tests (Task 1.1)", () => {
 
 describe("Special Characters Tests (Task 1.1)", () => {
   it("Test 4: Handles commas in site names", () => {
-    const siteWithComma: Site = {
+    const siteWithComma: SiteWithEvents = {
       ...mockSites[0],
       name: "Al-Omari Mosque, Gaza",
     };
@@ -392,7 +392,7 @@ describe("Special Characters Tests (Task 1.1)", () => {
   });
 
   it("Test 5: Handles double quotes in descriptions", () => {
-    const siteWithQuotes: Site = {
+    const siteWithQuotes: SiteWithEvents = {
       ...mockSites[0],
       description: 'The "Great" Mosque of Gaza',
     };
@@ -406,7 +406,7 @@ describe("Special Characters Tests (Task 1.1)", () => {
   });
 
   it("Test 6: Handles single quotes in descriptions", () => {
-    const siteWithSingleQuotes: Site = {
+    const siteWithSingleQuotes: SiteWithEvents = {
       ...mockSites[0],
       description: "Gaza's historic mosque",
     };
@@ -420,7 +420,7 @@ describe("Special Characters Tests (Task 1.1)", () => {
   });
 
   it("Test 7: Handles newlines in multi-line fields", () => {
-    const siteWithNewlines: Site = {
+    const siteWithNewlines: SiteWithEvents = {
       ...mockSites[0],
       historicalSignificance: "Built in 1200 CE\nDestroyed in 2023\nUnesco World Heritage Site",
     };
@@ -434,7 +434,7 @@ describe("Special Characters Tests (Task 1.1)", () => {
   });
 
   it("Test 8: Handles tabs in text fields", () => {
-    const siteWithTabs: Site = {
+    const siteWithTabs: SiteWithEvents = {
       ...mockSites[0],
       description: "Column1\tColumn2\tColumn3",
     };
@@ -448,7 +448,7 @@ describe("Special Characters Tests (Task 1.1)", () => {
   });
 
   it("Test 9: Handles semicolons (common CSV separator alternative)", () => {
-    const siteWithSemicolons: Site = {
+    const siteWithSemicolons: SiteWithEvents = {
       ...mockSites[0],
       description: "Location: Gaza; Type: Mosque; Status: Destroyed",
     };
@@ -465,7 +465,7 @@ describe("Special Characters Tests (Task 1.1)", () => {
 describe("Performance & Scale Tests (Task 1.1)", () => {
   it("Test 10: Exports 1000+ sites without memory issues", () => {
     // Generate 1500 sites
-    const largeSiteArray: Site[] = Array.from({ length: 1500 }, (_, i) => ({
+    const largeSiteArray: SiteWithEvents[] = Array.from({ length: 1500 }, (_, i) => ({
       ...mockSites[0],
       id: `site-${i}`,
       name: `Site ${i}`,
@@ -477,7 +477,7 @@ describe("Performance & Scale Tests (Task 1.1)", () => {
 
   it("Test 11: Exports 1000+ sites in <5 seconds", () => {
     // Generate 1500 sites
-    const largeSiteArray: Site[] = Array.from({ length: 1500 }, (_, i) => ({
+    const largeSiteArray: SiteWithEvents[] = Array.from({ length: 1500 }, (_, i) => ({
       ...mockSites[0],
       id: `site-${i}`,
       name: `Site ${i}`,

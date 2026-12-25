@@ -1,6 +1,6 @@
 import { memo, useState, useMemo, useEffect, useCallback, useRef, type ReactNode } from "react";
 import { Dialog, DialogPanel, DialogTitle } from "@headlessui/react";
-import type { Site, FilterState } from "../../types";
+import type { SiteWithEvents, FilterState } from "../../types";
 import { SITE_TYPES, STATUS_OPTIONS } from "../../constants/filters";
 import { translateSiteType, translateStatus } from "../../utils/format";
 import { FilterButton } from "./FilterButton";
@@ -35,7 +35,7 @@ const TAB_ICON_PATHS: Record<"sites" | "filters" | "settings", string> = {
 interface FilterBarProps {
   filters: FilterState;
   onFilterChange: (updates: Partial<FilterState>) => void;
-  sites?: Site[];
+  sites?: SiteWithEvents[];
   defaultDateRange?: {
     defaultStartDate: Date;
     defaultEndDate: Date;

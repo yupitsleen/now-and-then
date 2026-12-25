@@ -2,7 +2,7 @@ import { describe, it, expect, vi } from "vitest";
 import { userEvent } from "@testing-library/user-event";
 import { renderWithTheme, screen } from "../../test-utils/renderWithTheme";
 import { FilterBar } from "./FilterBar";
-import type { Site, FilterState } from "../../types";
+import type { SiteWithEvents, FilterState } from "../../types";
 
 describe("FilterBar", () => {
   const mockFilters: FilterState = {
@@ -30,7 +30,7 @@ describe("FilterBar", () => {
   });
 
   describe("Default Date Values", () => {
-    const mockSites: Site[] = [
+    const mockSites: SiteWithEvents[] = [
       {
         id: "1",
         name: "Ancient Mosque",
@@ -100,7 +100,7 @@ describe("FilterBar", () => {
     });
 
     it("handles sites without destruction dates", () => {
-      const sitesWithoutDates: Site[] = [
+      const sitesWithoutDates: SiteWithEvents[] = [
         {
           id: "1",
           name: "Test Site",
@@ -122,7 +122,7 @@ describe("FilterBar", () => {
     });
 
     it("handles sites with various year formats", () => {
-      const sitesWithVariousYears: Site[] = [
+      const sitesWithVariousYears: SiteWithEvents[] = [
         {
           id: "1",
           name: "BCE Site",

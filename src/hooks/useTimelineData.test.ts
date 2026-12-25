@@ -1,10 +1,10 @@
 import { describe, it, expect } from "vitest";
 import { renderHook } from "@testing-library/react";
 import { useTimelineData } from "./useTimelineData";
-import type { Site } from "../types";
+import type { SiteWithEvents } from "../types";
 
 describe("useTimelineData", () => {
-  const mockSiteWithDestructionDate: Site = {
+  const mockSiteWithDestructionDate: SiteWithEvents = {
     id: "1",
     name: "Site with destruction date",
     nameArabic: "",
@@ -21,7 +21,7 @@ describe("useTimelineData", () => {
     sources: [],
   };
 
-  const mockSiteWithOnlySurveyDate: Site = {
+  const mockSiteWithOnlySurveyDate: SiteWithEvents = {
     id: "2",
     name: "Site with only survey date",
     nameArabic: "",
@@ -38,7 +38,7 @@ describe("useTimelineData", () => {
     sources: [],
   };
 
-  const mockSiteWithNoDates: Site = {
+  const mockSiteWithNoDates: SiteWithEvents = {
     id: "3",
     name: "Site with no dates",
     nameArabic: "",
@@ -112,17 +112,17 @@ describe("useTimelineData", () => {
 
   describe("event sorting", () => {
     it("sorts events chronologically", () => {
-      const site1: Site = {
+      const site1: SiteWithEvents = {
         ...mockSiteWithDestructionDate,
         id: "site1",
         dateDestroyed: "2023-12-01",
       };
-      const site2: Site = {
+      const site2: SiteWithEvents = {
         ...mockSiteWithDestructionDate,
         id: "site2",
         dateDestroyed: "2023-10-01",
       };
-      const site3: Site = {
+      const site3: SiteWithEvents = {
         ...mockSiteWithDestructionDate,
         id: "site3",
         dateDestroyed: "2023-11-01",

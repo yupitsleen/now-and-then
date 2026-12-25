@@ -1,11 +1,11 @@
-import type { Site } from "../../types";
+import type { SiteWithEvents } from "../../types";
 import { SitesTableMobile } from "./SitesTableMobile";
 import { SitesTableDesktop } from "./SitesTableDesktop";
 
 interface SitesTableProps {
-  sites: Site[];
-  onSiteClick?: (site: Site) => void;
-  onSiteTypeClick?: (site: Site) => void; // Opens detail from the type icon only
+  sites: SiteWithEvents[];
+  onSiteClick?: (site: SiteWithEvents) => void;
+  onSiteTypeClick?: (site: SiteWithEvents) => void; // Opens detail from the type icon only
   onSiteHighlight?: (siteId: string | null) => void;
   highlightedSiteId?: string | null;
   onExpandTable?: () => void;

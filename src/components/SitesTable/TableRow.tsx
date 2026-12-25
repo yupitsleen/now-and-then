@@ -1,4 +1,4 @@
-import type { Site } from "../../types";
+import type { SiteWithEvents } from "../../types";
 import { getStatusHexColor } from "../../styles/theme";
 import { formatDateStandard, translateStatus, getSiteDisplayNames } from "../../utils/format";
 import { SiteTypeIcon, getSiteTypeLabel } from "../Icons/SiteTypeIcon";
@@ -8,11 +8,11 @@ import { useLocale, useTranslation } from "../../contexts/LocaleContext";
 import { COMPACT_TABLE } from "../../constants/compactDesign";
 
 interface TableRowProps {
-  site: Site;
+  site: SiteWithEvents;
   isHighlighted: boolean;
   visibleColumns: Set<string>;
-  onSiteClick?: (site: Site) => void;
-  onSiteTypeClick?: (site: Site) => void; // Type icon opens detail; falls back to onSiteClick
+  onSiteClick?: (site: SiteWithEvents) => void;
+  onSiteTypeClick?: (site: SiteWithEvents) => void; // Type icon opens detail; falls back to onSiteClick
   onSiteHighlight?: (siteId: string | null) => void;
   rowRef?: React.RefObject<HTMLTableRowElement | null>;
   clickableRow?: boolean; // If true, entire row opens site detail (for Data page)

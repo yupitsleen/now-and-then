@@ -4,6 +4,7 @@
 // failure that survives a retry); 403/429 are reported but tolerated (bot-blocking and
 // rate-limiting that a real browser gets past).
 import { cubaSites } from "../src/data/cubaSites.ts";
+import { events } from "../src/data/events.ts";
 import { lebanonSites } from "../src/data/lebanonSites.ts";
 import { mockSites } from "../src/data/mockSites.ts";
 import { ukraineSites } from "../src/data/ukraineSites.ts";
@@ -18,6 +19,12 @@ for (const site of sites) {
   }
   for (const img of Object.values(site.images ?? {})) {
     if (img?.sourceUrl) urls.set(img.sourceUrl, [...(urls.get(img.sourceUrl) ?? []), site.id]);
+  }
+}
+
+for (const event of events) {
+  for (const src of event.sources ?? []) {
+    if (src.url) urls.set(src.url, [...(urls.get(src.url) ?? []), event.id]);
   }
 }
 

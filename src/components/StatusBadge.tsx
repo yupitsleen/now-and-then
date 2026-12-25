@@ -1,9 +1,9 @@
-import type { Site } from "../types";
+import type { SiteWithEvents } from "../types";
 import { getStatusColor, cn } from "../styles/theme";
 import { useTranslation } from "../contexts/LocaleContext";
 
 interface StatusBadgeProps {
-  status: Site["status"];
+  status: SiteWithEvents["status"];
   className?: string;
 }
 
@@ -16,7 +16,7 @@ export function StatusBadge({ status, className }: StatusBadgeProps) {
   const t = useTranslation();
 
   // Map status values to translation keys (kebab-case to camelCase)
-  const statusKeyMap: Record<Site["status"], string> = {
+  const statusKeyMap: Record<SiteWithEvents["status"], string> = {
     destroyed: "siteStatus.destroyed",
     "heavily-damaged": "siteStatus.heavilyDamaged",
     damaged: "siteStatus.damaged",

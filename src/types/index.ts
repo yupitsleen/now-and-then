@@ -31,9 +31,7 @@ export interface ImageWithAttribution {
   description?: string; // Additional context about the image
 }
 
-/**
- * Heritage site (MVP simplified schema)
- */
+/** A place. What happened to it is a SiteEvent. */
 export interface Site {
   id: string;
   name: string;
@@ -49,40 +47,10 @@ export interface Site {
    */
   coordinatesApproximate?: boolean;
 
-  status: string; // Now accepts any string - use STATUS_REGISTRY for valid statuses
-
-  /**
-   * Date when the site was destroyed or damaged.
-   *
-   * "YYYY-MM-DD" when sources support day precision; "YYYY-MM" when sources
-   * only support the month — never invent a day. Leave undefined if only a
-   * survey/assessment date is available.
-   */
-  dateDestroyed?: string;
+  /** What happened here, see data/events.ts. May be empty; several sites can share an event. */
+  eventIds: string[];
 
   lastUpdated: string; // ISO date string - tracks when WE last modified this data row
-
-  /**
-   * Survey Date - Date when verification source assessed/surveyed the site (ISO date string).
-   *
-   * **Purpose:** Archival timestamp for when damage was documented, not when it occurred.
-   *
-   * **Usage:**
-   * - Acts as fallback timeline date when `dateDestroyed` is unknown
-   * - Display as "Survey Date" in UI (not "Source Assessment Date")
-   * - Used by `getEffectiveDestructionDate()` for timeline positioning
-   *
-   * **Examples:**
-   * - Site destroyed in Oct 2023, surveyed in May 2024 → use `dateDestroyed`
-   * - Site damage date unknown, surveyed in Oct 2025 → use `sourceAssessmentDate`
-   *
-   * **Display Guidelines:**
-   * - Tables: Show in "Survey Date" column (separate from destruction date)
-   * - Site Detail: Show "Survey Date: [date]" when destruction date is "Unknown"
-   * - Timeline: Include dot for survey date (hollow if no destruction date)
-   */
-  sourceAssessmentDate?: string;
-
   description: string;
   historicalSignificance: string;
   culturalValue: string;
@@ -119,7 +87,13 @@ export interface SiteEvent {
 }
 
 /** A site joined with its events, oldest first. */
-export type SiteWithEvents = Site & { events: SiteEvent[] };
+export type SiteWithEvents = Site & {
+  events: SiteEvent[];
+  // TEMP: removed in Task 12
+  status: string;
+  dateDestroyed?: string;
+  sourceAssessmentDate?: string;
+};
 
 /** From the flag. Reach components as Tailwind classes (bg-brand, text-accent, ...) */
 export interface SiteGroupColors {

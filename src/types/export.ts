@@ -5,7 +5,7 @@
  * multiple formats (CSV, JSON, GeoJSON, etc.)
  */
 
-import type { Site } from "./index";
+import type { SiteWithEvents } from "./index";
 
 /**
  * Export format identifier
@@ -52,7 +52,7 @@ export interface ExportConfig {
  * Export function signature
  * Takes array of sites and returns formatted string data
  */
-export type ExportFunction = (sites: Site[]) => string;
+export type ExportFunction = (sites: SiteWithEvents[]) => string;
 
 /**
  * Complete exporter definition combining config and implementation
@@ -73,7 +73,7 @@ export interface ExportOptions {
   filename?: string;
 
   /** Sites to export */
-  sites: Site[];
+  sites: SiteWithEvents[];
 
   /** Include metadata in export (date, source, etc.) */
   includeMetadata?: boolean;

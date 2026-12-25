@@ -14,13 +14,13 @@ import { FilterBar } from "../components/FilterBar/FilterBar";
 import { FiltersToggleButton } from "../components/FilterBar/FiltersToggleButton";
 import { SitesTable } from "../components/SitesTable";
 import { TimelineHelpModal } from "../components/Help";
-import { CURRENT_GROUP_ID } from "../data/siteGroups";
-import { GROUP_SITES } from "../data/locationSites";
+import { CURRENT_GROUP } from "../data/siteGroups";
+import { sitesInGroup } from "../data/groupSites";
 import { SkeletonMap } from "../components/Loading/Skeleton";
 import { useWaybackReleases } from "../hooks/useWaybackReleases";
 import { WaybackSlider, WaybackSettings, WaybackNav } from "../components/AdvancedTimeline";
 import { AnimationProvider } from "../contexts/AnimationContext";
-import type { Site } from "../types";
+import type { SiteWithEvents } from "../types";
 import type { FilterState } from "../types/filters";
 import { createEmptyFilterState } from "../types/filters";
 import type { ComparisonInterval } from "../types/waybackTimelineTypes";
@@ -49,7 +49,7 @@ const MiniMap = lazy(() =>
   import("../components/Map/MiniMap").then((m) => ({ default: m.MiniMap }))
 );
 
-const allSites = GROUP_SITES[CURRENT_GROUP_ID];
+const allSites = sitesInGroup(CURRENT_GROUP);
 
 /** Default "before" imagery baseline — pre-destruction reference point */
 const WAYBACK_BASELINE_DATE = new Date("2019-06-05");
@@ -90,7 +90,7 @@ export function Timeline() {
 
   // Site filtering state
   const [highlightedSiteId, setHighlightedSiteId] = useState<string | null>(null);
-  const [selectedSite, setSelectedSite] = useState<Site | null>(null);
+  const [selectedSite, setSelectedSite] = useState<SiteWithEvents | null>(null);
 
   // "See on Map" deep-link from Data page
   const [searchParams] = useSearchParams();
@@ -295,7 +295,7 @@ export function Timeline() {
   useEffect(() => {
     if (!syncMapOnDotClick || !highlightedSiteId || releases.length === 0) return;
 
-    const site = allSites.find((s: Site) => s.id === highlightedSiteId);
+    const site = allSites.find((s: SiteWithEvents) => s.id === highlightedSiteId);
     if (!site?.dateDestroyed) return;
 
     const destructionDate = new Date(site.dateDestroyed);

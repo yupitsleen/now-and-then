@@ -1,4 +1,4 @@
-import type { Site } from "./index";
+import type { SiteWithEvents } from "./index";
 
 /** Whether either end of the destruction-date range is set. */
 export function isDestructionDateFilterActive(start: Date | null, end: Date | null): boolean {
@@ -10,8 +10,8 @@ export function isDestructionDateFilterActive(start: Date | null, end: Date | nu
  * Represents the active filters applied to the sites list
  */
 export interface FilterState {
-  selectedTypes: Array<Site["type"]>;
-  selectedStatuses: Array<Site["status"]>;
+  selectedTypes: Array<SiteWithEvents["type"]>;
+  selectedStatuses: Array<SiteWithEvents["status"]>;
   destructionDateStart: Date | null;
   destructionDateEnd: Date | null;
   creationYearStart: number | null;

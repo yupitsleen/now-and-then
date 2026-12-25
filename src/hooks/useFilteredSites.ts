@@ -1,5 +1,5 @@
 import { useMemo } from "react";
-import type { Site } from "../types";
+import type { SiteWithEvents } from "../types";
 import {
   filterSitesByTypeAndStatus,
   filterSitesByDestructionDate,
@@ -17,7 +17,7 @@ import type { FilterState } from "../types/filters";
  * @returns Filtered sites and counts
  */
 export function useFilteredSites(
-  sites: Site[],
+  sites: SiteWithEvents[],
   filters: FilterState
 ) {
   const {

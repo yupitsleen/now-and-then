@@ -1,10 +1,10 @@
-import type { Site } from "../../types";
+import type { SiteWithEvents } from "../../types";
 import { getSiteTypeConfig } from "../../config/data.config";
 import { getHeroIcon } from "../../config/iconRegistry";
 import { COLORS } from "../../config/colorThemes";
 
 interface SiteTypeIconProps {
-  type: Site["type"];
+  type: SiteWithEvents["type"];
   className?: string;
 }
 

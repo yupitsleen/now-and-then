@@ -1,5 +1,5 @@
 import { useMemo } from "react";
-import type { Site } from "../../types";
+import type { SiteWithEvents } from "../../types";
 import type { WaybackImagery } from "../../types/waybackTimelineTypes";
 import { formatDateStandard, sortByEffectiveDestructionDate } from "../../utils/format";
 import { ComparisonMapView } from "../Map/ComparisonMapView";
@@ -8,10 +8,10 @@ import { useThemeClasses } from "../../hooks/useThemeClasses";
 import { useTranslation } from "../../contexts/LocaleContext";
 
 interface TimelineMobileLandscapeProps {
-  sites: Site[];
+  sites: SiteWithEvents[];
   highlightedSiteId: string | null;
   onSiteHighlight: (siteId: string | null) => void;
-  onSiteClick: (site: Site) => void;
+  onSiteClick: (site: SiteWithEvents) => void;
   before: WaybackImagery;
   after: WaybackImagery;
 }

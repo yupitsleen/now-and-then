@@ -12,9 +12,7 @@ export const lebanonSites: Site[] = [
     // OpenStreetMap's point for Derdghaya village; no source gives the building's coordinates
     coordinates: [33.28019, 35.37029],
     coordinatesApproximate: true,
-    // Not "destroyed": AP uses that word, but NPR and L'Orient-Le Jour describe a lost facade on a standing building
-    status: "heavily-damaged",
-    dateDestroyed: "2024-10-09",
+    eventIds: ["st-george-church-derdghaya-heavily-damaged"],
     lastUpdated: "2026-12-23",
     description:
       "Melkite Greek Catholic church in the village of Derdghaya, near Tyre. Israeli airstrikes on October 9, 2024 sheared off one of its walls and left the interior in rubble. Lebanese officials said eight people were killed in and around the church, which was sheltering displaced people. The Israeli military confirmed the strikes and said they targeted \"terrorists\".",
@@ -61,8 +59,7 @@ export const lebanonSites: Site[] = [
     // The family's and AP's date. Wikipedia argues for the late 1870s: it is absent from an 1876 map
     yearBuilt: "1860",
     coordinates: [33.89367, 35.51756],
-    status: "heavily-damaged",
-    dateDestroyed: "2020-08-04",
+    eventIds: ["sursock-palace-beirut-heavily-damaged"],
     lastUpdated: "2026-12-23",
     description:
       "Three-story mansion in the Achrafieh district, overlooking the port of Beirut. The port explosion of August 4, 2020 blew off its roof, brought down the top-floor ceilings and some walls, and shattered almost every window and door. Its owner said the damage was ten times worse than that of the 15-year civil war.",

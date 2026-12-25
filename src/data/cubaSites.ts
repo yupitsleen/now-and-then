@@ -8,9 +8,7 @@ export const cubaSites: Site[] = [
     type: "historic-building",
     yearBuilt: "1880",
     coordinates: [23.13361, -82.35806],
-    // Not "destroyed": no source found confirms the remains were demolished
-    status: "heavily-damaged",
-    dateDestroyed: "2022-05-06",
+    eventIds: ["hotel-saratoga-havana-heavily-damaged"],
     lastUpdated: "2026-12-21",
     description:
       "19th-century building on Paseo del Prado in Old Havana, about 100 meters from the Capitol. An explosion on May 6, 2022, attributed to a gas leak while the hotel was being resupplied, sheared off its facade and gutted the interior, killing 47 people. It was closed for renovation and had no guests.",
@@ -48,8 +46,7 @@ export const cubaSites: Site[] = [
     type: "church",
     yearBuilt: "1927",
     coordinates: [20.05074, -75.94909],
-    status: "damaged",
-    dateDestroyed: "2025-10-29",
+    eventIds: ["el-cobre-basilica-damaged"],
     lastUpdated: "2026-12-23",
     description:
       "National shrine in the town of El Cobre, west of Santiago de Cuba. Hurricane Melissa struck on October 29, 2025 as a Category 3 storm, tearing masonry from the walls, breaking stained-glass windows and letting in water. The rector called the damage partial. Restoration of the roof, woodwork and sculpture was under way by February 2026.",

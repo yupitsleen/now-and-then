@@ -1,5 +1,5 @@
 import { useMemo } from "react";
-import type { Site } from "../types";
+import type { SiteWithEvents } from "../types";
 import { withMarkDates, type TimelineEvent } from "../utils/d3Timeline";
 import { getEffectiveDestructionDate } from "../utils/format";
 
@@ -13,7 +13,7 @@ import { getEffectiveDestructionDate } from "../utils/format";
  *
  * @param sites - Array of heritage sites (pre-filtered)
  */
-export function useTimelineData(sites: Site[]) {
+export function useTimelineData(sites: SiteWithEvents[]) {
   return useMemo(() => {
     const destructionDates: TimelineEvent[] = sites
       .filter((site) => {

@@ -1,6 +1,6 @@
 import { memo, useEffect } from "react";
 import { MapContainer, TileLayer, CircleMarker, useMap } from "react-leaflet";
-import type { Site } from "../../types";
+import type { SiteWithEvents } from "../../types";
 import { useTileConfig } from "../../hooks/useTileConfig";
 import { CURRENT_GROUP } from "../../data/siteGroups";
 import { useTheme } from "../../contexts/ThemeContext";
@@ -13,7 +13,7 @@ interface MiniMapProps {
   /** The resolved highlighted site, or null. Passed in already-looked-up so
    *  MiniMap doesn't take a whole array reference that changes every filter tick
    *  (which would defeat the memo below). */
-  highlightedSite: Site | null;
+  highlightedSite: SiteWithEvents | null;
 }
 
 function InvalidateOnResize(): null {

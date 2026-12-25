@@ -3,7 +3,7 @@
  */
 
 import type { TranslationKey } from "../types/i18n";
-import type { Site } from "../types";
+import type { SiteWithEvents } from "../types";
 import { datePrecision } from "./events";
 
 /**
@@ -257,7 +257,7 @@ export const formatYearRange = (
  * // => undefined
  */
 export const getEffectiveDestructionDate = (
-  site: Pick<Site, "dateDestroyed" | "sourceAssessmentDate">
+  site: Pick<SiteWithEvents, "dateDestroyed" | "sourceAssessmentDate">
 ): string | undefined => {
   return site.dateDestroyed || site.sourceAssessmentDate;
 };
@@ -268,7 +268,7 @@ export const getEffectiveDestructionDate = (
  * as the visible rows instead of jumping.
  */
 export const sortByEffectiveDestructionDate = <
-  T extends Pick<Site, "dateDestroyed" | "sourceAssessmentDate">,
+  T extends Pick<SiteWithEvents, "dateDestroyed" | "sourceAssessmentDate">,
 >(
   sites: T[]
 ): T[] => {
@@ -308,7 +308,7 @@ export const sortByEffectiveDestructionDate = <
  * // => false
  */
 export const hasUnknownDestructionDate = (
-  site: Pick<Site, "dateDestroyed" | "sourceAssessmentDate">
+  site: Pick<SiteWithEvents, "dateDestroyed" | "sourceAssessmentDate">
 ): boolean => {
   return !site.dateDestroyed && !!site.sourceAssessmentDate;
 };

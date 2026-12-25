@@ -1,4 +1,4 @@
-import type { Site } from "../../types";
+import type { SiteWithEvents } from "../../types";
 import { getStatusHexColor } from "../../styles/theme";
 import { formatDateStandard } from "../../utils/format";
 import { SiteTypeIcon, getSiteTypeLabel } from "../Icons/SiteTypeIcon";
@@ -8,9 +8,9 @@ import { useTranslation } from "../../contexts/LocaleContext";
 import type { CSSProperties } from "react";
 
 interface SiteTableRowProps {
-  site: Site;
-  onSiteClick?: (site: Site) => void;
-  onSiteTypeClick?: (site: Site) => void;
+  site: SiteWithEvents;
+  onSiteClick?: (site: SiteWithEvents) => void;
+  onSiteTypeClick?: (site: SiteWithEvents) => void;
   onSiteHighlight?: (siteId: string | null) => void;
   highlightedSiteId?: string | null;
   variant: "compact" | "expanded";

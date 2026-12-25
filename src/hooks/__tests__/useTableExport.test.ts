@@ -2,7 +2,7 @@ import { renderHook, act } from "@testing-library/react";
 import { describe, it, expect, vi, beforeEach, afterEach } from "vitest";
 import { useTableExport } from "../useTableExport";
 import * as exportFormats from "../../config/exportFormats";
-import type { Site } from "../../types";
+import type { SiteWithEvents } from "../../types";
 
 // Mock exportSites
 vi.mock("../../config/exportFormats", async () => {
@@ -16,7 +16,7 @@ vi.mock("../../config/exportFormats", async () => {
 const mockExportSites = vi.mocked(exportFormats.exportSites);
 
 // Mock sites for testing
-const mockSites: Site[] = [
+const mockSites: SiteWithEvents[] = [
   {
     id: "site-1",
     name: "Al-Omari Mosque",

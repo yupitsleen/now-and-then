@@ -8,7 +8,7 @@
 import { describe, it, expect, beforeEach, vi } from 'vitest';
 import { renderHook } from '@testing-library/react';
 import { useFilteredSites } from './useFilteredSites';
-import type { Site } from '../types';
+import type { SiteWithEvents } from '../types';
 import type { FilterState } from '../types/filters';
 
 // Mock the filter utilities
@@ -23,7 +23,7 @@ import * as siteFilters from '../utils/siteFilters';
 
 describe('useFilteredSites', () => {
   // Mock sites data for testing
-  const createMockSite = (overrides: Partial<Site> = {}): Site => ({
+  const createMockSite = (overrides: Partial<SiteWithEvents> = {}): SiteWithEvents => ({
     id: 'test-site-1',
     name: 'Test Mosque',
     nameArabic: 'مسجد الاختبار',
@@ -40,7 +40,7 @@ describe('useFilteredSites', () => {
     ...overrides,
   });
 
-  const mockSites: Site[] = [
+  const mockSites: SiteWithEvents[] = [
     createMockSite({ id: 'site-1', type: 'mosque', status: 'destroyed' }),
     createMockSite({ id: 'site-2', type: 'church', status: 'damaged' }),
     createMockSite({ id: 'site-3', type: 'archaeological_site', status: 'destroyed' }),

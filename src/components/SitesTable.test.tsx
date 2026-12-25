@@ -2,9 +2,9 @@ import { describe, it, expect, vi } from "vitest";
 import { renderWithTheme, screen } from "../test-utils/renderWithTheme";
 import userEvent from "@testing-library/user-event";
 import { SitesTable } from "./SitesTable/index";
-import type { Site } from "../types";
+import type { SiteWithEvents } from "../types";
 
-const mockSites: Site[] = [
+const mockSites: SiteWithEvents[] = [
   {
     id: "site-1",
     name: "Test Mosque",
@@ -334,7 +334,7 @@ describe("SitesTable", () => {
 
   describe("Virtual scroll threshold", () => {
     it("uses a single table element when site count is below 500", () => {
-      const manySites: Site[] = Array.from({ length: 101 }, (_, i) => ({
+      const manySites: SiteWithEvents[] = Array.from({ length: 101 }, (_, i) => ({
         ...mockSites[0],
         id: `site-bulk-${i}`,
         name: `Site ${i}`,

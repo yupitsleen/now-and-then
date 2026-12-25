@@ -1,11 +1,11 @@
 import { describe, it, expect } from "vitest";
 import { renderWithTheme, screen } from "../../test-utils/renderWithTheme";
 import { SiteDetailPanel } from "./SiteDetailPanel";
-import type { Site } from "../../types";
+import type { SiteWithEvents } from "../../types";
 
 describe("SiteDetailPanel", () => {
   it("renders without crashing with full site data", () => {
-    const mockSite: Site = {
+    const mockSite: SiteWithEvents = {
       id: "test-site",
       name: "Test Heritage Site",
       nameArabic: "موقع تراثي اختباري",
@@ -53,7 +53,7 @@ describe("SiteDetailPanel", () => {
   });
 
   it("renders without crashing with minimal site data", () => {
-    const minimalSite: Site = {
+    const minimalSite: SiteWithEvents = {
       id: "minimal-site",
       name: "Minimal Site",
       type: "archaeological",

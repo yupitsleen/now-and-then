@@ -1,5 +1,5 @@
 import { useMemo } from "react";
-import type { Site } from "../../types";
+import type { SiteWithEvents } from "../../types";
 import type { WaybackImagery } from "../../types/waybackTimelineTypes";
 import { sortByEffectiveDestructionDate } from "../../utils/format";
 import { ComparisonMapView } from "../Map/ComparisonMapView";
@@ -8,10 +8,10 @@ import { SiteStepper } from "./SiteStepper";
 import { AppHeader } from "../Layout/AppHeader";
 
 interface TimelineMobilePortraitProps {
-  sites: Site[];
+  sites: SiteWithEvents[];
   highlightedSiteId: string | null;
   onSiteHighlight: (siteId: string | null) => void;
-  onSiteClick: (site: Site) => void;
+  onSiteClick: (site: SiteWithEvents) => void;
   before: WaybackImagery;
   after: WaybackImagery;
 }

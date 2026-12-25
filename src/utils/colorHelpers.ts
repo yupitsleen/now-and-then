@@ -1,4 +1,4 @@
-import type { Site } from "../types";
+import type { SiteWithEvents } from "../types";
 
 /**
  * Get Tailwind CSS class for status color
@@ -8,7 +8,7 @@ import type { Site } from "../types";
  * @param variant - Color variant (background or text)
  */
 export function getStatusColor(
-  status: Site["status"],
+  status: SiteWithEvents["status"],
   variant: "bg" | "text" = "bg"
 ): string {
   const statusMap = {
@@ -30,7 +30,7 @@ export function getStatusColor(
  *
  * @param status - Site status
  */
-export function getStatusHexColor(status: Site["status"]): string {
+export function getStatusHexColor(status: SiteWithEvents["status"]): string {
   const colorMap = {
     destroyed: "#b91c1c",        // Deep Palestine red
     "heavily-damaged": "#d97706", // Warm amber

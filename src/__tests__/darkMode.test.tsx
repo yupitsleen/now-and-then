@@ -4,7 +4,8 @@ import { BrowserRouter } from "react-router-dom";
 import { ThemeProvider } from "../contexts/ThemeContext";
 import { LocaleProvider } from "../contexts/LocaleContext";
 import { AnimationProvider } from "../contexts/AnimationContext";
-import { mockSites } from "../data/mockSites";
+import { sitesInGroup } from "../data/groupSites";
+import { SITE_GROUPS } from "../data/siteGroups";
 
 import { SiteDetailPanel } from "../components/SiteDetail/SiteDetailPanel";
 import { FilterBar } from "../components/FilterBar/FilterBar";
@@ -45,6 +46,8 @@ const components: Array<[string, () => React.ReactElement]> = [
   ["AppHeader", () => <AppHeader />],
   ["AppFooter", () => <AppFooter isMobile={false} />],
 ];
+
+const mockSites = sitesInGroup(SITE_GROUPS.gaza);
 
 describe("Dark Mode - Component Rendering", () => {
   beforeEach(() => localStorage.clear());

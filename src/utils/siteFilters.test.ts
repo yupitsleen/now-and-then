@@ -5,9 +5,9 @@ import {
   filterSitesByCreationYear,
   parseYearBuilt,
 } from "./siteFilters";
-import type { Site } from "../types";
+import type { SiteWithEvents } from "../types";
 
-const mockSites: Site[] = [
+const mockSites: SiteWithEvents[] = [
   {
     id: "ancient-site",
     name: "Ancient Site",
@@ -56,7 +56,7 @@ const mockSites: Site[] = [
 ];
 
 // Additional test sites for sourceAssessmentDate testing
-const surveyOnlySite2025: Site = {
+const surveyOnlySite2025: SiteWithEvents = {
   id: "survey-only-2025",
   name: "Survey Only Site 2025",
   type: "mosque",
@@ -72,7 +72,7 @@ const surveyOnlySite2025: Site = {
   sources: [],
 };
 
-const surveyOnlySite2023: Site = {
+const surveyOnlySite2023: SiteWithEvents = {
   id: "survey-only-2023",
   name: "Survey Only Site 2023",
   type: "church",
@@ -175,7 +175,7 @@ describe("filterSitesByDestructionDate", () => {
   });
 
   it("excludes sites with neither dateDestroyed nor sourceAssessmentDate when filter is active", () => {
-    const siteWithoutDates: Site = {
+    const siteWithoutDates: SiteWithEvents = {
       id: "no-dates",
       name: "No Dates Site",
       type: "mosque",
@@ -199,7 +199,7 @@ describe("filterSitesByDestructionDate", () => {
   });
 
   it("prefers dateDestroyed over sourceAssessmentDate when both exist", () => {
-    const siteWithBoth: Site = {
+    const siteWithBoth: SiteWithEvents = {
       id: "both-dates",
       name: "Both Dates Site",
       type: "mosque",

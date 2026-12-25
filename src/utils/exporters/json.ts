@@ -9,7 +9,7 @@
  */
 
 import { CURRENT_GROUP, CURRENT_GROUP_ID } from "../../data/siteGroups";
-import type { Site } from "../../types";
+import type { SiteWithEvents } from "../../types";
 import type { ExportConfig, ExportFunction } from "../../types/export";
 
 /**
@@ -25,7 +25,7 @@ interface JSONExport {
     siteCount: number;
     version: string;
   };
-  sites: Site[];
+  sites: SiteWithEvents[];
 }
 
 /**
@@ -34,7 +34,7 @@ interface JSONExport {
  * @param sites - Array of sites to export
  * @returns JSON string with metadata wrapper
  */
-export const exportJSON: ExportFunction = (sites: Site[]): string => {
+export const exportJSON: ExportFunction = (sites: SiteWithEvents[]): string => {
   const jsonExport: JSONExport = {
     metadata: {
       title: `${CURRENT_GROUP.name} Heritage Sites`,

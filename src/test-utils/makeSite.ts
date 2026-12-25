@@ -11,6 +11,7 @@ export function makeSite(overrides: Partial<SiteWithEvents> = {}): SiteWithEvent
     type: "mosque",
     yearBuilt: "1200",
     coordinates: [31.5, 34.45],
+    eventIds: [],
     status: "destroyed",
     lastUpdated: "2024-01-01",
     description: "A test site.",

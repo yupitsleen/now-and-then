@@ -23,10 +23,10 @@ import {
   filterSitesByCreationYear,
   filterSitesBySearch,
 } from "../utils/siteFilters";
-import type { Site, FilterState } from "../types";
+import type { SiteWithEvents, FilterState } from "../types";
 
 // Helper function to apply all filters (replicates useFilteredSites logic)
-function applyFilters(sites: Site[], filters: FilterState) {
+function applyFilters(sites: SiteWithEvents[], filters: FilterState) {
   let filtered = filterSitesByTypeAndStatus(sites, filters.selectedTypes, filters.selectedStatuses);
   filtered = filterSitesByDestructionDate(
     filtered,
@@ -58,7 +58,7 @@ global.ResizeObserver = class ResizeObserver {
 Element.prototype.scrollIntoView = vi.fn();
 
 // Test data - 4 sites with different types and statuses
-const createTestSites = (): Site[] => [
+const createTestSites = (): SiteWithEvents[] => [
   {
     id: "mosque-1",
     name: "Al-Omari Mosque",
