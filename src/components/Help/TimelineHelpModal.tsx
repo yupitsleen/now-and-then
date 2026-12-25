@@ -33,24 +33,22 @@ export function TimelineHelpModal() {
         </section>
 
         <section>
-          <h3 className={`text-lg font-semibold mb-2 ${t.text.subheading}`}>Wayback Timeline Slider</h3>
+          <h3 className={`text-lg font-semibold mb-2 ${t.text.subheading}`}>Imagery Line</h3>
           <ul className="text-sm space-y-1 list-disc list-inside">
-            <li><strong>Year Markers:</strong> Vertical labels mark each calendar year</li>
-            <li><strong>Gray Lines:</strong> Each line represents one satellite imagery capture date</li>
-            <li><strong>Red Dots:</strong> Show when events happened (vertically stacked for visibility)</li>
-            <li><strong>Green Scrubber:</strong> Drag to view different dates, tooltip shows current date</li>
-            <li>Click anywhere on the timeline to jump to that date</li>
+            <li>The thin line under the maps covers every available imagery date, oldest on the left</li>
+            <li><strong>Gray Lines:</strong> Each one is a satellite imagery date; point at it to see the date</li>
+            <li><strong>Colored Dots:</strong> The dates the maps show now, green for the left map and red for the right</li>
+            <li>Click anywhere on the line to move the nearest dot there</li>
           </ul>
         </section>
 
         <section>
           <h3 className={`text-lg font-semibold mb-2 ${t.text.subheading}`}>Comparison Mode</h3>
           <ul className="text-sm space-y-1 list-disc list-inside">
-            <li><strong>Toggle:</strong> Click "Comparison Mode" button above the timeline to enable side-by-side view</li>
+            <li><strong>Toggle:</strong> Turn on Comparison Mode in Settings to see two maps side by side</li>
             <li><strong>Two Maps:</strong> View "before" imagery (left) and "after" imagery (right) simultaneously</li>
-            <li><strong>Yellow Scrubber:</strong> Controls the "before" date (appears below timeline with yellow tooltip)</li>
-            <li><strong>Green Scrubber:</strong> Controls the "after" date (above timeline with green tooltip)</li>
-            <li><strong>Click Timeline:</strong> Moves the closest scrubber to that date</li>
+            <li><strong>Green Dot:</strong> Sets the "before" date</li>
+            <li><strong>Red Dot:</strong> Sets the "after" date</li>
             <li><strong>Auto-Sync:</strong> When clicking site dots with sync enabled, automatically sets before/after imagery around the event date</li>
             <li>Perfect for comparing satellite imagery before and after an event</li>
           </ul>
@@ -59,7 +57,7 @@ export function TimelineHelpModal() {
         <section>
           <h3 className={`text-lg font-semibold mb-2 ${t.text.subheading}`}>Navigation Controls</h3>
           <ul className="text-sm space-y-1 list-disc list-inside">
-            <li><strong>Reset:</strong> Return to the first imagery version (2014)</li>
+            <li><strong>Reset:</strong> Return to the earliest imagery on the left and the latest on the right</li>
             <li><strong>Previous (⏮):</strong> Go to the previous year marker</li>
             <li><strong>Play/Pause (▶/⏸):</strong> Automatically advance through time</li>
             <li><strong>Next (⏭):</strong> Jump to the next year marker</li>
@@ -69,6 +67,7 @@ export function TimelineHelpModal() {
         <section>
           <h3 className={`text-lg font-semibold mb-2 ${t.text.subheading}`}>Site Timeline (Bottom)</h3>
           <ul className="text-sm space-y-1 list-disc list-inside">
+            <li>Starts minimized; click Timeline below the maps to open it</li>
             <li>Shows the events at every site</li>
             <li>Click a red dot to highlight the site on the map</li>
             <li>Highlighted sites show with a black dot and enlarged marker</li>

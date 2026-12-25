@@ -17,9 +17,35 @@ test.describe('Timeline Page - Integration', () => {
     // The comparison maps are the default view.
     await expect(page.locator('.leaflet-container').first()).toBeVisible({ timeout: 30000 });
 
-    // The imagery slider ships on, as a tab beside the site timeline.
-    await page.locator('#timeline-tab-imagery').click();
-    await expect(page.getByTestId('wayback-slider')).toBeVisible({ timeout: 30000 });
+    // The imagery line is always there, thin, right under the maps.
+    const line = page.getByTestId('wayback-slider');
+    await expect(line).toBeVisible();
+
+    // The always-visible step buttons don't cover the map's own checkboxes.
+    const step = (await page.getByTestId('wayback-before-prev').boundingBox())!;
+    const markers = (await page.getByText('Show Map Markers').first().boundingBox())!;
+    expect(step.x).toBeGreaterThan(markers.x + markers.width);
+
+    // The events timeline starts minimized.
+    const toggle = page.getByRole('button', { name: 'Timeline', exact: true });
+    await expect(toggle).toHaveAttribute('aria-expanded', 'false');
+    expect((await line.boundingBox())!.height).toBeLessThanOrEqual((await toggle.boundingBox())!.height);
+    await toggle.click();
+    await expect(page.getByRole('region', { name: 'Timeline Scrubber' })).toBeVisible();
+
+    // Open, the button sits inside the timeline box instead of taking a row of its own.
+    const box = (await page.locator('#timeline-section').boundingBox())!;
+    const button = (await toggle.boundingBox())!;
+    expect(button.y).toBeGreaterThanOrEqual(box.y);
+    expect(button.y + button.height).toBeLessThanOrEqual(box.y + box.height);
+
+    // Minimizing hands its height to the maps (the last one: the mini map comes first).
+    const map = page.locator('.leaflet-container').last();
+    const openHeight = (await map.boundingBox())!.height;
+    await toggle.click();
+    await expect(page.locator('#timeline-section')).toHaveCount(0);
+    await expect(line).toBeVisible();
+    await expect.poll(async () => (await map.boundingBox())!.height).toBeGreaterThan(openHeight + 50);
   });
 
   test('expanding the sites table takes focus and makes the dimmed content unreachable', async ({ page }) => {

@@ -2,6 +2,7 @@ import type { SiteWithEvents } from "../../types";
 import { getStatusTextColor } from "../../utils/colorHelpers";
 import { formatDateStandard, getSiteDisplayNames } from "../../utils/format";
 import { latestEvent } from "../../utils/events";
+import { ArabicStatus } from "../ArabicStatus";
 import { SiteTypeIcon, getSiteTypeLabel } from "../Icons/SiteTypeIcon";
 import { useTheme } from "../../contexts/ThemeContext";
 import { useThemeClasses } from "../../hooks/useThemeClasses";
@@ -141,6 +142,7 @@ export function TableRow({
             style={event?.status ? { color: getStatusTextColor(event.status, isDark) } : undefined}
           >
             {event?.name}
+            <ArabicStatus status={event?.status} />
           </span>
         </td>
       )}

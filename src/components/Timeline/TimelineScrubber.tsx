@@ -396,9 +396,7 @@ export function TimelineScrubber({
       <div className="relative flex min-h-[2.25rem] items-center gap-4" dir="ltr">
         {/* Transport: reset, play/pause, then step back/forward — one group, so
             stepping through events doesn't send the pointer across the card */}
-        {/* ponytail: indent past the tab strip the Timeline page overlays on this
-            corner; plain padding beats plumbing a `tabbed` prop down two levels */}
-        <div className="flex items-center gap-2 flex-wrap shrink-0 [.timeline-tabbed_&]:pl-28">
+        <div className="flex items-center gap-2 flex-wrap shrink-0">
           <TimelineControls
             isPlaying={isPlaying}
             isAtStart={isAtStart}

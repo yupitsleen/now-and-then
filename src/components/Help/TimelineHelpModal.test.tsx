@@ -25,7 +25,7 @@ describe("TimelineHelpModal", () => {
 
       expect(screen.getByText("Overview")).toBeInTheDocument();
       expect(screen.getByText("Satellite Map")).toBeInTheDocument();
-      expect(screen.getByText("Wayback Timeline Slider")).toBeInTheDocument();
+      expect(screen.getByText("Imagery Line")).toBeInTheDocument();
       expect(screen.getByText("Comparison Mode")).toBeInTheDocument();
       expect(screen.getByText("Navigation Controls")).toBeInTheDocument();
       expect(screen.getByText("Site Timeline (Bottom)")).toBeInTheDocument();
@@ -46,18 +46,14 @@ describe("TimelineHelpModal", () => {
 
     it("renders wayback timeline slider instructions", () => {
       renderWithTheme(<TimelineHelpModal />);
-      expect(screen.getByText(/Year Markers:/i)).toBeInTheDocument();
+      expect(screen.getByText(/Colored Dots:/i)).toBeInTheDocument();
       expect(screen.getByText(/Gray Lines:/i)).toBeInTheDocument();
-      expect(screen.getByText(/Red Dots:/i)).toBeInTheDocument();
-      // Green Scrubber appears in both Wayback and Comparison sections
-      const greenScrubbers = screen.getAllByText(/Green Scrubber:/i);
-      expect(greenScrubbers.length).toBeGreaterThanOrEqual(1);
     });
 
     it("renders comparison mode instructions", () => {
       renderWithTheme(<TimelineHelpModal />);
-      expect(screen.getByText(/Click "Comparison Mode" button above the timeline/i)).toBeInTheDocument();
-      expect(screen.getByText(/Yellow Scrubber:/i)).toBeInTheDocument();
+      expect(screen.getByText(/Turn on Comparison Mode in Settings/i)).toBeInTheDocument();
+      expect(screen.getByText(/Green Dot:/i)).toBeInTheDocument();
     });
 
     it("renders navigation controls instructions", () => {

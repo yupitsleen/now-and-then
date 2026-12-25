@@ -32,7 +32,7 @@ Component props as named interfaces with `Props` suffix (e.g. `FilterBarProps`).
 
 ## Dependency Management
 
-No DI container. Dependencies flow via props (shallow) or React Context (cross-cutting: theme, locale, animation, calendar). Shared stateful logic extracted into custom hooks. API adapters instantiated at module level via the 3-mode adapter pattern (`MockAdapter`, `LocalBackendAdapter`, `SupabaseAdapter`) — selected by env vars, not at runtime. Named exports throughout (no default exports). Contexts consumed via `use*` hooks (`useTheme`, `useTranslation`).
+No DI container. Dependencies flow via props (shallow) or React Context (cross-cutting: theme, locale, animation). Shared stateful logic extracted into custom hooks. Data is imported from `src/data/`. Named exports throughout (no default exports). Contexts consumed via `use*` hooks (`useTheme`, `useTranslation`).
 
 ---
 *Generated for Heritage Tracker on 2026-05-18. Language: TypeScript 5.9.*

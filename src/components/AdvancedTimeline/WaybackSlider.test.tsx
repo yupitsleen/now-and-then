@@ -44,145 +44,82 @@ const mockReleases: WaybackRelease[] = [
 
 describe("WaybackSlider", () => {
   describe("Rendering", () => {
-    it("renders without crashing with releases", () => {
-      const onIndexChange = vi.fn();
-      renderWithTheme(
-        <WaybackSlider releases={mockReleases} currentIndex={0} onIndexChange={onIndexChange} />
-      );
-
-      // Should render Previous and Next buttons
-      expect(screen.getByLabelText("Go to previous satellite image release")).toBeInTheDocument();
-      expect(screen.getByLabelText("Go to next satellite image release")).toBeInTheDocument();
-    });
-
-    it("renders empty state when no releases provided", () => {
-      const onIndexChange = vi.fn();
-      renderWithTheme(<WaybackSlider releases={[]} currentIndex={0} onIndexChange={onIndexChange} />);
-
-      expect(screen.getByRole("status")).toBeInTheDocument();
-      expect(screen.getByText(/No imagery releases available/i)).toBeInTheDocument();
-    });
-
-    it("renders navigation buttons correctly", () => {
-      const onIndexChange = vi.fn();
-      renderWithTheme(
-        <WaybackSlider releases={mockReleases} currentIndex={2} onIndexChange={onIndexChange} />
-      );
-
-      // Should have Previous and Next buttons
-      expect(screen.getByLabelText("Go to previous satellite image release")).toBeInTheDocument();
-      expect(screen.getByLabelText("Go to next satellite image release")).toBeInTheDocument();
-    });
-
-    it("renders year labels for timeline", () => {
-      const onIndexChange = vi.fn();
-      renderWithTheme(
-        <WaybackSlider releases={mockReleases} currentIndex={0} onIndexChange={onIndexChange} />
-      );
-
-      // Should show years from 2014 to 2016
-      expect(screen.getByText("2014")).toBeInTheDocument();
-      expect(screen.getByText("2015")).toBeInTheDocument();
-      expect(screen.getByText("2016")).toBeInTheDocument();
-    });
-
-    it("spaces year labels evenly and keeps the ticks on their true dates", () => {
+    it("is only the line and its scrubber: no buttons, titles or year labels", () => {
       renderWithTheme(
         <WaybackSlider releases={mockReleases} currentIndex={0} onIndexChange={vi.fn()} />
       );
 
-      // 3 years → bands of 33.3%, labels centered at 16.7 / 50 / 83.3
-      const left = (year: string) =>
-        parseFloat(screen.getByText(year).parentElement!.style.left);
-      expect(left("2015") - left("2014")).toBeCloseTo(left("2016") - left("2015"), 5);
-      expect(left("2015")).toBeCloseTo(50, 5);
+      expect(screen.getByRole("slider")).toBeInTheDocument();
+      expect(screen.queryByRole("button")).not.toBeInTheDocument();
+      expect(screen.queryByText(/satellite imagery/i)).not.toBeInTheDocument();
+      expect(screen.queryByText("2015")).not.toBeInTheDocument();
+    });
 
-      // First release is Feb 20 2014, so its tick sits inside the track, not at 0%
-      const firstTickPercent = parseFloat(
-        (document.querySelectorAll(".group")[0] as HTMLElement).style.left
+    it("renders nothing without releases", () => {
+      renderWithTheme(<WaybackSlider releases={[]} currentIndex={0} onIndexChange={vi.fn()} />);
+      expect(screen.queryByTestId("wayback-slider")).not.toBeInTheDocument();
+    });
+
+    it("runs from the first release to the last, with ticks on their true dates", () => {
+      renderWithTheme(
+        <WaybackSlider releases={mockReleases} currentIndex={0} onIndexChange={vi.fn()} />
       );
-      expect(firstTickPercent).toBeGreaterThan(0);
-      expect(firstTickPercent).toBeLessThan(100 / 3); // still inside the 2014 band
+      const ticks = [...document.querySelectorAll<HTMLElement>(".group")].map((el) =>
+        parseFloat(el.style.left)
+      );
+      expect(ticks[0]).toBe(0);
+      expect(ticks[4]).toBe(100);
+      expect(ticks[1]).toBeCloseTo(15.5, 0); // 115 of 744 days
     });
   });
 
-  describe("Previous/Next Buttons", () => {
-    it("renders Previous and Next buttons", () => {
+  describe("Keyboard", () => {
+    const press = (key: string, currentIndex: number, onIndexChange = vi.fn()) => {
+      renderWithTheme(
+        <WaybackSlider releases={mockReleases} currentIndex={currentIndex} onIndexChange={onIndexChange} />
+      );
+      fireEvent.keyDown(screen.getByRole("slider"), { key });
+      return onIndexChange;
+    };
+
+    it.each([
+      ["ArrowRight", 3],
+      ["ArrowLeft", 1],
+      ["Home", 0],
+      ["End", 4],
+    ])("%s moves the focused line", (key, expected) => {
+      expect(press(key, 2)).toHaveBeenCalledWith(expected);
+    });
+
+    it("stops at both ends", () => {
+      expect(press("ArrowLeft", 0)).not.toHaveBeenCalled();
+    });
+
+    it("leaves keys pressed elsewhere on the page alone", () => {
       const onIndexChange = vi.fn();
       renderWithTheme(
         <WaybackSlider releases={mockReleases} currentIndex={2} onIndexChange={onIndexChange} />
       );
-
-      expect(screen.getByRole("button", { name: /Previous/i })).toBeInTheDocument();
-      expect(screen.getByRole("button", { name: /Next/i })).toBeInTheDocument();
-    });
-
-    it("calls onIndexChange when Next button clicked", () => {
-      const onIndexChange = vi.fn();
-      renderWithTheme(
-        <WaybackSlider releases={mockReleases} currentIndex={2} onIndexChange={onIndexChange} />
-      );
-
-      const nextButton = screen.getByRole("button", { name: /Next/i });
-      fireEvent.click(nextButton);
-
-      expect(onIndexChange).toHaveBeenCalledWith(3);
-    });
-
-    it("calls onIndexChange when Previous button clicked", () => {
-      const onIndexChange = vi.fn();
-      renderWithTheme(
-        <WaybackSlider releases={mockReleases} currentIndex={2} onIndexChange={onIndexChange} />
-      );
-
-      const prevButton = screen.getByRole("button", { name: /Previous/i });
-      fireEvent.click(prevButton);
-
-      expect(onIndexChange).toHaveBeenCalledWith(1);
-    });
-
-    it("disables Previous button at first release", () => {
-      const onIndexChange = vi.fn();
-      renderWithTheme(
-        <WaybackSlider releases={mockReleases} currentIndex={0} onIndexChange={onIndexChange} />
-      );
-
-      const prevButton = screen.getByRole("button", { name: /Previous/i });
-      expect(prevButton).toBeDisabled();
-    });
-
-    it("disables Next button at last release", () => {
-      const onIndexChange = vi.fn();
-      renderWithTheme(
-        <WaybackSlider releases={mockReleases} currentIndex={4} onIndexChange={onIndexChange} />
-      );
-
-      const nextButton = screen.getByRole("button", { name: /Next/i });
-      expect(nextButton).toBeDisabled();
-    });
-
-    it("does not call onIndexChange when disabled Previous is clicked", () => {
-      const onIndexChange = vi.fn();
-      renderWithTheme(
-        <WaybackSlider releases={mockReleases} currentIndex={0} onIndexChange={onIndexChange} />
-      );
-
-      const prevButton = screen.getByRole("button", { name: /Previous/i });
-      fireEvent.click(prevButton);
-
+      fireEvent.keyDown(document.body, { key: "ArrowRight" });
       expect(onIndexChange).not.toHaveBeenCalled();
     });
 
-    it("does not call onIndexChange when disabled Next is clicked", () => {
+    it("moves both scrubbers together in comparison mode", () => {
       const onIndexChange = vi.fn();
+      const onBeforeIndexChange = vi.fn();
       renderWithTheme(
-        <WaybackSlider releases={mockReleases} currentIndex={4} onIndexChange={onIndexChange} />
+        <WaybackSlider
+          releases={mockReleases}
+          currentIndex={3}
+          onIndexChange={onIndexChange}
+          comparisonMode={true}
+          beforeIndex={1}
+          onBeforeIndexChange={onBeforeIndexChange}
+        />
       );
-
-      const nextButton = screen.getByRole("button", { name: /Next/i });
-      fireEvent.click(nextButton);
-
-      expect(onIndexChange).not.toHaveBeenCalled();
+      fireEvent.keyDown(screen.getByRole("slider"), { key: "ArrowRight" });
+      expect(onIndexChange).toHaveBeenCalledWith(4);
+      expect(onBeforeIndexChange).toHaveBeenCalledWith(2);
     });
   });
 
@@ -269,8 +206,7 @@ describe("WaybackSlider", () => {
         <WaybackSlider releases={mockReleases} currentIndex={0} onIndexChange={onIndexChange} />
       );
 
-      // One hover group per release. The scrubber's date bubble is always
-      // visible (not hover-triggered), so it isn't part of this group.
+      // One hover group per release
       const hoverGroups = container.querySelectorAll(".group");
       expect(hoverGroups.length).toBe(mockReleases.length);
     });
@@ -290,18 +226,10 @@ describe("WaybackSlider", () => {
 
   describe("Edge Cases", () => {
     it("handles single release", () => {
-      const onIndexChange = vi.fn();
-      const singleRelease = [mockReleases[0]];
-
       renderWithTheme(
-        <WaybackSlider releases={singleRelease} currentIndex={0} onIndexChange={onIndexChange} />
+        <WaybackSlider releases={[mockReleases[0]]} currentIndex={0} onIndexChange={vi.fn()} />
       );
-
-      // Both buttons should be disabled (only one release)
-      const prevButton = screen.getByRole("button", { name: /Previous/i });
-      const nextButton = screen.getByRole("button", { name: /Next/i });
-      expect(prevButton).toBeDisabled();
-      expect(nextButton).toBeDisabled();
+      expect(document.querySelector<HTMLElement>(".group")!.style.left).toBe("0%");
     });
 
     it("handles currentIndex beyond releases length gracefully", () => {
@@ -388,26 +316,6 @@ describe("WaybackSlider", () => {
 
         expect(screen.getByTestId("wayback-current-scrubber")).toBeInTheDocument();
         expect(screen.getByTestId("wayback-before-scrubber")).toBeInTheDocument();
-      });
-
-      it("gives each scrubber an always-visible date bubble", () => {
-        renderWithTheme(
-          <WaybackSlider
-            releases={mockReleases}
-            currentIndex={4}
-            onIndexChange={vi.fn()}
-            comparisonMode={true}
-            beforeIndex={1}
-            onBeforeIndexChange={vi.fn()}
-          />
-        );
-
-        expect(
-          screen.getByTestId("wayback-before-scrubber").parentElement
-        ).toHaveTextContent("2014-06-15");
-        expect(
-          screen.getByTestId("wayback-current-scrubber").parentElement
-        ).toHaveTextContent("2016-03-05");
       });
 
       it("renders only one scrubber when comparison mode is disabled", () => {
@@ -564,47 +472,6 @@ describe("WaybackSlider", () => {
           fireEvent.click(timeline, { clientX: 500 });
         }
 
-        expect(onBeforeIndexChange).not.toHaveBeenCalled();
-      });
-    });
-
-    describe("Navigation Buttons in Comparison Mode", () => {
-      // The per-scrubber pairs live in the maps now (WaybackNav), not the slider.
-      it("renders no nav buttons of its own in comparison mode", () => {
-        renderWithTheme(
-          <WaybackSlider
-            releases={mockReleases}
-            currentIndex={3}
-            onIndexChange={vi.fn()}
-            comparisonMode={true}
-            beforeIndex={1}
-            onBeforeIndexChange={vi.fn()}
-          />
-        );
-
-        expect(screen.queryByRole("button")).not.toBeInTheDocument();
-      });
-
-      it("does not update yellow slider when comparison mode is off", () => {
-        const onIndexChange = vi.fn();
-        const onBeforeIndexChange = vi.fn();
-        renderWithTheme(
-          <WaybackSlider
-            releases={mockReleases}
-            currentIndex={2}
-            onIndexChange={onIndexChange}
-            comparisonMode={false}
-            beforeIndex={1}
-            onBeforeIndexChange={onBeforeIndexChange}
-          />
-        );
-
-        const nextButton = screen.getByRole("button", { name: /Next/i });
-        fireEvent.click(nextButton);
-
-        // Green slider should move
-        expect(onIndexChange).toHaveBeenCalledWith(3);
-        // Yellow slider should NOT move (comparison mode off)
         expect(onBeforeIndexChange).not.toHaveBeenCalled();
       });
     });

@@ -445,4 +445,19 @@ describe("SitesTable", () => {
       expect(onCloseExpanded).toHaveBeenCalled();
     });
   });
+
+  it("shows the event's condition in Arabic, since event names are English", () => {
+    localStorage.setItem("heritage-tracker-locale", "ar");
+    try {
+      renderWithTheme(<SitesTable sites={mockSites} onSiteClick={() => {}} variant="expanded" />);
+      expect(screen.getByText("مدمر")).toBeInTheDocument();
+    } finally {
+      localStorage.removeItem("heritage-tracker-locale");
+    }
+  });
+
+  it("leaves the condition out in English, where the event name says it", () => {
+    renderWithTheme(<SitesTable sites={mockSites} onSiteClick={() => {}} variant="expanded" />);
+    expect(screen.queryByText("Destroyed")).not.toBeInTheDocument();
+  });
 });

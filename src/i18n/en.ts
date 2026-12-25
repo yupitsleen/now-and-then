@@ -26,6 +26,7 @@ export const en: Translations = {
   },
 
   timeline: {
+    toggle: "Timeline",
     play: "Play",
     pause: "Pause",
     playTooltip: "Animate the left map to show events over time",
@@ -45,9 +46,7 @@ export const en: Translations = {
       "Events timeline: each dot is one event, placed on its date.\n" +
       "• Dots stacked into a column happened on the same day.\n" +
       "• Hollow rings below the axis are events whose day isn't recorded. They spread across their month or year to show the window, not an exact date.\n" +
-      "Click a dot to select its site on the maps and in the sites list; use Previous/Next to step between events. Switch to the Imagery tab to move through the dates of available satellite imagery instead.",
-    tooltipImagery:
-      "Imagery timeline: each tick is a date the satellite archive has imagery for. Drag a handle to change which imagery the maps show. Switch to the Sites tab to browse sites by event date instead.",
+      "Click a dot to select its site on the maps and in the sites list; use Previous/Next to step between events. The thin line under the maps changes the satellite imagery.",
     interval: "Interval",
     intervalAsLargeAsPossible: "As large as possible",
     intervalAsLargeAsPossibleTooltip:
@@ -69,13 +68,6 @@ export const en: Translations = {
     manualMapVersion: "Manual Map Version Range",
     manualMapVersionTooltip:
       "Keeps the satellite imagery you picked on the slider when you click a site",
-    unknownDate: "Unknown",
-    noImageryAvailable: "No imagery releases available",
-    separateTimelines: "Separate Timelines",
-    separateTimelinesTooltip:
-      "Show the imagery slider and the site timeline stacked instead of as tabs",
-    tabImagery: "Imagery",
-    tabSites: "Sites",
     advancedSettings: "Advanced Settings",
     darkMode: "Dark Mode",
     language: "Language",

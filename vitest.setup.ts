@@ -66,8 +66,7 @@ global.IntersectionObserver = class IntersectionObserver {
   }
 };
 
-// Mock HTMLCanvasElement for leaflet.heat
-// The heat map library requires canvas context, which isn't available in JSDOM
+// Mock the canvas context, which isn't available in JSDOM
 // eslint-disable-next-line @typescript-eslint/no-explicit-any
 (HTMLCanvasElement.prototype.getContext as any) = function () {
   return {
@@ -105,7 +104,6 @@ global.IntersectionObserver = class IntersectionObserver {
     createRadialGradient: () => ({
       addColorStop: () => {},
     }),
-    // Properties needed by leaflet.heat
     canvas: {
       width: 300,
       height: 150,
