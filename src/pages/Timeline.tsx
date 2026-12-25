@@ -131,11 +131,8 @@ export function Timeline() {
   // Modal states for footer and help
   const [isHelpOpen, setIsHelpOpen] = useState(false);
 
-  // View option: tabs (default) vs. both timelines stacked, as they used to be
-  const [separateTimelines, setSeparateTimelines] = useState(false);
   // Minimized on every page load: the maps and the sites table come first.
   const [timelineOpen, setTimelineOpen] = useState(false);
-  const [timelineTab, setTimelineTab] = useState<"imagery" | "sites">("sites");
 
   // Full-screen sites table (same expanded variant the Data page uses)
   const [tableExpanded, setTableExpanded] = useState(false);
@@ -170,28 +167,6 @@ export function Timeline() {
         if (e.target === e.currentTarget) setTableExpanded(false);
       }
     : undefined;
-
-  // Two layouts: tabbed (default) or stacked.
-  const stacked = separateTimelines;
-  const tabbed = !separateTimelines;
-
-  // Tabbed mode: both panels fill the shared grid cell (h-full on the panel's own
-  // bordered container too), so the visible box is identical on either tab.
-  const tabPanelClass = stacked ? "" : "h-full [&>*]:h-full";
-
-  // The per-map imagery nav only makes sense while the imagery slider is on screen.
-  const imageryVisible = timelineOpen && (stacked || timelineTab === "imagery");
-
-  // Tab roles only apply while the tabs are on screen; the stacked layout has no
-  // tablist, so the panels are just sections.
-  const timelinePanelProps = (tab: "imagery" | "sites") =>
-    !tabbed
-      ? {}
-      : {
-          role: "tabpanel",
-          id: `timeline-panel-${tab}`,
-          "aria-labelledby": `timeline-tab-${tab}`,
-        };
 
   // Get current release (for "after" imagery or single map mode)
   const currentRelease = releases.length > 0 ? releases[currentReleaseIndex] : null;
@@ -578,8 +553,6 @@ export function Timeline() {
                       onBeforeIndexChange={setBeforeReleaseIndex}
                       afterIndex={currentReleaseIndex}
                       onAfterIndexChange={setCurrentReleaseIndex}
-                      separateTimelines={separateTimelines}
-                      onSeparateTimelinesToggle={() => setSeparateTimelines(!separateTimelines)}
                       onOpenHelp={() => setIsHelpOpen(true)}
                     />
                   }
@@ -646,24 +619,20 @@ export function Timeline() {
                       onShowMarkersChange: setAfterMapShowMarkers,
                     }}
                     beforeControls={
-                      imageryVisible && (
-                        <WaybackNav
-                          variant="before"
-                          index={beforeReleaseIndex}
-                          releaseCount={releases.length}
-                          onIndexChange={setBeforeReleaseIndex}
-                        />
-                      )
+                      <WaybackNav
+                        variant="before"
+                        index={beforeReleaseIndex}
+                        releaseCount={releases.length}
+                        onIndexChange={setBeforeReleaseIndex}
+                      />
                     }
                     afterControls={
-                      imageryVisible && (
-                        <WaybackNav
-                          variant="after"
-                          index={currentReleaseIndex}
-                          releaseCount={releases.length}
-                          onIndexChange={setCurrentReleaseIndex}
-                        />
-                      )
+                      <WaybackNav
+                        variant="after"
+                        index={currentReleaseIndex}
+                        releaseCount={releases.length}
+                        onIndexChange={setCurrentReleaseIndex}
+                      />
                     }
                   />
                 ) : (
@@ -686,6 +655,15 @@ export function Timeline() {
                 )}
               </Suspense>
             </div>
+
+            <WaybackSlider
+              releases={releases}
+              currentIndex={currentReleaseIndex}
+              onIndexChange={setCurrentReleaseIndex}
+              comparisonMode={comparisonModeEnabled}
+              beforeIndex={beforeReleaseIndex}
+              onBeforeIndexChange={setBeforeReleaseIndex}
+            />
 
             {/* Minimized, the button is the whole bar; open, it moves into the box's corner.
                 One element for both, so it keeps keyboard focus. */}
@@ -715,59 +693,7 @@ export function Timeline() {
             </button>
 
             {timelineOpen && (
-            /* Combined panel: tabs sit inside the panel's top-left corner. The
-                `timeline-tabbed` class tells the panels' control rows to indent past
-                the tablist. Hidden when the user opts into the stacked layout. */
-            <div
-              id="timeline-section"
-              className={`min-w-0 flex flex-col gap-2 relative ${tabbed ? "timeline-tabbed" : ""}`}
-            >
-            {tabbed && (
-              <div
-                className="absolute top-2 left-2 z-20 flex items-center gap-0.5"
-                role="tablist"
-                dir="ltr"
-              >
-                {(["sites", "imagery"] as const).map((tab) => (
-                  <button
-                    key={tab}
-                    type="button"
-                    role="tab"
-                    id={`timeline-tab-${tab}`}
-                    aria-selected={timelineTab === tab}
-                    aria-controls={`timeline-panel-${tab}`}
-                    onClick={() => setTimelineTab(tab)}
-                    className={`px-1.5 py-0.5 text-[11px] font-bold rounded border-b-2 transition-colors focus:ring-2 focus:ring-brand focus:outline-none ${
-                      timelineTab === tab
-                        ? `border-brand ${t.text.heading}`
-                        : `border-transparent ${t.text.muted} ${t.bg.hover}`
-                    }`}
-                  >
-                    {translate(`timeline.tab${tab === "imagery" ? "Imagery" : "Sites"}`)}
-                  </button>
-                ))}
-              </div>
-            )}
-
-            {/* Tabbed: both panels stack in one grid cell. The sites panel alone sets
-                the height — the imagery panel is absolutely positioned over it, so
-                turning imagery on (or switching tabs) never resizes the row. Neither
-                panel is unmounted: both keep a real box for D3 to measure. */}
-            <div
-              className={
-                stacked
-                  ? "flex flex-col gap-2"
-                  : "relative grid [&>*]:[grid-area:1/1] items-stretch"
-              }
-            >
-              <div
-                {...timelinePanelProps("sites")}
-                className={`min-h-[116px] ${tabPanelClass} ${
-                  tabbed && timelineTab !== "sites"
-                    ? "invisible pointer-events-none"
-                    : ""
-                }`}
-              >
+              <div id="timeline-section" className="min-h-[116px]">
                 <Suspense fallback={<SkeletonMap />}>
                   <TimelineScrubber
                     key="advanced-timeline-scrubber"
@@ -786,27 +712,6 @@ export function Timeline() {
                   />
                 </Suspense>
               </div>
-
-              <div
-                {...timelinePanelProps("imagery")}
-                className={`${tabPanelClass} ${tabbed ? "absolute inset-0" : ""} ${
-                  tabbed && timelineTab !== "imagery"
-                    ? "invisible pointer-events-none"
-                    : ""
-                }`}
-              >
-                <WaybackSlider
-                  releases={releases}
-                  currentIndex={currentReleaseIndex}
-                  onIndexChange={setCurrentReleaseIndex}
-                  mapsInsetPx={sidebarRailed ? sidebarWidth + CONTENT_GAP_PX : 0}
-                  comparisonMode={comparisonModeEnabled}
-                  beforeIndex={beforeReleaseIndex}
-                  onBeforeIndexChange={setBeforeReleaseIndex}
-                />
-              </div>
-            </div>
-            </div>
             )}
             </div>
                 </div>

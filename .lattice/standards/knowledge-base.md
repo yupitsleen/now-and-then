@@ -62,7 +62,7 @@ State is managed via custom hooks + React Context (no Redux). Components communi
 ```
 src/
 ├── components/          # feature components (co-located tests + types)
-│   ├── AdvancedTimeline/ # WaybackSlider, WaybackSettings, IntervalSelector
+│   ├── AdvancedTimeline/ # WaybackSlider (line under the maps), WaybackSettings, IntervalSelector
 │   ├── Timeline/        # TimelineScrubber
 │   ├── Map/             # ComparisonMapView, SiteDetailView, MiniMap
 │   ├── FilterBar/       # Filter sidebar

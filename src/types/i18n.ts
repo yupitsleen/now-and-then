@@ -84,7 +84,6 @@ export interface Translations {
     to: string;
     tooltipDefault: string;
     tooltipAdvanced: string;
-    tooltipImagery: string;
     interval: string;
     intervalAsLargeAsPossible: string;
     intervalAsLargeAsPossibleTooltip: string;
@@ -102,12 +101,6 @@ export interface Translations {
     afterImageryDate: string;
     manualMapVersion: string;
     manualMapVersionTooltip: string;
-    unknownDate: string;
-    noImageryAvailable: string;
-    separateTimelines: string;
-    separateTimelinesTooltip: string;
-    tabImagery: string;
-    tabSites: string;
     advancedSettings: string;
     darkMode: string;
     language: string;

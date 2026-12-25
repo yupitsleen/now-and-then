@@ -23,9 +23,6 @@ interface WaybackSettingsProps {
   onBeforeIndexChange?: (index: number) => void;
   afterIndex?: number;
   onAfterIndexChange?: (index: number) => void;
-  /** View option: stack the imagery slider and site timeline instead of tabbing between them */
-  separateTimelines?: boolean;
-  onSeparateTimelinesToggle?: () => void;
   /** Opens the page's help modal. Without it the modal has no trigger at all. */
   onOpenHelp?: () => void;
 }
@@ -48,8 +45,6 @@ export function WaybackSettings({
   onBeforeIndexChange,
   afterIndex,
   onAfterIndexChange,
-  separateTimelines = false,
-  onSeparateTimelinesToggle,
   onOpenHelp,
 }: WaybackSettingsProps) {
   const translate = useTranslation();
@@ -146,14 +141,6 @@ export function WaybackSettings({
           {translate("timeline.advancedSettings")}
         </summary>
         <div className="flex flex-col items-stretch gap-3 mt-3">
-          {onSeparateTimelinesToggle &&
-            checkbox(
-              translate("timeline.separateTimelines"),
-              separateTimelines,
-              onSeparateTimelinesToggle,
-              translate("timeline.separateTimelinesTooltip")
-            )}
-
           {checkbox(
             translate("timeline.darkMode"),
             isDark,

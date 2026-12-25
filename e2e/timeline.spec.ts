@@ -17,13 +17,21 @@ test.describe('Timeline Page - Integration', () => {
     // The comparison maps are the default view.
     await expect(page.locator('.leaflet-container').first()).toBeVisible({ timeout: 30000 });
 
-    // The timeline starts minimized; the imagery slider is a tab inside it.
+    // The imagery line is always there, thin, right under the maps.
+    const line = page.getByTestId('wayback-slider');
+    await expect(line).toBeVisible();
+
+    // The always-visible step buttons don't cover the map's own checkboxes.
+    const step = (await page.getByTestId('wayback-before-prev').boundingBox())!;
+    const markers = (await page.getByText('Show Map Markers').first().boundingBox())!;
+    expect(step.x).toBeGreaterThan(markers.x + markers.width);
+
+    // The events timeline starts minimized.
     const toggle = page.getByRole('button', { name: 'Timeline', exact: true });
     await expect(toggle).toHaveAttribute('aria-expanded', 'false');
-    await expect(page.locator('#timeline-tab-imagery')).toHaveCount(0);
+    expect((await line.boundingBox())!.height).toBeLessThanOrEqual((await toggle.boundingBox())!.height);
     await toggle.click();
-    await page.locator('#timeline-tab-imagery').click();
-    await expect(page.getByTestId('wayback-slider')).toBeVisible({ timeout: 30000 });
+    await expect(page.getByRole('region', { name: 'Timeline Scrubber' })).toBeVisible();
 
     // Open, the button sits inside the timeline box instead of taking a row of its own.
     const box = (await page.locator('#timeline-section').boundingBox())!;
@@ -35,7 +43,8 @@ test.describe('Timeline Page - Integration', () => {
     const map = page.locator('.leaflet-container').last();
     const openHeight = (await map.boundingBox())!.height;
     await toggle.click();
-    await expect(page.getByTestId('wayback-slider')).toHaveCount(0);
+    await expect(page.locator('#timeline-section')).toHaveCount(0);
+    await expect(line).toBeVisible();
     await expect.poll(async () => (await map.boundingBox())!.height).toBeGreaterThan(openHeight + 50);
   });
 

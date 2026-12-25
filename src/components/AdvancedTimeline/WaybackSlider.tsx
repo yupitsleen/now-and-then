@@ -1,14 +1,7 @@
-import { useMemo, useRef, useCallback, useEffect } from "react";
-import { useTheme } from "../../contexts/ThemeContext";
+import { useMemo, useRef, useCallback } from "react";
 import { useThemeClasses } from "../../hooks/useThemeClasses";
-import { useTranslation } from "../../contexts/LocaleContext";
-import { Button } from "../Button";
 import type { WaybackRelease } from "../../services/waybackService";
 import { COLORS } from "../../config/colorThemes";
-import { EmptyState } from "../EmptyState";
-import { TOOLTIPS } from "../../config/tooltips";
-import { InfoIcon } from "../Icons";
-import { INFO_ICON_COLORS } from "../../constants/tooltip";
 
 /**
  * Callback type for Wayback release index changes
@@ -25,9 +18,6 @@ export interface WaybackSliderProps {
   releases: WaybackRelease[];
   currentIndex: number;
   onIndexChange: IndexChangeHandler;
-  // Left edge of the map column: the card runs the full page width, so the nav
-  // buttons need this inset to sit under the maps they drive.
-  mapsInsetPx?: number;
   // Comparison mode support
   comparisonMode?: boolean;
   beforeIndex?: number;
@@ -35,73 +25,38 @@ export interface WaybackSliderProps {
 }
 
 /**
- * WaybackSlider - Interactive timeline for Wayback imagery releases
+ * WaybackSlider - thin line of Wayback imagery releases, right under the maps
  *
- * Features:
- * - Year labels spaced by date
- * - Tick marks for each release positioned by date
- * - Clickable timeline bar to jump to any release
- * - Previous/Next step buttons
- * - Visual scrubber showing current position
- * - Keyboard navigation (arrows, Home/End, PageUp/PageDown)
- * - Screen reader support with ARIA attributes
+ * Only a line, a tick per release and the scrubbers: the maps above already show the
+ * dates. Click to move the nearest scrubber; arrows, Home/End and PageUp/PageDown work
+ * while the line has focus.
  */
 export function WaybackSlider({
   releases,
   currentIndex,
   onIndexChange,
-  mapsInsetPx = 0,
   comparisonMode = false,
   beforeIndex = 0,
   onBeforeIndexChange,
 }: WaybackSliderProps) {
-  const { isDark } = useTheme();
   const t = useThemeClasses();
-  const translate = useTranslation();
   const timelineRef = useRef<HTMLDivElement>(null);
 
   const currentRelease = releases[currentIndex];
   const beforeRelease = comparisonMode && beforeIndex !== undefined ? releases[beforeIndex] : null;
 
-  // Calculate year markers and release positions
-  const { yearMarkers, releasePositions, currentPositionPercent, beforePositionPercent } = useMemo(() => {
-    if (releases.length === 0) return { yearMarkers: [], releasePositions: [], currentPositionPercent: 0, beforePositionPercent: 0 };
-
-    const startYear = new Date(releases[0].releaseDate).getFullYear();
-    const endYear = new Date(releases[releases.length - 1].releaseDate).getFullYear();
-
-    // The scale spans whole years, not first release → last release: that gives
-    // every year an equal-width band (so the labels are evenly spaced) while the
-    // ticks keep their true dates. Cost is a small empty margin at each end.
-    const scaleStart = new Date(`${startYear}-01-01`).getTime();
-    const totalRange = new Date(`${endYear + 1}-01-01`).getTime() - scaleStart;
-    const bandWidth = 100 / (endYear - startYear + 1);
-
-    // One marker per year, centered in its band
-    const years: Array<{ year: number; position: number }> = [];
-    for (let year = startYear; year <= endYear; year++) {
-      years.push({ year, position: (year - startYear) * bandWidth + bandWidth / 2 });
-    }
-
-    // Calculate position for each release
-    const positions = releases.map((release, idx) => {
-      const releaseOffset = new Date(release.releaseDate).getTime() - scaleStart;
-      const position = (releaseOffset / totalRange) * 100;
-      return {
-        index: idx,
-        position: Math.max(0, Math.min(100, position)),
-        date: release.releaseDate,
-      };
-    });
-
-    // Current release position
-    const currentPos = positions[currentIndex]?.position || 0;
-
-    // Before release position (for comparison mode)
-    const beforePos = comparisonMode && beforeIndex !== undefined ? (positions[beforeIndex]?.position || 0) : 0;
-
-    return { yearMarkers: years, releasePositions: positions, currentPositionPercent: currentPos, beforePositionPercent: beforePos };
-  }, [releases, currentIndex, comparisonMode, beforeIndex]);
+  // Ticks sit on their true dates, first release at one end and last at the other
+  const releasePositions = useMemo(() => {
+    const times = releases.map(({ releaseDate }) => new Date(releaseDate).getTime());
+    const range = times[times.length - 1] - times[0] || 1; // a single release has no range
+    return releases.map(({ releaseDate }, index) => ({
+      index,
+      position: ((times[index] - times[0]) / range) * 100,
+      date: releaseDate,
+    }));
+  }, [releases]);
+  const currentPositionPercent = releasePositions[currentIndex]?.position ?? 0;
+  const beforePositionPercent = releasePositions[beforeIndex]?.position ?? 0;
 
   // Handle timeline click - find nearest release
   const handleTimelineClick = useCallback((event: React.MouseEvent<HTMLDivElement>) => {
@@ -144,8 +99,6 @@ export function WaybackSlider({
   // between before/after is what the user (or the sync interval) chose, so
   // navigation slides it instead of collapsing it to one release.
   const dualMode = comparisonMode && !!onBeforeIndexChange;
-  const lowIndex = dualMode ? Math.min(currentIndex, beforeIndex) : currentIndex;
-  const highIndex = dualMode ? Math.max(currentIndex, beforeIndex) : currentIndex;
 
   const step = useCallback(
     (delta: number) => {
@@ -161,263 +114,83 @@ export function WaybackSlider({
     [dualMode, currentIndex, beforeIndex, releases.length, onIndexChange, onBeforeIndexChange]
   );
 
-  const handlePrevious = useCallback(() => step(-1), [step]);
-  const handleNext = useCallback(() => step(1), [step]);
-
-  // Keyboard navigation
-  useEffect(() => {
-    const handleKeyDown = (e: KeyboardEvent) => {
-      // Only handle if there are releases available
-      if (releases.length === 0) return;
-
-      // Don't hijack arrows/Home/End while the user is typing or in a select.
-      const target = e.target as HTMLElement | null;
-      if (target?.closest("input, textarea, select, [contenteditable='true']")) return;
-
-      switch (e.key) {
-        case "ArrowLeft": // Step backward by 1 release
-          e.preventDefault();
-          step(-1);
-          break;
-        case "ArrowRight": // Step forward by 1 release
-          e.preventDefault();
-          step(1);
-          break;
-        case "Home": // Slide the window to the start of the track
-          e.preventDefault();
-          step(-releases.length);
-          break;
-        case "End": // Slide the window to the end of the track
-          e.preventDefault();
-          step(releases.length);
-          break;
-        case "PageUp": // Jump backward by 10 releases
-          e.preventDefault();
-          step(-10);
-          break;
-        case "PageDown": // Jump forward by 10 releases
-          e.preventDefault();
-          step(10);
-          break;
-      }
+  const handleKeyDown = (e: React.KeyboardEvent) => {
+    const deltas: Record<string, number> = {
+      ArrowLeft: -1,
+      ArrowRight: 1,
+      PageUp: -10,
+      PageDown: 10,
+      Home: -releases.length,
+      End: releases.length,
     };
+    const delta = deltas[e.key];
+    if (delta === undefined) return;
+    e.preventDefault();
+    e.stopPropagation(); // the events timeline listens for arrows on the window
+    step(delta);
+  };
 
-    window.addEventListener("keydown", handleKeyDown);
-    return () => window.removeEventListener("keydown", handleKeyDown);
-  }, [releases.length, step]);
+  if (releases.length === 0) return null;
 
-  if (releases.length === 0) {
-    return (
-      <div className={t.timeline.container}>
-        <EmptyState
-          title={translate("timeline.noImageryAvailable")}
-          size="sm"
-        />
-      </div>
-    );
-  }
+  // Date shown while pointing at a tick
+  const hoverTooltipClass = "hidden group-hover:block absolute bottom-full mb-1 left-0 px-2 py-0.5 rounded text-[10px] font-mono whitespace-nowrap pointer-events-none bg-gray-800 text-white shadow-md z-10";
 
-  // Hover date bubble for the release ticks.
-  const hoverTooltipClass = `hidden group-hover:block absolute bottom-full mb-1 left-1/2 -translate-x-1/2 px-2 py-0.5 rounded text-[10px] font-mono whitespace-nowrap pointer-events-none ${
-    isDark ? "bg-gray-800 text-white" : "bg-gray-700 text-white"
-  } shadow-md z-10`;
-
-  // Always-visible date bubble for the scrubbers, colored to match. Red
-  // (after) sits above the line and green (before) below it so the two
-  // don't overlap when they're close together.
-  const scrubberTooltipClass = (side: "top" | "bottom") =>
-    `absolute ${side === "top" ? "bottom-full mb-1" : "top-full mt-1"} left-1/2 -translate-x-1/2 px-2 py-0.5 rounded text-[10px] font-mono whitespace-nowrap pointer-events-none text-white shadow-md z-10`;
+  // White ring so the scrubbers stand out from the line
+  const scrubber = (testId: string, position: number, color: string) => (
+    <div
+      data-testid={testId}
+      className="absolute top-1/2 w-3 h-3 -translate-x-1/2 -translate-y-1/2 border-2 border-white rounded-full shadow-md"
+      style={{ left: `${position}%`, backgroundColor: color }}
+    />
+  );
 
   return (
-    // flex/justify-center: the panel is sized by the sites timeline, so the
-    // track sits in the middle of it instead of hugging the top edge.
+    // Same box as the minimized timeline bar. z-20 lifts the hover dates over the maps.
     <div
-      className={`${t.timeline.container} relative flex flex-col`}
+      className={`relative z-20 flex-shrink-0 px-3 py-1.5 rounded shadow-xl ${t.border.primary2} ${t.containerBg.solid}`}
+      dir="ltr"
       data-testid="wayback-slider"
-      role="region"
-      aria-label="Wayback Imagery Timeline"
     >
-      {/* Matches the sites timeline's icon, which sits in its right control cluster */}
-      <InfoIcon
-        title={translate("timeline.tooltipImagery")}
-        aria-label={translate("timeline.tooltipImagery")}
-        className={`absolute top-2 right-2 w-4 h-4 ${INFO_ICON_COLORS.DEFAULT} ${INFO_ICON_COLORS.HOVER} transition-colors cursor-help`}
-      />
-
-      {/* Label pair, mirroring the sites timeline's heading + green sublabel */}
       <div
-        className="mx-auto w-fit max-w-full px-2 mb-1 text-center"
-        style={{ paddingLeft: mapsInsetPx }}
+        ref={timelineRef}
+        className="relative h-3 cursor-pointer rounded focus:ring-2 focus:ring-brand focus:outline-none"
+        onClick={handleTimelineClick}
+        onKeyDown={handleKeyDown}
+        role="slider"
+        aria-label="Wayback imagery timeline scrubber"
+        aria-valuemin={0}
+        aria-valuemax={releases.length - 1}
+        aria-valuenow={currentIndex}
+        aria-valuetext={`${currentRelease?.releaseDate || 'Unknown date'}, release ${currentIndex + 1} of ${releases.length}`}
+        tabIndex={0}
       >
-        <p className={`truncate text-sm font-semibold leading-tight ${t.text.heading}`}>
-          Timeline of available satellite imagery
-        </p>
-        <p className="text-xs font-medium text-brand leading-tight">
-          {dualMode
-            ? "Drag either handle to set the before and after imagery dates"
-            : "Drag the handle to change the imagery date shown on the map"}
-        </p>
-      </div>
+        {/* The line. The clickable area around it is taller. */}
+        <div className="absolute inset-x-0 top-1 h-1 rounded bg-gray-500" />
 
-      {/* Label anchored to the top so it lands at the same height as the sites
-          timeline's label — the track keeps centring in what's left. */}
-      <div className="flex-1 flex flex-col justify-center">
-
-      {/* Header: nav buttons centered on the map column. Comparison mode has no
-          header — each map carries its own pair as an overlay (WaybackNav). */}
-      {/* dir="ltr" keeps temporal controls left-to-right regardless of language */}
-      {!dualMode && (
-        <div
-          className="relative flex items-center justify-center gap-2 mb-2"
-          style={{ paddingLeft: mapsInsetPx }}
-          dir="ltr"
-        >
-          <div className="flex items-center gap-2">
-            <Button
-              onClick={handlePrevious}
-              disabled={lowIndex === 0}
-              variant="secondary"
-              size="xs"
-              aria-label="Go to previous satellite image release"
-              title={TOOLTIPS.WAYBACK.PREV_RELEASE}
-            >
-              ⏮
-            </Button>
-
-            <Button
-              onClick={handleNext}
-              disabled={highIndex === releases.length - 1}
-              variant="secondary"
-              size="xs"
-              aria-label="Go to next satellite image release"
-              title={TOOLTIPS.WAYBACK.NEXT_RELEASE}
-            >
-              ⏭
-            </Button>
-          </div>
-        </div>
-      )}
-
-      {/* Timeline visualization container */}
-      <div className="relative">
-        {/* Interactive timeline bar */}
-        <div
-          ref={timelineRef}
-          className="relative z-10 h-3 cursor-pointer"
-          onClick={handleTimelineClick}
-          role="slider"
-          aria-label="Wayback imagery timeline scrubber"
-          aria-valuemin={0}
-          aria-valuemax={releases.length - 1}
-          aria-valuenow={currentIndex}
-          aria-valuetext={`${currentRelease?.releaseDate || 'Unknown date'}, release ${currentIndex + 1} of ${releases.length}`}
-          tabIndex={0}
-        >
-          {/* Background track */}
-          <div className={`absolute inset-0 rounded ${isDark ? "bg-gray-600" : "bg-gray-300"}`} />
-
-          {/* Release tick marks with tooltips - wider hover area for easier interaction */}
-          {releasePositions.map(({ index, position, date }) => {
-            const isCurrentRelease = index === currentIndex;
-            return (
-              <div
-                key={index}
-                className="absolute top-0 bottom-0 -translate-x-1/2 group cursor-pointer"
-                style={{ left: `${position}%` }}
-              >
-                {/* Invisible wider hitbox for easier hovering (8px wide) */}
-                <div className="absolute inset-0 w-2 -ml-1" />
-
-                {/* Visible tick mark line (1-2px) */}
-                <div
-                  className={`w-[1px] h-full ${
-                    isCurrentRelease
-                      ? "bg-white w-[2px]" // White and thicker for current
-                      : isDark
-                      ? "bg-gray-400"
-                      : "bg-gray-500"
-                  }`}
-                />
-
-                {/* Tooltip — `hidden` until hover, not just transparent: the first and
-                    last ticks sit at the track's edges, so a laid-out invisible tooltip
-                    overflows the page and raises a horizontal scrollbar. */}
-                <div className={hoverTooltipClass}>
-                  {date}
-                </div>
-              </div>
-            );
-          })}
-
-          {/* Before position scrubber indicator - only in comparison mode */}
-          {comparisonMode && beforeRelease && (
+        {/* Release tick marks with tooltips - wider hover area for easier interaction */}
+        {releasePositions.map(({ index, position, date }) => {
+          return (
             <div
-              className="absolute top-1/2 -translate-y-1/2 -translate-x-1/2"
-              style={{ left: `${beforePositionPercent}%` }}
+              key={index}
+              className="absolute top-0 bottom-0 -translate-x-1/2 group cursor-pointer"
+              style={{ left: `${position}%` }}
             >
-              <div
-                className={scrubberTooltipClass("bottom")}
-                style={{ backgroundColor: COLORS.COMPARE_BEFORE }}
-              >
-                {beforeRelease.releaseDate}
+              {/* Invisible wider hitbox for easier hovering (8px wide) */}
+              <div className="absolute inset-0 w-2 -ml-1" />
+
+              <div className="absolute top-1 h-1 w-px bg-white" />
+
+              {/* Shifted by its own position, so the first and last dates stay on the page */}
+              <div className={hoverTooltipClass} style={{ transform: `translateX(-${position}%)` }}>
+                {date}
               </div>
-              <div
-                data-testid="wayback-before-scrubber"
-                className="w-3 h-3 border-2 rounded-full shadow-md"
-                style={{ backgroundColor: COLORS.COMPARE_BEFORE, borderColor: COLORS.COMPARE_BEFORE }}
-              />
             </div>
-          )}
+          );
+        })}
 
-          {/* Current position scrubber indicator */}
-          <div
-            className="absolute top-1/2 -translate-y-1/2 -translate-x-1/2"
-            style={{ left: `${currentPositionPercent}%` }}
-          >
-            <div
-              className={scrubberTooltipClass("top")}
-              style={{ backgroundColor: COLORS.COMPARE_AFTER }}
-            >
-              {currentRelease?.releaseDate || translate("timeline.unknownDate")}
-            </div>
-            <div
-              data-testid="wayback-current-scrubber"
-              className="w-3 h-3 border-2 rounded-full shadow-md"
-              style={{ backgroundColor: COLORS.COMPARE_AFTER, borderColor: COLORS.COMPARE_AFTER }}
-            />
-          </div>
-        </div>
-
-        {/* Year labels - below the track. Green up to and including the
-            before scrubber's year, red beyond it, and given a solid backing
-            pill (not just colored text) so they stay legible over both
-            light and dark card backgrounds. */}
-        <div className="relative h-5">
-          {/* Centered in its year band, which sits inside the track — so no
-              edge-overflow special cases for the first and last labels. */}
-          {yearMarkers.map(({ year, position }) => {
-            const beforeYear = beforeRelease ? new Date(beforeRelease.releaseDate).getFullYear() : null;
-            const color =
-              comparisonMode && beforeYear !== null && year <= beforeYear
-                ? COLORS.COMPARE_BEFORE
-                : COLORS.COMPARE_AFTER;
-            return (
-              <div
-                key={year}
-                className="absolute -translate-x-1/2"
-                style={{ left: `${position}%` }}
-              >
-                <span
-                  className="px-1 rounded text-[9px] font-semibold"
-                  style={{ color, backgroundColor: isDark ? "#000" : "#fff" }}
-                >
-                  {year}
-                </span>
-              </div>
-            );
-          })}
-        </div>
-      </div>
+        {comparisonMode && beforeRelease &&
+          scrubber("wayback-before-scrubber", beforePositionPercent, COLORS.COMPARE_BEFORE)}
+        {scrubber("wayback-current-scrubber", currentPositionPercent, COLORS.COMPARE_AFTER)}
       </div>
     </div>
   );
