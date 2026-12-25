@@ -1,3 +1,4 @@
+import { latestEvent } from "../utils/events";
 import type { CSVColumnConfig, CSVColumnId } from "../types/csvColumns";
 
 /**
@@ -34,14 +35,14 @@ export const CSV_COLUMN_REGISTRY: Record<CSVColumnId, CSVColumnConfig> = {
     order: 3,
     description: "Site type (mosque, church, archaeological, etc.)",
   },
-  status: {
-    id: "status",
-    label: "Status",
-    labelArabic: "الحالة",
-    getValue: (site) => site.status,
+  event: {
+    id: "event",
+    label: "Event",
+    labelArabic: "الحدث",
+    getValue: (site) => latestEvent(site)?.name,
     defaultIncluded: true,
     order: 4,
-    description: "Damage status (destroyed, heavily-damaged, damaged)",
+    description: "The site's latest event",
   },
   yearBuilt: {
     id: "yearBuilt",
@@ -52,14 +53,14 @@ export const CSV_COLUMN_REGISTRY: Record<CSVColumnId, CSVColumnConfig> = {
     order: 5,
     description: "Year of construction",
   },
-  dateDestroyed: {
-    id: "dateDestroyed",
-    label: "Destruction Date",
-    labelArabic: "تاريخ التدمير",
-    getValue: (site) => site.dateDestroyed,
+  eventDate: {
+    id: "eventDate",
+    label: "Event Date",
+    labelArabic: "تاريخ الحدث",
+    getValue: (site) => latestEvent(site)?.date,
     defaultIncluded: true,
     order: 6,
-    description: "Date of destruction",
+    description: "Date of the latest event: a day, month or year",
   },
   description: {
     id: "description",

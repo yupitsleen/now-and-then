@@ -38,10 +38,8 @@ describe("FilterBar", () => {
         type: "mosque",
         yearBuilt: "800 BCE",
         coordinates: [31.5, 34.5],
-        status: "destroyed",
         eventIds: [],
         events: [makeEvent({ id: "1-event", date: "2023-10-15", status: "destroyed" })],
-        dateDestroyed: "2023-10-15",
         description: "Test site",
         historicalSignificance: "High",
         culturalValue: "High",
@@ -53,10 +51,8 @@ describe("FilterBar", () => {
         type: "church",
         yearBuilt: "12th century",
         coordinates: [31.6, 34.6],
-        status: "damaged",
         eventIds: [],
         events: [makeEvent({ id: "2-event", date: "2023-12-20", status: "damaged" })],
-        dateDestroyed: "2023-12-20",
         description: "Test site",
         historicalSignificance: "High",
         culturalValue: "High",
@@ -68,10 +64,8 @@ describe("FilterBar", () => {
         type: "museum",
         yearBuilt: "1950",
         coordinates: [31.7, 34.7],
-        status: "destroyed",
         eventIds: [],
         events: [makeEvent({ id: "3-event", date: "2024-01-05", status: "destroyed" })],
-        dateDestroyed: "2024-01-05",
         description: "Test site",
         historicalSignificance: "Medium",
         culturalValue: "Medium",
@@ -85,8 +79,8 @@ describe("FilterBar", () => {
       );
 
       // Check that the destruction date filter button exists
-      const destructionDateButton = screen.getByText("Event date");
-      expect(destructionDateButton).toBeInTheDocument();
+      const eventDateButton = screen.getByText("Event date");
+      expect(eventDateButton).toBeInTheDocument();
     });
 
     it("calculates year built range from sites data", () => {
@@ -114,7 +108,6 @@ describe("FilterBar", () => {
           type: "mosque",
           yearBuilt: "1900",
           coordinates: [31.5, 34.5],
-          status: "damaged",
           eventIds: [],
           events: [],
           description: "Test",
@@ -138,10 +131,8 @@ describe("FilterBar", () => {
           type: "archaeological",
           yearBuilt: "800 BCE",
           coordinates: [31.5, 34.5],
-          status: "destroyed",
           eventIds: [],
           events: [makeEvent({ id: "1-event", date: "2023-10-15", status: "destroyed" })],
-          dateDestroyed: "2023-10-15",
           description: "Test",
           historicalSignificance: "High",
           culturalValue: "High",
@@ -153,10 +144,8 @@ describe("FilterBar", () => {
           type: "church",
           yearBuilt: "7th century",
           coordinates: [31.6, 34.6],
-          status: "damaged",
           eventIds: [],
           events: [makeEvent({ id: "2-event", date: "2023-11-20", status: "damaged" })],
-          dateDestroyed: "2023-11-20",
           description: "Test",
           historicalSignificance: "High",
           culturalValue: "High",
@@ -168,10 +157,8 @@ describe("FilterBar", () => {
           type: "museum",
           yearBuilt: "2000",
           coordinates: [31.7, 34.7],
-          status: "destroyed",
           eventIds: [],
           events: [makeEvent({ id: "3-event", date: "2024-01-05", status: "destroyed" })],
-          dateDestroyed: "2024-01-05",
           description: "Test",
           historicalSignificance: "Medium",
           culturalValue: "Medium",

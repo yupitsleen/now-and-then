@@ -87,13 +87,7 @@ export interface SiteEvent {
 }
 
 /** A site joined with its events, oldest first. */
-export type SiteWithEvents = Site & {
-  events: SiteEvent[];
-  // TEMP: removed in Task 12
-  status: string;
-  dateDestroyed?: string;
-  sourceAssessmentDate?: string;
-};
+export type SiteWithEvents = Site & { events: SiteEvent[] };
 
 /** From the flag. Reach components as Tailwind classes (bg-brand, text-accent, ...) */
 export interface SiteGroupColors {

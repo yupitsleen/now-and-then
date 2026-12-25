@@ -31,10 +31,8 @@ describe('useFilteredSites', () => {
     type: 'mosque',
     yearBuilt: '1200',
     coordinates: [31.5, 34.5],
-    status: 'destroyed',
     eventIds: [],
     events: [makeEvent({ id: 'test-site-1-event', date: '2023-10-15', status: 'destroyed' })],
-    dateDestroyed: '2023-10-15',
     lastUpdated: '2024-01-01',
     description: 'Test description',
     historicalSignificance: 'Test significance',
@@ -44,9 +42,9 @@ describe('useFilteredSites', () => {
   });
 
   const mockSites: SiteWithEvents[] = [
-    createMockSite({ id: 'site-1', type: 'mosque', status: 'destroyed' }),
-    createMockSite({ id: 'site-2', type: 'church', status: 'damaged' }),
-    createMockSite({ id: 'site-3', type: 'archaeological_site', status: 'destroyed' }),
+    createMockSite({ id: 'site-1', type: 'mosque' }),
+    createMockSite({ id: 'site-2', type: 'church' }),
+    createMockSite({ id: 'site-3', type: 'archaeological_site' }),
   ];
 
   const emptyFilters: FilterState = {

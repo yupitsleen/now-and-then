@@ -36,14 +36,14 @@ import { WAYBACK_FALLBACKS } from "../config/waybackTimeline";
  *
  * @example
  * ```typescript
- * const destructionDate = new Date('2024-01-15');
+ * const eventDate = new Date('2024-01-15');
  *
  * // Calculate 1 month before (30 days)
- * const oneMonthBefore = calculateIntervalDate(destructionDate, '1_month');
+ * const oneMonthBefore = calculateIntervalDate(eventDate, '1_month');
  * // Returns: 2023-12-16
  *
  * // Calculate 5 years before
- * const fiveYearsBefore = calculateIntervalDate(destructionDate, '5_years');
+ * const fiveYearsBefore = calculateIntervalDate(eventDate, '5_years');
  * // Returns: 2019-01-15
  * ```
  *
@@ -118,11 +118,11 @@ export function calculateIntervalDate(
  * **Decision logic:**
  * 1. For "as_large_as_possible": Use earliest release if available,
  *    otherwise fallback to calculated interval
- * 2. For "as_small_as_possible": Use latest release before destruction if available,
+ * 2. For "as_small_as_possible": Use latest release before the event if available,
  *    otherwise fallback to calculated interval
  * 3. For other intervals: Use calculated interval (no release consideration)
  *
- * @param destructionDate - The date when the heritage site was destroyed
+ * @param eventDate - The date of the event
  * @param interval - The selected comparison interval
  * @param releases - Array of available Wayback releases (chronologically ordered)
  * @returns The optimal "before" date for comparison
@@ -130,11 +130,11 @@ export function calculateIntervalDate(
  * @example
  * ```typescript
  * const releases = await fetchWaybackReleases();
- * const destructionDate = new Date('2024-01-15');
+ * const eventDate = new Date('2024-01-15');
  *
  * // Get earliest available imagery
  * const beforeDate = findBeforeRelease(
- *   destructionDate,
+ *   eventDate,
  *   'as_large_as_possible',
  *   releases
  * );
@@ -145,16 +145,16 @@ export function calculateIntervalDate(
  * @see {@link findClosestReleaseIndex} - Used to find nearest release
  */
 export function findBeforeRelease(
-  destructionDate: Date,
+  eventDate: Date,
   interval: ComparisonInterval,
   releases: WaybackRelease[]
 ): Date {
   // Handle empty releases case - use pure calculation
   if (releases.length === 0) {
-    return calculateIntervalDate(destructionDate, interval);
+    return calculateIntervalDate(eventDate, interval);
   }
 
-  const destructionTime = destructionDate.getTime();
+  const eventTime = eventDate.getTime();
 
   switch (interval) {
     case "as_large_as_possible": {
@@ -163,24 +163,24 @@ export function findBeforeRelease(
     }
 
     case "as_small_as_possible": {
-      // Find the latest release before destruction
-      const releasesBeforeDestruction = releases.filter(
-        (release) => new Date(release.releaseDate).getTime() < destructionTime
+      // Find the latest release before the event
+      const releasesBeforeEvent = releases.filter(
+        (release) => new Date(release.releaseDate).getTime() < eventTime
       );
 
-      if (releasesBeforeDestruction.length > 0) {
+      if (releasesBeforeEvent.length > 0) {
         return new Date(
-          releasesBeforeDestruction[releasesBeforeDestruction.length - 1].releaseDate
+          releasesBeforeEvent[releasesBeforeEvent.length - 1].releaseDate
         );
       }
 
-      // No release before destruction - use fallback calculation
-      return calculateIntervalDate(destructionDate, interval);
+      // No release before the event - use fallback calculation
+      return calculateIntervalDate(eventDate, interval);
     }
 
     default: {
       // For fixed intervals (1_month, 1_year, 5_years), use pure calculation
-      return calculateIntervalDate(destructionDate, interval);
+      return calculateIntervalDate(eventDate, interval);
     }
   }
 }
@@ -195,7 +195,7 @@ export function findBeforeRelease(
  * imagery comparison. It prioritizes actual Wayback release dates when available,
  * falling back to calculated intervals based on the configured values.
  *
- * @param destructionDate - The date when the heritage site was destroyed
+ * @param eventDate - The date of the event
  * @param interval - The selected comparison interval (determines time gap)
  * @param releases - Array of available Wayback satellite imagery releases,
  *                   ordered chronologically from earliest to latest
@@ -203,12 +203,12 @@ export function findBeforeRelease(
  *
  * @example
  * ```typescript
- * const destructionDate = new Date('2024-01-15');
+ * const eventDate = new Date('2024-01-15');
  * const releases = await fetchWaybackReleases();
  *
- * // Get date 1 month before destruction
+ * // Get date 1 month before the event
  * const beforeDate = calculateBeforeDate(
- *   destructionDate,
+ *   eventDate,
  *   '1_month',
  *   releases
  * );
@@ -219,12 +219,12 @@ export function findBeforeRelease(
  * @see {@link calculateIntervalDate} - Pure date calculation without releases
  */
 export function calculateBeforeDate(
-  destructionDate: Date,
+  eventDate: Date,
   interval: ComparisonInterval,
   releases: WaybackRelease[]
 ): Date {
   // Delegate to new implementation for backwards compatibility
-  return findBeforeRelease(destructionDate, interval, releases);
+  return findBeforeRelease(eventDate, interval, releases);
 }
 
 /**

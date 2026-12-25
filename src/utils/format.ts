@@ -3,7 +3,6 @@
  */
 
 import type { TranslationKey } from "../types/i18n";
-import type { SiteWithEvents } from "../types";
 import { datePrecision } from "./events";
 
 /**
@@ -83,7 +82,7 @@ export const formatDateLong = (
 
 /**
  * Converts kebab-case strings to camelCase for i18n translation keys.
- * Used to map data values (site.status, site.type) to translation key format.
+ * Used to map data values (event.status, site.type) to translation key format.
  *
  * @param value - Kebab-case string from data
  * @returns CamelCase string for translation key lookup
@@ -228,87 +227,4 @@ export const formatYearRange = (
 ): string | null => {
   if (!start && !end) return null;
   return `${start || "Start"} - ${end || "End"}`;
-};
-
-/**
- * Gets the effective destruction date for a site with fallback logic.
- *
- * **Terminology Note:**
- * - `dateDestroyed`: Exact date when site was destroyed (preferred)
- * - `sourceAssessmentDate`: Survey date when damage was documented (fallback)
- * - Display term in UI: "Survey Date" (not "Source Assessment Date")
- *
- * See `Site.sourceAssessmentDate` JSDoc in types/index.ts for full documentation.
- *
- * @param site - Site object with optional dateDestroyed and sourceAssessmentDate
- * @returns The effective destruction date (dateDestroyed or sourceAssessmentDate), or undefined if neither exists
- *
- * @example
- * // Prefers actual destruction date
- * getEffectiveDestructionDate({ dateDestroyed: "2023-10-15", sourceAssessmentDate: "2025-10-06" })
- * // => "2023-10-15"
- *
- * // Falls back to survey date when destruction date unknown
- * getEffectiveDestructionDate({ sourceAssessmentDate: "2025-10-06" })
- * // => "2025-10-06"
- *
- * // Returns undefined when no dates available
- * getEffectiveDestructionDate({})
- * // => undefined
- */
-export const getEffectiveDestructionDate = (
-  site: Pick<SiteWithEvents, "dateDestroyed" | "sourceAssessmentDate">
-): string | undefined => {
-  return site.dateDestroyed || site.sourceAssessmentDate;
-};
-
-/**
- * Sorts sites by effective destruction date (ascending, nulls last) — mirrors
- * the sites table's default sort so Prev/Next steppers walk the same order
- * as the visible rows instead of jumping.
- */
-export const sortByEffectiveDestructionDate = <
-  T extends Pick<SiteWithEvents, "dateDestroyed" | "sourceAssessmentDate">,
->(
-  sites: T[]
-): T[] => {
-  return [...sites].sort((a, b) => {
-    const av = getEffectiveDestructionDate(a);
-    const bv = getEffectiveDestructionDate(b);
-    if (av == null && bv == null) return 0;
-    if (av == null) return 1;
-    if (bv == null) return -1;
-    const as = av.toLowerCase();
-    const bs = bv.toLowerCase();
-    if (as < bs) return -1;
-    if (as > bs) return 1;
-    return 0;
-  });
-};
-
-/**
- * Checks if a site has an unknown destruction date.
- * A site has an unknown destruction date if it only has a sourceAssessmentDate
- * but no actual dateDestroyed.
- *
- * @param site - Site object with optional dateDestroyed and sourceAssessmentDate
- * @returns true if the site has only a survey date (unknown exact destruction date)
- *
- * @example
- * // Site with exact destruction date - NOT unknown
- * hasUnknownDestructionDate({ dateDestroyed: "2023-10-15", sourceAssessmentDate: "2025-10-06" })
- * // => false
- *
- * // Site with only survey date - IS unknown
- * hasUnknownDestructionDate({ sourceAssessmentDate: "2025-10-06" })
- * // => true
- *
- * // Site with no dates at all - NOT unknown (excluded from timeline entirely)
- * hasUnknownDestructionDate({})
- * // => false
- */
-export const hasUnknownDestructionDate = (
-  site: Pick<SiteWithEvents, "dateDestroyed" | "sourceAssessmentDate">
-): boolean => {
-  return !site.dateDestroyed && !!site.sourceAssessmentDate;
 };

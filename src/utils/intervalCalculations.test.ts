@@ -47,11 +47,11 @@ const mockReleases: WaybackRelease[] = [
 ];
 
 describe("calculateBeforeDate", () => {
-  const destructionDate = new Date("2024-02-15");
+  const eventDate = new Date("2024-02-15");
 
   it("calculates 'as_large_as_possible' interval correctly", () => {
     const beforeDate = calculateBeforeDate(
-      destructionDate,
+      eventDate,
       "as_large_as_possible",
       mockReleases
     );
@@ -62,20 +62,20 @@ describe("calculateBeforeDate", () => {
 
   it("calculates 'as_small_as_possible' interval correctly", () => {
     const beforeDate = calculateBeforeDate(
-      destructionDate,
+      eventDate,
       "as_small_as_possible",
       mockReleases
     );
 
-    // Should return the latest release before destruction (2024-01-15)
+    // Should return the latest release before the event (2024-01-15)
     expect(beforeDate.toISOString().split("T")[0]).toBe("2024-01-15");
   });
 
   it("calculates '1_month' interval correctly", () => {
-    const beforeDate = calculateBeforeDate(destructionDate, "1_month", mockReleases);
+    const beforeDate = calculateBeforeDate(eventDate, "1_month", mockReleases);
 
-    // Should be approximately 30 days before destruction
-    const expectedDate = new Date(destructionDate);
+    // Should be approximately 30 days before the event
+    const expectedDate = new Date(eventDate);
     expectedDate.setDate(expectedDate.getDate() - 30);
 
     expect(beforeDate.toISOString().split("T")[0]).toBe(
@@ -84,41 +84,41 @@ describe("calculateBeforeDate", () => {
   });
 
   it("calculates '1_year' interval correctly", () => {
-    const beforeDate = calculateBeforeDate(destructionDate, "1_year", mockReleases);
+    const beforeDate = calculateBeforeDate(eventDate, "1_year", mockReleases);
 
-    // Should be 1 year before destruction
-    expect(beforeDate.getFullYear()).toBe(destructionDate.getFullYear() - 1);
-    expect(beforeDate.getMonth()).toBe(destructionDate.getMonth());
+    // Should be 1 year before the event
+    expect(beforeDate.getFullYear()).toBe(eventDate.getFullYear() - 1);
+    expect(beforeDate.getMonth()).toBe(eventDate.getMonth());
   });
 
   it("calculates '5_years' interval correctly", () => {
-    const beforeDate = calculateBeforeDate(destructionDate, "5_years", mockReleases);
+    const beforeDate = calculateBeforeDate(eventDate, "5_years", mockReleases);
 
-    // Should be 5 years before destruction
-    expect(beforeDate.getFullYear()).toBe(destructionDate.getFullYear() - 5);
-    expect(beforeDate.getMonth()).toBe(destructionDate.getMonth());
+    // Should be 5 years before the event
+    expect(beforeDate.getFullYear()).toBe(eventDate.getFullYear() - 5);
+    expect(beforeDate.getMonth()).toBe(eventDate.getMonth());
   });
 
   it("handles empty releases array for 'as_large_as_possible'", () => {
     const beforeDate = calculateBeforeDate(
-      destructionDate,
+      eventDate,
       "as_large_as_possible",
       []
     );
 
-    // Should fallback to 10 years before destruction
-    expect(beforeDate.getFullYear()).toBe(destructionDate.getFullYear() - 10);
+    // Should fallback to 10 years before the event
+    expect(beforeDate.getFullYear()).toBe(eventDate.getFullYear() - 10);
   });
 
   it("handles empty releases array for 'as_small_as_possible'", () => {
     const beforeDate = calculateBeforeDate(
-      destructionDate,
+      eventDate,
       "as_small_as_possible",
       []
     );
 
-    // Should fallback to 7 days before destruction
-    const expectedDate = new Date(destructionDate);
+    // Should fallback to 7 days before the event
+    const expectedDate = new Date(eventDate);
     expectedDate.setDate(expectedDate.getDate() - 7);
 
     expect(beforeDate.toISOString().split("T")[0]).toBe(
@@ -126,7 +126,7 @@ describe("calculateBeforeDate", () => {
     );
   });
 
-  it("handles destruction before all releases for 'as_small_as_possible'", () => {
+  it("handles event before all releases for 'as_small_as_possible'", () => {
     const earlyDestruction = new Date("2010-01-01");
     const beforeDate = calculateBeforeDate(
       earlyDestruction,
@@ -134,7 +134,7 @@ describe("calculateBeforeDate", () => {
       mockReleases
     );
 
-    // Should fallback to 7 days before destruction
+    // Should fallback to 7 days before the event
     const expectedDate = new Date(earlyDestruction);
     expectedDate.setDate(expectedDate.getDate() - 7);
 
@@ -202,7 +202,7 @@ describe("findClosestReleaseIndex", () => {
 });
 
 describe("calculateBeforeDate - Edge Cases", () => {
-  it("handles invalid destruction date gracefully", () => {
+  it("handles invalid event date gracefully", () => {
     const invalidDate = new Date("invalid");
     const result = calculateBeforeDate(invalidDate, "1_month", mockReleases);
 
@@ -211,27 +211,27 @@ describe("calculateBeforeDate - Edge Cases", () => {
   });
 
   it("handles null interval string by using default", () => {
-    const destructionDate = new Date("2024-02-15");
+    const eventDate = new Date("2024-02-15");
     const emptyInterval = "" as ComparisonInterval; // Force empty string to test fallback
-    const result = calculateBeforeDate(destructionDate, emptyInterval, mockReleases);
+    const result = calculateBeforeDate(eventDate, emptyInterval, mockReleases);
 
     // Should use default (1 month fallback)
     expect(result).toBeInstanceOf(Date);
-    expect(result.getTime()).toBeLessThan(destructionDate.getTime());
+    expect(result.getTime()).toBeLessThan(eventDate.getTime());
   });
 
   it("handles empty releases array for all interval types", () => {
-    const destructionDate = new Date("2024-02-15");
+    const eventDate = new Date("2024-02-15");
     const intervals = ["1_month", "1_year", "5_years"] as const;
 
     intervals.forEach((interval) => {
-      const result = calculateBeforeDate(destructionDate, interval, []);
+      const result = calculateBeforeDate(eventDate, interval, []);
       expect(result).toBeInstanceOf(Date);
-      expect(result.getTime()).toBeLessThan(destructionDate.getTime());
+      expect(result.getTime()).toBeLessThan(eventDate.getTime());
     });
   });
 
-  it("handles destruction date at year boundary", () => {
+  it("handles event date at year boundary", () => {
     const newYearDate = new Date("2024-01-01");
     const beforeDate = calculateBeforeDate(newYearDate, "1_month", mockReleases);
 
@@ -240,7 +240,7 @@ describe("calculateBeforeDate - Edge Cases", () => {
     expect(beforeDate.getMonth()).toBe(11); // December
   });
 
-  it("handles very old destruction dates", () => {
+  it("handles very old event dates", () => {
     const ancientDate = new Date("1900-01-01");
     const beforeDate = calculateBeforeDate(ancientDate, "as_large_as_possible", mockReleases);
 
@@ -248,7 +248,7 @@ describe("calculateBeforeDate - Edge Cases", () => {
     expect(beforeDate.toISOString().split("T")[0]).toBe("2014-02-20");
   });
 
-  it("handles far future destruction dates", () => {
+  it("handles far future event dates", () => {
     const futureDate = new Date("2030-01-01");
     const beforeDate = calculateBeforeDate(futureDate, "5_years", mockReleases);
 
@@ -397,11 +397,11 @@ describe("calculateIntervalDate (Pure Function)", () => {
 });
 
 describe("findBeforeRelease (Wayback-Specific)", () => {
-  const destructionDate = new Date("2024-02-15");
+  const eventDate = new Date("2024-02-15");
 
   it("uses earliest release for 'as_large_as_possible'", () => {
     const result = findBeforeRelease(
-      destructionDate,
+      eventDate,
       "as_large_as_possible",
       mockReleases
     );
@@ -409,9 +409,9 @@ describe("findBeforeRelease (Wayback-Specific)", () => {
     expect(result.toISOString().split("T")[0]).toBe("2014-02-20");
   });
 
-  it("uses latest release before destruction for 'as_small_as_possible'", () => {
+  it("uses latest release before the event for 'as_small_as_possible'", () => {
     const result = findBeforeRelease(
-      destructionDate,
+      eventDate,
       "as_small_as_possible",
       mockReleases
     );
@@ -420,9 +420,9 @@ describe("findBeforeRelease (Wayback-Specific)", () => {
   });
 
   it("uses pure calculation for fixed intervals (1_month)", () => {
-    const result = findBeforeRelease(destructionDate, "1_month", mockReleases);
+    const result = findBeforeRelease(eventDate, "1_month", mockReleases);
 
-    const expected = new Date(destructionDate);
+    const expected = new Date(eventDate);
     expected.setDate(expected.getDate() - 30);
 
     expect(result.toISOString().split("T")[0]).toBe(
@@ -432,16 +432,16 @@ describe("findBeforeRelease (Wayback-Specific)", () => {
 
   it("falls back to pure calculation when releases array is empty", () => {
     const result = findBeforeRelease(
-      destructionDate,
+      eventDate,
       "as_large_as_possible",
       []
     );
 
     // Should use calculateIntervalDate fallback (10 years)
-    expect(result.getFullYear()).toBe(destructionDate.getFullYear() - 10);
+    expect(result.getFullYear()).toBe(eventDate.getFullYear() - 10);
   });
 
-  it("falls back to pure calculation when no release before destruction", () => {
+  it("falls back to pure calculation when no release before the event", () => {
     const earlyDestruction = new Date("2010-01-01");
     const result = findBeforeRelease(
       earlyDestruction,
@@ -461,12 +461,12 @@ describe("findBeforeRelease (Wayback-Specific)", () => {
   it("maintains backwards compatibility with calculateBeforeDate", () => {
     // Both functions should return identical results
     const oldResult = calculateBeforeDate(
-      destructionDate,
+      eventDate,
       "as_large_as_possible",
       mockReleases
     );
     const newResult = findBeforeRelease(
-      destructionDate,
+      eventDate,
       "as_large_as_possible",
       mockReleases
     );

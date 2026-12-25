@@ -38,7 +38,6 @@ const createMockSite = (overrides?: Partial<SiteWithEvents>): SiteWithEvents => 
   type: "mosque",
   yearBuilt: "1950",
   coordinates: [31.5, 34.5],
-  status: "destroyed",
   eventIds: [],
   events: [makeEvent({ id: `${overrides?.id ?? "test-site-1"}-event`, date: "2023-10-15", status: "destroyed" })],
   description: "A test mosque for sync testing",
@@ -61,8 +60,6 @@ describe("Component Synchronization", () => {
             sites={[site]}
             eventDateStart={null}
             eventDateEnd={null}
-            onDestructionDateStartChange={() => {}}
-            onDestructionDateEndChange={() => {}}
             highlightedSiteId={null}
             onSiteHighlight={onSiteHighlight}
           />
@@ -129,8 +126,6 @@ describe("Component Synchronization", () => {
             sites={[site1, site2]}
             eventDateStart={null}
             eventDateEnd={null}
-            onDestructionDateStartChange={() => {}}
-            onDestructionDateEndChange={() => {}}
             highlightedSiteId={null}
             onSiteHighlight={() => {}}
           />
@@ -159,8 +154,6 @@ describe("Component Synchronization", () => {
             sites={[site1, site2]}
             eventDateStart={null}
             eventDateEnd={null}
-            onDestructionDateStartChange={() => {}}
-            onDestructionDateEndChange={() => {}}
             highlightedSiteId="site-1"
             onSiteHighlight={() => {}}
           />
@@ -317,8 +310,6 @@ describe("Component Synchronization", () => {
             sites={[site]}
             eventDateStart={null}
             eventDateEnd={null}
-            onDestructionDateStartChange={() => {}}
-            onDestructionDateEndChange={() => {}}
             highlightedSiteId={currentHighlightedId}
             onSiteHighlight={onSiteHighlight}
           />
@@ -413,8 +404,6 @@ describe("Component Synchronization", () => {
             sites={[site]}
             eventDateStart={null}
             eventDateEnd={null}
-            onDestructionDateStartChange={() => {}}
-            onDestructionDateEndChange={() => {}}
             highlightedSiteId={null}
             onSiteHighlight={() => {}}
           />
@@ -450,8 +439,6 @@ describe("Component Synchronization", () => {
             sites={[site1, site2]}
             eventDateStart={null}
             eventDateEnd={null}
-            onDestructionDateStartChange={() => {}}
-            onDestructionDateEndChange={() => {}}
             highlightedSiteId={null}
             onSiteHighlight={onSiteHighlight}
           />
@@ -485,8 +472,6 @@ describe("Component Synchronization", () => {
             sites={[siteWithoutDate]}
             eventDateStart={null}
             eventDateEnd={null}
-            onDestructionDateStartChange={() => {}}
-            onDestructionDateEndChange={() => {}}
             highlightedSiteId={null}
             onSiteHighlight={() => {}}
           />

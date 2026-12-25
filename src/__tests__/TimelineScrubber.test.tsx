@@ -29,10 +29,8 @@ const mockSites: SiteWithEvents[] = [
     type: "mosque",
     yearBuilt: "7th century",
     coordinates: [31.5, 34.5],
-    status: "destroyed",
     eventIds: [],
     events: [makeEvent({ id: "test-site-1-event", date: "2023-10-15", status: "destroyed" })],
-    dateDestroyed: "2023-10-15",
     description: "Test description",
     historicalSignificance: "Test significance",
     culturalValue: "Test value",
@@ -44,10 +42,8 @@ const mockSites: SiteWithEvents[] = [
     type: "church",
     yearBuilt: "5th century",
     coordinates: [31.6, 34.6],
-    status: "heavily-damaged",
     eventIds: [],
     events: [makeEvent({ id: "test-site-2-event", date: "2023-11-01", status: "heavily-damaged" })],
-    dateDestroyed: "2023-11-01",
     description: "Test description 2",
     historicalSignificance: "Test significance 2",
     culturalValue: "Test value 2",
@@ -157,7 +153,7 @@ describe("TimelineScrubber", () => {
     expect(container).toBeInTheDocument();
   });
 
-  // Edge case - sites without dateDestroyed
+  // Edge case - sites without events
   it("handles sites without destruction dates", () => {
     const sitesWithoutDates: SiteWithEvents[] = [
       {
@@ -166,7 +162,6 @@ describe("TimelineScrubber", () => {
         type: "museum",
         yearBuilt: "1950",
         coordinates: [31.5, 34.5],
-        status: "destroyed",
         eventIds: [],
         events: [],
         description: "Test",

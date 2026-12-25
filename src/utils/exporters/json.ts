@@ -38,12 +38,12 @@ export const exportJSON: ExportFunction = (sites: SiteWithEvents[]): string => {
   const jsonExport: JSONExport = {
     metadata: {
       title: `${CURRENT_GROUP.name} Heritage Sites`,
-      description: `Cultural heritage sites damaged or destroyed in ${CURRENT_GROUP.name}`,
+      description: `Sites and events in ${CURRENT_GROUP.name}`,
       generated: new Date().toISOString(),
       source: `Now & Then (https://yupitsleen.github.io/now-and-then/${CURRENT_GROUP_ID}/)`,
       license: "Educational Fair Use - Attribution Required",
       siteCount: sites.length,
-      version: "1.0",
+      version: "2.0",
     },
     sites,
   };

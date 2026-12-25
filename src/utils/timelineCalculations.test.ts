@@ -301,8 +301,8 @@ describe("calculateAdjustedDateRange", () => {
     });
   });
 
-  describe("integration: filter toggle behavior", () => {
-    it("simulates showUnknownDestructionDates=true (no filter)", () => {
+  describe("with and without a filter", () => {
+    it("keeps the full range without a filter", () => {
       const events: TimelineEvent[] = [
         {
           date: new Date("2024-06-15"),
@@ -311,7 +311,6 @@ describe("calculateAdjustedDateRange", () => {
         },
       ];
 
-      // When toggle is ON (show unknown dates), hasActiveFilter = false
       const hasActiveFilter = false;
       const result = calculateAdjustedDateRange(
         events,
@@ -325,7 +324,7 @@ describe("calculateAdjustedDateRange", () => {
       expect(result.adjustedEndDate).toEqual(fallbackEnd);
     });
 
-    it("simulates showUnknownDestructionDates=false (filter active)", () => {
+    it("zooms to the events with a filter", () => {
       const eventDate = new Date("2024-06-15");
       const events: TimelineEvent[] = [
         {
@@ -335,7 +334,6 @@ describe("calculateAdjustedDateRange", () => {
         },
       ];
 
-      // When toggle is OFF (hide unknown dates), hasActiveFilter = true
       const hasActiveFilter = true;
       const result = calculateAdjustedDateRange(
         events,

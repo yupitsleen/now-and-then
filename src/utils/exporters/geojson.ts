@@ -11,7 +11,7 @@
  */
 
 import { CURRENT_GROUP, CURRENT_GROUP_ID } from "../../data/siteGroups";
-import type { SiteWithEvents } from "../../types";
+import type { SiteEvent, SiteWithEvents } from "../../types";
 import type { ExportConfig, ExportFunction } from "../../types/export";
 
 /**
@@ -23,8 +23,7 @@ interface GeoJSONProperties {
   nameArabic?: string;
   type: string;
   yearBuilt: string;
-  status: string;
-  dateDestroyed?: string;
+  events: SiteEvent[];
   coordinatesApproximate?: boolean;
   unescoListed?: boolean;
   artifactCount?: number;
@@ -80,8 +79,7 @@ function siteToGeoJSONFeature(site: SiteWithEvents): GeoJSONFeature {
       nameArabic: site.nameArabic,
       type: site.type,
       yearBuilt: site.yearBuilt,
-      status: site.status,
-      dateDestroyed: site.dateDestroyed,
+      events: site.events,
       coordinatesApproximate: site.coordinatesApproximate,
       unescoListed: site.unescoListed,
       artifactCount: site.artifactCount,
@@ -101,7 +99,7 @@ export const exportGeoJSON: ExportFunction = (sites: SiteWithEvents[]): string =
     features: sites.map(siteToGeoJSONFeature),
     metadata: {
       title: `${CURRENT_GROUP.name} Heritage Sites`,
-      description: `Cultural heritage sites damaged or destroyed in ${CURRENT_GROUP.name}`,
+      description: `Sites and events in ${CURRENT_GROUP.name}`,
       generated: new Date().toISOString(),
       source: `Now & Then (https://yupitsleen.github.io/now-and-then/${CURRENT_GROUP_ID}/)`,
       license: "Educational Fair Use - Attribution Required",

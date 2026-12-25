@@ -1,5 +1,5 @@
 import type { Site, SiteEvent, SiteGroup, SiteWithEvents } from "../types";
-import { eventPeriod, latestEvent } from "../utils/events";
+import { eventPeriod } from "../utils/events";
 import { cubaSites } from "./cubaSites";
 import { events } from "./events";
 import { lebanonSites } from "./lebanonSites";
@@ -27,14 +27,7 @@ export function joinEvents(sites: Site[], allEvents: SiteEvent[]): SiteWithEvent
         return event;
       })
       .sort((a, b) => eventPeriod(a.date).start.getTime() - eventPeriod(b.date).start.getTime());
-    const latest = latestEvent({ events: siteEvents });
-    return {
-      ...site,
-      events: siteEvents,
-      // TEMP: removed in Task 12
-      status: latest?.status ?? "unknown",
-      dateDestroyed: latest?.date,
-    };
+    return { ...site, events: siteEvents };
   });
 }
 
