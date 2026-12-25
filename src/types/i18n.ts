@@ -68,6 +68,7 @@ export interface Translations {
 
   /** Timeline component */
   timeline: {
+    toggle: string;
     play: string;
     pause: string;
     playTooltip: string;

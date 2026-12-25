@@ -26,6 +26,24 @@ test.describe('Comparison Mode - Critical Workflows', () => {
     await expect(map).toBeVisible({ timeout: 5000 });
   });
 
+  test('maps start at the earliest and latest imagery and stay there from site to site', async ({ page }) => {
+    await page.goto('/');
+    const sidebar = page.getByRole('complementary');
+    const before = page.getByTestId('date-label-before');
+    const after = page.getByTestId('date-label-after');
+    await expect(before).toHaveValue(/^2014-02/, { timeout: 30000 });
+    const latest = await after.inputValue();
+    expect(Number(latest.slice(0, 4))).toBeGreaterThanOrEqual(2025);
+
+    for (const name of [/Iqrit/, /Great Omari Mosque/]) {
+      const row = sidebar.getByRole('row', { name });
+      await row.click();
+      await expect(row).toHaveClass(/ring-2/);
+      await expect(before).toHaveValue(/^2014-02/);
+      await expect(after).toHaveValue(latest);
+    }
+  });
+
   test('with map sync on, only a site with an event moves the imagery dates', async ({ page }) => {
     await page.goto('/');
     const sidebar = page.getByRole('complementary');
@@ -41,6 +59,10 @@ test.describe('Comparison Mode - Critical Workflows', () => {
     await cemetery.click();
     await expect(cemetery).toHaveClass(/ring-2/);
     expect([await before.inputValue(), await after.inputValue()]).toEqual(dates);
+
+    // 1948, before the archive starts: the first release after it, not the newest
+    await sidebar.getByRole('row', { name: /Iqrit/ }).click();
+    await expect(after).toHaveValue(dates[0]);
 
     // Destroyed 2023-12-07
     await sidebar.getByRole('row', { name: /Great Omari Mosque/ }).click();

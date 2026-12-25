@@ -17,9 +17,20 @@ test.describe('Timeline Page - Integration', () => {
     // The comparison maps are the default view.
     await expect(page.locator('.leaflet-container').first()).toBeVisible({ timeout: 30000 });
 
-    // The imagery slider ships on, as a tab beside the site timeline.
+    // The timeline starts minimized; the imagery slider is a tab inside it.
+    const toggle = page.getByRole('button', { name: 'Timeline', exact: true });
+    await expect(toggle).toHaveAttribute('aria-expanded', 'false');
+    await expect(page.locator('#timeline-tab-imagery')).toHaveCount(0);
+    await toggle.click();
     await page.locator('#timeline-tab-imagery').click();
     await expect(page.getByTestId('wayback-slider')).toBeVisible({ timeout: 30000 });
+
+    // Minimizing hands its height to the maps (the last one: the mini map comes first).
+    const map = page.locator('.leaflet-container').last();
+    const openHeight = (await map.boundingBox())!.height;
+    await toggle.click();
+    await expect(page.getByTestId('wayback-slider')).toHaveCount(0);
+    await expect.poll(async () => (await map.boundingBox())!.height).toBeGreaterThan(openHeight + 100);
   });
 
   test('expanding the sites table takes focus and makes the dimmed content unreachable', async ({ page }) => {

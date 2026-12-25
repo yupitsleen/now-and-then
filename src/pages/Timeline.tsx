@@ -52,9 +52,6 @@ const MiniMap = lazy(() =>
 
 const allSites = sitesInGroup(CURRENT_GROUP);
 
-/** Default "before" imagery baseline */
-const WAYBACK_BASELINE_DATE = new Date("2019-06-05");
-
 /**
  * Timeline Page
  * Full-screen satellite map with Wayback imagery (historical versions)
@@ -69,16 +66,10 @@ export function Timeline() {
   // Fetch Wayback releases
   const { releases, isLoading, error } = useWaybackReleases();
 
-  // Wayback state - will be set to most recent release once loaded
-  const [currentReleaseIndex, setCurrentReleaseIndex] = useState(0);
-
-  // Set initial release to most recent (last in array) when releases are loaded
-  useEffect(() => {
-    if (releases.length > 0 && currentReleaseIndex === 0) {
-      // Only set on initial load (when still at index 0)
-      setCurrentReleaseIndex(releases.length - 1);
-    }
-  }, [releases, currentReleaseIndex]);
+  // "After" imagery, or the only map's. Null means the latest release, until the user
+  // or map sync picks one; 0 is a real choice (the earliest).
+  const [pickedReleaseIndex, setCurrentReleaseIndex] = useState<number | null>(null);
+  const currentReleaseIndex = pickedReleaseIndex ?? Math.max(0, releases.length - 1);
 
   // Filter state
   const [filters, setFilters] = useState<FilterState>(createEmptyFilterState());
@@ -106,7 +97,7 @@ export function Timeline() {
 
   // Portrait phones get a dedicated map-first layout (see spec 2026-09-27).
   // Note: portrait does NOT force imagery sync — the maps keep the same default
-  // before/after dates as the other views (baseline vs. latest). Stepping a site
+  // before/after dates as the other views (earliest vs. latest). Stepping a site
   // only pans/zooms the maps to it (via the forced zoomToSite in the portrait
   // layout), it does not re-date the imagery.
   const isPortraitPhone = useMediaQuery("(orientation: portrait) and (max-width: 767px)");
@@ -119,20 +110,8 @@ export function Timeline() {
   // Default to ON for first-load comparison view
   const [comparisonModeEnabled, setComparisonModeEnabled] = useState(true);
 
-  // Before release index for comparison mode (earlier imagery)
-  // Will be set to the release closest to the baseline below once loaded
+  // "Before" imagery for comparison mode, starting at the earliest release
   const [beforeReleaseIndex, setBeforeReleaseIndex] = useState(0);
-  const beforeReleaseInitialized = useRef(false);
-
-  // Set initial "before" release to closest to Jun 5, 2019 when releases are loaded.
-  // Runs once only - a ref guard (not "index === 0") because 0 is also a real,
-  // user-selectable release index (the earliest/Feb 2014 release).
-  useEffect(() => {
-    if (releases.length > 0 && !beforeReleaseInitialized.current) {
-      beforeReleaseInitialized.current = true;
-      setBeforeReleaseIndex(findClosestReleaseIndex(releases, WAYBACK_BASELINE_DATE));
-    }
-  }, [releases]);
 
   // Comparison interval - controls time gap between before/after imagery
   const [comparisonInterval, setComparisonInterval] = useState<ComparisonInterval>(
@@ -154,6 +133,8 @@ export function Timeline() {
 
   // View option: tabs (default) vs. both timelines stacked, as they used to be
   const [separateTimelines, setSeparateTimelines] = useState(false);
+  // Minimized on every page load: the maps and the sites table come first.
+  const [timelineOpen, setTimelineOpen] = useState(false);
   const [timelineTab, setTimelineTab] = useState<"imagery" | "sites">("sites");
 
   // Full-screen sites table (same expanded variant the Data page uses)
@@ -199,7 +180,7 @@ export function Timeline() {
   const tabPanelClass = stacked ? "" : "h-full [&>*]:h-full";
 
   // The per-map imagery nav only makes sense while the imagery slider is on screen.
-  const imageryVisible = stacked || (tabbed && timelineTab === "imagery");
+  const imageryVisible = timelineOpen && (stacked || timelineTab === "imagery");
 
   // Tab roles only apply while the tabs are on screen; the stacked layout has no
   // tablist, so the panels are just sections.
@@ -334,15 +315,12 @@ export function Timeline() {
 
   /**
    * Reset wayback sliders to the same positions they load with
-   * Green slider (after) goes to last release (most recent)
-   * Yellow slider (before) goes back to the baseline release, not the earliest
+   * Before goes to the earliest release, after to the latest
    */
   const handleWaybackReset = useCallback(() => {
-    if (releases.length > 0) {
-      setCurrentReleaseIndex(releases.length - 1); // Most recent
-      setBeforeReleaseIndex(findClosestReleaseIndex(releases, WAYBACK_BASELINE_DATE));
-    }
-  }, [releases]);
+    setCurrentReleaseIndex(null);
+    setBeforeReleaseIndex(0);
+  }, []);
 
   /**
    * Reload page to retry loading Wayback releases
@@ -528,12 +506,12 @@ export function Timeline() {
         {/* Success state - Map + Wayback controls */}
         {!isLoading && !error && releases.length > 0 && (
           <AnimationProvider sites={filteredSites}>
-            {/* Sidebar + map on top; the Wayback slider and scrubber span full width below */}
+            {/* Sidebar and mini map on the left; maps and timeline on the right */}
             <div
               className="flex flex-col gap-2 flex-1 min-h-0 relative"
               onClick={exitExpandedOnOutsideClick}
             >
-              {/* Top row: filter sidebar beside the map */}
+              {/* The sidebar column beside the map column */}
               <div
                 className="flex flex-col md:flex-row gap-2 flex-1 min-h-0"
                 onClick={exitExpandedOnOutsideClick}
@@ -546,7 +524,15 @@ export function Timeline() {
                 )}
                 {/* Full content height, no vertical inset: the sidebar's top edge doesn't
                     move when the table expands, it only grows downward past the timeline. */}
-                <div className={tableExpanded ? "absolute inset-y-0 left-0 z-40 flex" : "contents"}>
+                <div
+                  className={
+                    tableExpanded
+                      ? "absolute inset-y-0 left-0 z-40 flex"
+                      : sidebarRailed
+                        ? "contents"
+                        : "md:flex md:flex-col md:gap-2 md:min-h-0 md:[&>aside]:flex-1 md:[&>aside]:min-h-0"
+                  }
+                >
                 <FilterBar
                   variant="sidebar"
                   filters={filters}
@@ -598,10 +584,28 @@ export function Timeline() {
                     />
                   }
                 />
+                {/* Mini overview map, under the sidebar and gone with it. Below md the
+                    sidebar collapses to the Search+Filters bar, so it hides too. */}
+                {!sidebarRailed && !tableExpanded && (
+                  <div
+                    className={`hidden md:block flex-shrink-0 h-[150px] ${t.border.primary2} rounded shadow-xl overflow-hidden`}
+                    style={{ width: sidebarWidth }}
+                  >
+                    <Suspense fallback={<SkeletonMap />}>
+                      <MiniMap
+                        highlightedSite={
+                          highlightedSiteId
+                            ? filteredSites.find((s) => s.id === highlightedSiteId) ?? null
+                            : null
+                        }
+                      />
+                    </Suspense>
+                  </div>
+                )}
                 </div>
 
                 {/* Map column — dimmed and unreachable while the table is expanded */}
-                <div className="flex-1 min-w-0 min-h-0 flex flex-col" inert={tableExpanded}>
+                <div className="flex-1 min-w-0 min-h-0 flex flex-col gap-2" inert={tableExpanded}>
 
             {/* Full-screen satellite map with Wayback imagery */}
             <div
@@ -682,36 +686,33 @@ export function Timeline() {
                 )}
               </Suspense>
             </div>
-                </div>
-              </div>
 
-            {/* Bottom row: mini locator map + timeline panels */}
-            <div className="flex-shrink-0 flex gap-2 relative z-10" inert={tableExpanded}>
-              {/* Mini overview map — same width as the sidebar, and gone with it:
-                  below md the sidebar collapses to the Search+Filters bar
-                  (FilterBar's `hidden md:flex`), so the mini-map hides too. */}
-              {!sidebarRailed && (
-                <div
-                  className={`hidden md:block flex-shrink-0 ${t.border.primary2} rounded shadow-xl overflow-hidden`}
-                  style={{ width: sidebarWidth }}
-                >
-                  <Suspense fallback={<SkeletonMap />}>
-                    <MiniMap
-                      highlightedSite={
-                        highlightedSiteId
-                          ? filteredSites.find((s) => s.id === highlightedSiteId) ?? null
-                          : null
-                      }
-                    />
-                  </Suspense>
-                </div>
-              )}
+            <button
+              type="button"
+              onClick={() => setTimelineOpen(!timelineOpen)}
+              aria-expanded={timelineOpen}
+              aria-controls={timelineOpen ? "timeline-section" : undefined}
+              className={`flex-shrink-0 flex items-center justify-center gap-1.5 py-1 text-xs font-bold rounded shadow-xl relative z-10 transition-colors focus:ring-2 focus:ring-brand focus:outline-none ${t.border.primary2} ${t.containerBg.solid} ${t.bg.hover} ${t.text.heading}`}
+            >
+              {translate("timeline.toggle")}
+              <svg
+                className={`w-4 h-4 ${timelineOpen ? "" : "rotate-180"}`}
+                fill="none"
+                stroke="currentColor"
+                viewBox="0 0 24 24"
+                aria-hidden="true"
+              >
+                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M19 9l-7 7-7-7" />
+              </svg>
+            </button>
 
-            {/* Combined panel: tabs sit inside the panel's top-left corner. The
+            {timelineOpen && (
+            /* Combined panel: tabs sit inside the panel's top-left corner. The
                 `timeline-tabbed` class tells the panels' control rows to indent past
-                the tablist. Hidden when the user opts into the stacked layout. */}
+                the tablist. Hidden when the user opts into the stacked layout. */
             <div
-              className={`flex-1 min-w-0 flex flex-col gap-2 relative ${tabbed ? "timeline-tabbed" : ""}`}
+              id="timeline-section"
+              className={`flex-shrink-0 min-w-0 flex flex-col gap-2 relative z-10 ${tabbed ? "timeline-tabbed" : ""}`}
             >
             {tabbed && (
               <div
@@ -798,7 +799,9 @@ export function Timeline() {
               </div>
             </div>
             </div>
-            </div>
+            )}
+                </div>
+              </div>
 
             {/* Expanded sites table — floats over the maps and timeline (both stay
                 visible behind the dimmed backdrop) but leaves the sidebar clear, so the

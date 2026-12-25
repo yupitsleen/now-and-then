@@ -26,6 +26,7 @@ export const en: Translations = {
   },
 
   timeline: {
+    toggle: "Timeline",
     play: "Play",
     pause: "Pause",
     playTooltip: "Animate the left map to show events over time",

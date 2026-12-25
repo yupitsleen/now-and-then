@@ -59,7 +59,7 @@ export function TimelineHelpModal() {
         <section>
           <h3 className={`text-lg font-semibold mb-2 ${t.text.subheading}`}>Navigation Controls</h3>
           <ul className="text-sm space-y-1 list-disc list-inside">
-            <li><strong>Reset:</strong> Return to the first imagery version (2014)</li>
+            <li><strong>Reset:</strong> Return to the earliest imagery on the left and the latest on the right</li>
             <li><strong>Previous (⏮):</strong> Go to the previous year marker</li>
             <li><strong>Play/Pause (▶/⏸):</strong> Automatically advance through time</li>
             <li><strong>Next (⏭):</strong> Jump to the next year marker</li>
@@ -69,6 +69,7 @@ export function TimelineHelpModal() {
         <section>
           <h3 className={`text-lg font-semibold mb-2 ${t.text.subheading}`}>Site Timeline (Bottom)</h3>
           <ul className="text-sm space-y-1 list-disc list-inside">
+            <li>Starts minimized; click Timeline below the maps to open it</li>
             <li>Shows the events at every site</li>
             <li>Click a red dot to highlight the site on the map</li>
             <li>Highlighted sites show with a black dot and enlarged marker</li>

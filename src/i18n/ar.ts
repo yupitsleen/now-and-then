@@ -26,6 +26,7 @@ export const ar: Translations = {
   },
 
   timeline: {
+    toggle: "الجدول الزمني",
     play: "تشغيل",
     pause: "إيقاف مؤقت",
     playTooltip: "تحريك الخريطة لإظهار الأحداث بمرور الوقت",
