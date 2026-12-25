@@ -1,18 +1,19 @@
 import { describe, it, expect } from "vitest";
 import { renderHook } from "@testing-library/react";
 import { useDefaultYearRange } from "./useDefaultYearRange";
-import type { Site } from "../types";
+import { makeEvent } from "../test-utils/makeSite";
+import type { SiteWithEvents } from "../types";
 
 describe("useDefaultYearRange", () => {
-  const mockSites: Site[] = [
+  const mockSites: SiteWithEvents[] = [
     {
       id: "1",
       name: "Ancient Site",
       type: "mosque",
       yearBuilt: "800 BCE",
       coordinates: [31.5, 34.5],
-      status: "destroyed",
-      dateDestroyed: "2023-10-15",
+      eventIds: [],
+      events: [makeEvent({ id: "1-event", date: "2023-10-15", status: "destroyed" })],
       description: "Test",
       historicalSignificance: "High",
       culturalValue: "High",
@@ -24,8 +25,8 @@ describe("useDefaultYearRange", () => {
       type: "museum",
       yearBuilt: "1950",
       coordinates: [31.6, 34.6],
-      status: "destroyed",
-      dateDestroyed: "2023-12-20",
+      eventIds: [],
+      events: [makeEvent({ id: "2-event", date: "2023-12-20", status: "destroyed" })],
       description: "Test",
       historicalSignificance: "Medium",
       culturalValue: "Medium",
@@ -42,7 +43,7 @@ describe("useDefaultYearRange", () => {
   });
 
   it("returns fallback values when no sites have yearBuilt", () => {
-    const sitesWithoutYears: Site[] = [
+    const sitesWithoutYears: SiteWithEvents[] = [
       {
         ...mockSites[0],
         yearBuilt: undefined,
@@ -67,7 +68,7 @@ describe("useDefaultYearRange", () => {
   });
 
   it("handles CE-only sites correctly", () => {
-    const ceSites: Site[] = [
+    const ceSites: SiteWithEvents[] = [
       {
         ...mockSites[0],
         yearBuilt: "1200",
@@ -86,7 +87,7 @@ describe("useDefaultYearRange", () => {
   });
 
   it("formats negative years as absolute values (for BCE display)", () => {
-    const bceSites: Site[] = [
+    const bceSites: SiteWithEvents[] = [
       {
         ...mockSites[0],
         yearBuilt: "500 BCE",

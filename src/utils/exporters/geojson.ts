@@ -10,8 +10,8 @@
  * @see https://tools.ietf.org/html/rfc7946
  */
 
-import { LOCATION, LOCATION_ID } from "../../config/locations";
-import type { Site } from "../../types";
+import { CURRENT_GROUP, CURRENT_GROUP_ID } from "../../data/siteGroups";
+import type { SiteEvent, SiteWithEvents } from "../../types";
 import type { ExportConfig, ExportFunction } from "../../types/export";
 
 /**
@@ -23,8 +23,7 @@ interface GeoJSONProperties {
   nameArabic?: string;
   type: string;
   yearBuilt: string;
-  status: string;
-  dateDestroyed?: string;
+  events: SiteEvent[];
   coordinatesApproximate?: boolean;
   unescoListed?: boolean;
   artifactCount?: number;
@@ -65,7 +64,7 @@ interface GeoJSONFeatureCollection {
  * IMPORTANT: GeoJSON uses [longitude, latitude] order (opposite of Leaflet)
  * Leaflet uses [lat, lng], GeoJSON uses [lng, lat]
  */
-function siteToGeoJSONFeature(site: Site): GeoJSONFeature {
+function siteToGeoJSONFeature(site: SiteWithEvents): GeoJSONFeature {
   const [lat, lng] = site.coordinates; // Leaflet format: [lat, lng]
 
   return {
@@ -80,8 +79,7 @@ function siteToGeoJSONFeature(site: Site): GeoJSONFeature {
       nameArabic: site.nameArabic,
       type: site.type,
       yearBuilt: site.yearBuilt,
-      status: site.status,
-      dateDestroyed: site.dateDestroyed,
+      events: site.events,
       coordinatesApproximate: site.coordinatesApproximate,
       unescoListed: site.unescoListed,
       artifactCount: site.artifactCount,
@@ -95,15 +93,15 @@ function siteToGeoJSONFeature(site: Site): GeoJSONFeature {
  * @param sites - Array of sites to export
  * @returns GeoJSON string (RFC 7946 compliant)
  */
-export const exportGeoJSON: ExportFunction = (sites: Site[]): string => {
+export const exportGeoJSON: ExportFunction = (sites: SiteWithEvents[]): string => {
   const featureCollection: GeoJSONFeatureCollection = {
     type: "FeatureCollection",
     features: sites.map(siteToGeoJSONFeature),
     metadata: {
-      title: `${LOCATION.name} Heritage Sites`,
-      description: `Cultural heritage sites damaged or destroyed in ${LOCATION.name}`,
+      title: `${CURRENT_GROUP.name} Heritage Sites`,
+      description: `Sites and events in ${CURRENT_GROUP.name}`,
       generated: new Date().toISOString(),
-      source: `Now & Then (https://yupitsleen.github.io/now-and-then/${LOCATION_ID}/)`,
+      source: `Now & Then (https://yupitsleen.github.io/now-and-then/${CURRENT_GROUP_ID}/)`,
       license: "Educational Fair Use - Attribution Required",
       siteCount: sites.length,
     },

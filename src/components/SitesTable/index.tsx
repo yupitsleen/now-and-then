@@ -1,11 +1,11 @@
-import type { Site } from "../../types";
+import type { SiteWithEvents } from "../../types";
 import { SitesTableMobile } from "./SitesTableMobile";
 import { SitesTableDesktop } from "./SitesTableDesktop";
 
 interface SitesTableProps {
-  sites: Site[];
-  onSiteClick?: (site: Site) => void;
-  onSiteTypeClick?: (site: Site) => void; // Opens detail from the type icon only
+  sites: SiteWithEvents[];
+  onSiteClick?: (site: SiteWithEvents) => void;
+  onSiteTypeClick?: (site: SiteWithEvents) => void; // Opens detail from the type icon only
   onSiteHighlight?: (siteId: string | null) => void;
   highlightedSiteId?: string | null;
   onExpandTable?: () => void;
@@ -24,11 +24,11 @@ interface SitesTableProps {
  * Table view of heritage sites with click-to-view-details and sorting
  * Supports compact, expanded, and mobile accordion variants
  *
- * @variant compact - Desktop sidebar table (Name, Status, Destruction Date, Actions)
- * @variant expanded - Full modal table with all fields (Type, Status, Dates)
+ * @variant compact - Desktop sidebar table (Name, Event, Event date)
+ * @variant expanded - Full modal table with all fields 
  * @variant mobile - Accordion list for screens < 768px (Name/Type/Date collapsed, tap to expand for full details)
  *
- * Mobile features: Status shown via name color, sortable columns, sticky headers, inline detail expansion
+ * Mobile features: Latest event's status shown via name color, sortable columns, sticky headers, inline detail expansion
  */
 export function SitesTable({
   sites,

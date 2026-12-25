@@ -1,21 +1,22 @@
 import { describe, it, expect } from "vitest";
 import {
   filterSitesByTypeAndStatus,
-  filterSitesByDestructionDate,
+  filterSitesByEventDate,
   filterSitesByCreationYear,
   parseYearBuilt,
 } from "./siteFilters";
-import type { Site } from "../types";
+import { makeEvent, makeSite } from "../test-utils/makeSite";
+import type { SiteWithEvents } from "../types";
 
-const mockSites: Site[] = [
+const mockSites: SiteWithEvents[] = [
   {
     id: "ancient-site",
     name: "Ancient Site",
     type: "archaeological",
     yearBuilt: "800 BCE - 1100 CE",
     coordinates: [31.5, 34.4],
-    status: "destroyed",
-    dateDestroyed: "2023-10-15",
+    eventIds: [],
+    events: [makeEvent({ id: "ancient-site-event", date: "2023-10-15", status: "destroyed" })],
     lastUpdated: "2024-01-01",
     description: "Ancient site",
     historicalSignificance: "Test",
@@ -29,8 +30,8 @@ const mockSites: Site[] = [
     type: "mosque",
     yearBuilt: "7th century",
     coordinates: [31.5, 34.4],
-    status: "heavily-damaged",
-    dateDestroyed: "2023-12-01",
+    eventIds: [],
+    events: [makeEvent({ id: "medieval-site-event", date: "2023-12-01", status: "heavily-damaged" })],
     lastUpdated: "2024-01-01",
     description: "Medieval site",
     historicalSignificance: "Test",
@@ -44,8 +45,8 @@ const mockSites: Site[] = [
     type: "museum",
     yearBuilt: "1950",
     coordinates: [31.5, 34.4],
-    status: "damaged",
-    dateDestroyed: "2024-01-15",
+    eventIds: [],
+    events: [makeEvent({ id: "modern-site-event", date: "2024-01-15", status: "damaged" })],
     lastUpdated: "2024-01-01",
     description: "Modern site",
     historicalSignificance: "Test",
@@ -54,39 +55,6 @@ const mockSites: Site[] = [
     sources: [],
   },
 ];
-
-// Additional test sites for sourceAssessmentDate testing
-const surveyOnlySite2025: Site = {
-  id: "survey-only-2025",
-  name: "Survey Only Site 2025",
-  type: "mosque",
-  yearBuilt: "1200",
-  coordinates: [31.5, 34.4],
-  status: "threatened",
-  sourceAssessmentDate: "2025-10-06",
-  lastUpdated: "2024-01-01",
-  description: "Site with only survey date in 2025",
-  historicalSignificance: "Test",
-  culturalValue: "Test",
-  images: { before: { url: "/test.jpg", credit: "Test" } },
-  sources: [],
-};
-
-const surveyOnlySite2023: Site = {
-  id: "survey-only-2023",
-  name: "Survey Only Site 2023",
-  type: "church",
-  yearBuilt: "1500",
-  coordinates: [31.5, 34.4],
-  status: "damaged",
-  sourceAssessmentDate: "2023-11-15",
-  lastUpdated: "2024-01-01",
-  description: "Site with only survey date in 2023",
-  historicalSignificance: "Test",
-  culturalValue: "Test",
-  images: { before: { url: "/test.jpg", credit: "Test" } },
-  sources: [],
-};
 
 describe("filterSitesByTypeAndStatus", () => {
   it("returns all sites when no filters selected", () => {
@@ -106,6 +74,15 @@ describe("filterSitesByTypeAndStatus", () => {
     expect(result[0].id).toBe("ancient-site");
   });
 
+  it("reads the status from the latest event", () => {
+    const sites = [
+      makeSite({ id: "two", events: [makeEvent({ id: "a", date: "2004", status: "damaged" }), makeEvent({ id: "b", date: "2023", status: "destroyed" })] }),
+      makeSite({ id: "none", events: [] }),
+    ];
+    expect(filterSitesByTypeAndStatus(sites, [], ["destroyed"]).map((s) => s.id)).toEqual(["two"]);
+    expect(filterSitesByTypeAndStatus(sites, [], ["damaged"])).toEqual([]);
+  });
+
   it("filters by both type and status", () => {
     const result = filterSitesByTypeAndStatus(mockSites, ["mosque"], ["heavily-damaged"]);
     expect(result).toHaveLength(1);
@@ -113,14 +90,14 @@ describe("filterSitesByTypeAndStatus", () => {
   });
 });
 
-describe("filterSitesByDestructionDate", () => {
+describe("filterSitesByEventDate", () => {
   it("returns all sites when no date range specified", () => {
-    const result = filterSitesByDestructionDate(mockSites, null, null);
+    const result = filterSitesByEventDate(mockSites, null, null);
     expect(result).toHaveLength(3);
   });
 
   it("filters by start date", () => {
-    const result = filterSitesByDestructionDate(
+    const result = filterSitesByEventDate(
       mockSites,
       new Date("2023-12-01"),
       null
@@ -131,7 +108,7 @@ describe("filterSitesByDestructionDate", () => {
   });
 
   it("filters by end date", () => {
-    const result = filterSitesByDestructionDate(
+    const result = filterSitesByEventDate(
       mockSites,
       null,
       new Date("2023-12-31")
@@ -142,7 +119,7 @@ describe("filterSitesByDestructionDate", () => {
   });
 
   it("filters by date range", () => {
-    const result = filterSitesByDestructionDate(
+    const result = filterSitesByEventDate(
       mockSites,
       new Date("2023-11-01"),
       new Date("2023-12-31")
@@ -151,87 +128,23 @@ describe("filterSitesByDestructionDate", () => {
     expect(result.map((s) => s.id)).toContain("medieval-site");
   });
 
-  it("uses sourceAssessmentDate as fallback when dateDestroyed is not available", () => {
-    const result = filterSitesByDestructionDate(
-      [surveyOnlySite2025],
-      new Date("2025-01-01"),
-      new Date("2025-12-31")
-    );
-    expect(result).toHaveLength(1);
-    expect(result[0].id).toBe("survey-only-2025");
+  it("hides sites without events only while a range is set", () => {
+    const sites = [makeSite({ id: "no-events", events: [] })];
+    expect(filterSitesByEventDate(sites, null, null)).toEqual(sites);
+    expect(filterSitesByEventDate(sites, new Date("1900-01-01"), null)).toEqual([]);
+    expect(filterSitesByEventDate(sites, null, new Date("2100-01-01"))).toEqual([]);
   });
 
-  it("filters out sites with sourceAssessmentDate outside the range", () => {
-    const sitesWithSurveys = [...mockSites, surveyOnlySite2025, surveyOnlySite2023];
-    const result = filterSitesByDestructionDate(
-      sitesWithSurveys,
-      new Date("2024-01-01"),
-      new Date("2024-12-31")
-    );
-    expect(result).toHaveLength(1);
-    expect(result[0].id).toBe("modern-site");
-    expect(result.map((s) => s.id)).not.toContain("survey-only-2025");
-    expect(result.map((s) => s.id)).not.toContain("survey-only-2023");
-  });
+  it("matches a site on any of its events", () => {
+    const site = makeSite({
+      events: [makeEvent({ id: "old", date: "2004" }), makeEvent({ id: "new", date: "2023-10" })],
+    });
+    const matches = (start: string, end: string): boolean =>
+      filterSitesByEventDate([site], new Date(start), new Date(end)).length === 1;
 
-  it("excludes sites with neither dateDestroyed nor sourceAssessmentDate when filter is active", () => {
-    const siteWithoutDates: Site = {
-      id: "no-dates",
-      name: "No Dates Site",
-      type: "mosque",
-      yearBuilt: "1200",
-      coordinates: [31.5, 34.4],
-      status: "unknown",
-      lastUpdated: "2024-01-01",
-      description: "Test",
-      historicalSignificance: "Test",
-      culturalValue: "Test",
-      images: { before: { url: "/test.jpg", credit: "Test" } },
-      sources: [],
-    };
-
-    const result = filterSitesByDestructionDate(
-      [...mockSites, surveyOnlySite2025, surveyOnlySite2023, siteWithoutDates],
-      new Date("2023-01-01"),
-      new Date("2025-12-31")
-    );
-    expect(result.map((s) => s.id)).not.toContain("no-dates");
-  });
-
-  it("prefers dateDestroyed over sourceAssessmentDate when both exist", () => {
-    const siteWithBoth: Site = {
-      id: "both-dates",
-      name: "Both Dates Site",
-      type: "mosque",
-      yearBuilt: "1200",
-      coordinates: [31.5, 34.4],
-      status: "destroyed",
-      dateDestroyed: "2023-06-15",
-      sourceAssessmentDate: "2025-10-06",
-      lastUpdated: "2024-01-01",
-      description: "Test",
-      historicalSignificance: "Test",
-      culturalValue: "Test",
-      images: { before: { url: "/test.jpg", credit: "Test" } },
-      sources: [],
-    };
-
-    // Should use dateDestroyed (2023-06-15), not sourceAssessmentDate (2025-10-06)
-    const result = filterSitesByDestructionDate(
-      [siteWithBoth],
-      new Date("2023-01-01"),
-      new Date("2023-12-31")
-    );
-    expect(result).toHaveLength(1);
-    expect(result[0].id).toBe("both-dates");
-
-    // Should NOT include site when filtering for 2025
-    const result2025 = filterSitesByDestructionDate(
-      [siteWithBoth],
-      new Date("2025-01-01"),
-      new Date("2025-12-31")
-    );
-    expect(result2025).toHaveLength(0);
+    expect(matches("2004-06-01", "2005-01-01")).toBe(true);
+    expect(matches("2023-10-15", "2023-10-16")).toBe(true);
+    expect(matches("2010-01-01", "2011-01-01")).toBe(false);
   });
 });
 
@@ -347,31 +260,6 @@ describe("parseYearBuilt", () => {
     it("parses approximations with century format", () => {
       expect(parseYearBuilt("circa 7th century")).toBe(650);
       expect(parseYearBuilt("~16th century")).toBe(1550);
-    });
-  });
-
-  describe("Islamic calendar (AH)", () => {
-    it("converts AH to Gregorian", () => {
-      // AH 1 ≈ 622 CE
-      expect(parseYearBuilt("1 AH")).toBe(623);
-
-      // AH 100 ≈ 622 + (100 * 0.97) ≈ 719
-      expect(parseYearBuilt("100 AH")).toBe(719);
-
-      // AH 750 ≈ 622 + (750 * 0.97) ≈ 1350
-      expect(parseYearBuilt("750 AH")).toBe(1350);
-
-      // AH 1400 ≈ 622 + (1400 * 0.97) ≈ 1980
-      expect(parseYearBuilt("1400 AH")).toBe(1980);
-    });
-
-    it("handles lowercase 'ah'", () => {
-      expect(parseYearBuilt("750 ah")).toBe(1350);
-    });
-
-    it("handles AH with approximations", () => {
-      expect(parseYearBuilt("circa 750 AH")).toBe(1350);
-      expect(parseYearBuilt("~1000 AH")).toBe(1592);
     });
   });
 

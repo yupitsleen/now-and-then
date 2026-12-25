@@ -1,5 +1,5 @@
 import type { ReactNode } from "react";
-import type { LocationId } from "../../config/locations";
+import type { SiteGroupId } from "../../data/siteGroups";
 
 // Drawn rather than emoji: Windows shows flag emoji as two letters.
 const PALESTINE_FLAG = (
@@ -11,7 +11,7 @@ const PALESTINE_FLAG = (
   </>
 );
 
-const FLAGS: Record<LocationId, ReactNode> = {
+const FLAGS: Record<SiteGroupId, ReactNode> = {
   gaza: PALESTINE_FLAG,
   "west-bank": PALESTINE_FLAG,
   lebanon: (
@@ -37,16 +37,16 @@ const FLAGS: Record<LocationId, ReactNode> = {
   ),
 };
 
-/** Small flag for a location. Decorative: the name is always beside it or in the label. */
-export function FlagIcon({ location }: { location: LocationId }) {
+/** Small flag for a site group. Decorative: the name is always beside it or in the label. */
+export function FlagIcon({ group }: { group: SiteGroupId }) {
   return (
     <svg
       viewBox="0 0 60 30"
       className="w-6 h-3 flex-shrink-0 ring-1 ring-white/30"
       aria-hidden="true"
-      data-flag={location}
+      data-flag={group}
     >
-      {FLAGS[location]}
+      {FLAGS[group]}
     </svg>
   );
 }

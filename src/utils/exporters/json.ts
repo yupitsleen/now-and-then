@@ -8,8 +8,8 @@
  * - Data exchange
  */
 
-import { LOCATION, LOCATION_ID } from "../../config/locations";
-import type { Site } from "../../types";
+import { CURRENT_GROUP, CURRENT_GROUP_ID } from "../../data/siteGroups";
+import type { SiteWithEvents } from "../../types";
 import type { ExportConfig, ExportFunction } from "../../types/export";
 
 /**
@@ -25,7 +25,7 @@ interface JSONExport {
     siteCount: number;
     version: string;
   };
-  sites: Site[];
+  sites: SiteWithEvents[];
 }
 
 /**
@@ -34,16 +34,16 @@ interface JSONExport {
  * @param sites - Array of sites to export
  * @returns JSON string with metadata wrapper
  */
-export const exportJSON: ExportFunction = (sites: Site[]): string => {
+export const exportJSON: ExportFunction = (sites: SiteWithEvents[]): string => {
   const jsonExport: JSONExport = {
     metadata: {
-      title: `${LOCATION.name} Heritage Sites`,
-      description: `Cultural heritage sites damaged or destroyed in ${LOCATION.name}`,
+      title: `${CURRENT_GROUP.name} Heritage Sites`,
+      description: `Sites and events in ${CURRENT_GROUP.name}`,
       generated: new Date().toISOString(),
-      source: `Now & Then (https://yupitsleen.github.io/now-and-then/${LOCATION_ID}/)`,
+      source: `Now & Then (https://yupitsleen.github.io/now-and-then/${CURRENT_GROUP_ID}/)`,
       license: "Educational Fair Use - Attribution Required",
       siteCount: sites.length,
-      version: "1.0",
+      version: "2.0",
     },
     sites,
   };

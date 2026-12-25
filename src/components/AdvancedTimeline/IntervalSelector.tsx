@@ -26,7 +26,7 @@ interface IntervalSelectorProps {
  *
  * Dropdown selector for comparison mode intervals.
  * Only active when BOTH comparison mode AND sync map version are enabled.
- * This is because the interval is only used when syncing map to site destruction dates.
+ * This is because the interval is only used when syncing map to event dates.
  */
 export function IntervalSelector({
   value,

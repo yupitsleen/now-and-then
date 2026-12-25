@@ -3,11 +3,8 @@ import {
   type FilterState,
   createEmptyFilterState,
   isFilterStateEmpty,
-  isDestructionDateFilterActive,
-  isDestructionDateRangeApplied,
+  isEventDateFilterActive,
   areFiltersEqual,
-  DEFAULT_DESTRUCTION_DATE_START,
-  DEFAULT_DESTRUCTION_DATE_END,
 } from './filters';
 
 describe('Filter Utilities', () => {
@@ -17,74 +14,24 @@ describe('Filter Utilities', () => {
 
       expect(empty.selectedTypes).toEqual([]);
       expect(empty.selectedStatuses).toEqual([]);
-      // Defaults to the initial destruction-date window, not null
-      expect(empty.destructionDateStart).toEqual(DEFAULT_DESTRUCTION_DATE_START);
-      expect(empty.destructionDateEnd).toEqual(DEFAULT_DESTRUCTION_DATE_END);
+      expect(empty.eventDateStart).toBeNull();
+      expect(empty.eventDateEnd).toBeNull();
       expect(empty.creationYearStart).toBeNull();
       expect(empty.creationYearEnd).toBeNull();
       expect(empty.searchTerm).toBe('');
     });
   });
 
-  describe('isDestructionDateFilterActive', () => {
-    it('treats the default window as not a filter', () => {
-      expect(
-        isDestructionDateFilterActive(
-          DEFAULT_DESTRUCTION_DATE_START,
-          DEFAULT_DESTRUCTION_DATE_END
-        )
-      ).toBe(false);
-    });
+  describe('isEventDateFilterActive', () => {
+    const date = new Date('2024-01-01');
 
-    it('is active when the start deviates from the default', () => {
-      expect(
-        isDestructionDateFilterActive(
-          new Date('2024-01-01'),
-          DEFAULT_DESTRUCTION_DATE_END
-        )
-      ).toBe(true);
-    });
-
-    it('is active when the end deviates from the default', () => {
-      expect(
-        isDestructionDateFilterActive(
-          DEFAULT_DESTRUCTION_DATE_START,
-          new Date('2025-01-01')
-        )
-      ).toBe(true);
-    });
-
-    it('is active when the end is cleared to unbounded', () => {
-      expect(
-        isDestructionDateFilterActive(DEFAULT_DESTRUCTION_DATE_START, null)
-      ).toBe(true);
-    });
-
-    it('is active when the start is cleared to unbounded', () => {
-      expect(
-        isDestructionDateFilterActive(null, DEFAULT_DESTRUCTION_DATE_END)
-      ).toBe(true);
-    });
-  });
-
-  describe('isDestructionDateRangeApplied', () => {
-    it('is true for the default window, so the facet still shows a badge', () => {
-      expect(
-        isDestructionDateRangeApplied(
-          DEFAULT_DESTRUCTION_DATE_START,
-          DEFAULT_DESTRUCTION_DATE_END
-        )
-      ).toBe(true);
-    });
-
-    it('is true when only one bound is set', () => {
-      expect(
-        isDestructionDateRangeApplied(DEFAULT_DESTRUCTION_DATE_START, null)
-      ).toBe(true);
-    });
-
-    it('is false only when both bounds are cleared', () => {
-      expect(isDestructionDateRangeApplied(null, null)).toBe(false);
+    it.each([
+      [null, null, false],
+      [date, null, true],
+      [null, date, true],
+      [date, date, true],
+    ])('from %s to %s → %s', (start, end, active) => {
+      expect(isEventDateFilterActive(start, end)).toBe(active);
     });
   });
 
@@ -110,18 +57,18 @@ describe('Filter Utilities', () => {
       expect(isFilterStateEmpty(state)).toBe(false);
     });
 
-    it('returns false when destruction date start is set', () => {
+    it('returns false when event date start is set', () => {
       const state: FilterState = {
         ...createEmptyFilterState(),
-        destructionDateStart: new Date('2023-01-01'),
+        eventDateStart: new Date('2023-01-01'),
       };
       expect(isFilterStateEmpty(state)).toBe(false);
     });
 
-    it('returns false when destruction date end is set', () => {
+    it('returns false when event date end is set', () => {
       const state: FilterState = {
         ...createEmptyFilterState(),
-        destructionDateEnd: new Date('2024-01-01'),
+        eventDateEnd: new Date('2024-01-01'),
       };
       expect(isFilterStateEmpty(state)).toBe(false);
     });
@@ -170,8 +117,8 @@ describe('Filter Utilities', () => {
       const a: FilterState = {
         selectedTypes: ['mosque', 'church'],
         selectedStatuses: ['destroyed'],
-        destructionDateStart: new Date('2023-01-01'),
-        destructionDateEnd: new Date('2024-01-01'),
+        eventDateStart: new Date('2023-01-01'),
+        eventDateEnd: new Date('2024-01-01'),
         creationYearStart: 1900,
         creationYearEnd: 2000,
         searchTerm: 'test',
@@ -228,26 +175,26 @@ describe('Filter Utilities', () => {
       expect(areFiltersEqual(a, b)).toBe(false);
     });
 
-    it('returns false when destruction start dates differ', () => {
+    it('returns false when event start dates differ', () => {
       const a: FilterState = {
         ...createEmptyFilterState(),
-        destructionDateStart: new Date('2023-01-01'),
+        eventDateStart: new Date('2023-01-01'),
       };
       const b: FilterState = {
         ...createEmptyFilterState(),
-        destructionDateStart: new Date('2023-02-01'),
+        eventDateStart: new Date('2023-02-01'),
       };
       expect(areFiltersEqual(a, b)).toBe(false);
     });
 
-    it('returns false when destruction end dates differ', () => {
+    it('returns false when event end dates differ', () => {
       const a: FilterState = {
         ...createEmptyFilterState(),
-        destructionDateEnd: new Date('2024-01-01'),
+        eventDateEnd: new Date('2024-01-01'),
       };
       const b: FilterState = {
         ...createEmptyFilterState(),
-        destructionDateEnd: new Date('2024-02-01'),
+        eventDateEnd: new Date('2024-02-01'),
       };
       expect(areFiltersEqual(a, b)).toBe(false);
     });
@@ -291,11 +238,11 @@ describe('Filter Utilities', () => {
     it('handles null dates correctly', () => {
       const a: FilterState = {
         ...createEmptyFilterState(),
-        destructionDateStart: null,
+        eventDateStart: null,
       };
       const b: FilterState = {
         ...createEmptyFilterState(),
-        destructionDateStart: new Date('2023-01-01'),
+        eventDateStart: new Date('2023-01-01'),
       };
       expect(areFiltersEqual(a, b)).toBe(false);
     });

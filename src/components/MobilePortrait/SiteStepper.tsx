@@ -1,4 +1,4 @@
-import type { Site } from "../../types";
+import type { SiteWithEvents } from "../../types";
 import { useThemeClasses } from "../../hooks/useThemeClasses";
 import { useTranslation } from "../../contexts/LocaleContext";
 import { COLORS } from "../../config/colorThemes";
@@ -20,7 +20,7 @@ export function stepIndex(current: number, dir: 1 | -1, count: number): number |
 }
 
 interface SiteStepperProps {
-  sites: Site[];
+  sites: SiteWithEvents[];
   highlightedSiteId: string | null;
   onSelect: (siteId: string | null) => void;
   /** "horizontal" (default, portrait bar) or "vertical" (landscape side rail) */

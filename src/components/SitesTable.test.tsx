@@ -2,9 +2,10 @@ import { describe, it, expect, vi } from "vitest";
 import { renderWithTheme, screen } from "../test-utils/renderWithTheme";
 import userEvent from "@testing-library/user-event";
 import { SitesTable } from "./SitesTable/index";
-import type { Site } from "../types";
+import { makeEvent, makeSite } from "../test-utils/makeSite";
+import type { SiteWithEvents } from "../types";
 
-const mockSites: Site[] = [
+const mockSites: SiteWithEvents[] = [
   {
     id: "site-1",
     name: "Test Mosque",
@@ -12,8 +13,8 @@ const mockSites: Site[] = [
     type: "mosque",
     yearBuilt: "7th century",
     coordinates: [31.5, 34.4],
-    status: "destroyed",
-    dateDestroyed: "2023-12-01",
+    eventIds: [],
+    events: [makeEvent({ id: "site-1-event", date: "2023-12-01", status: "destroyed" })],
     description: "Test description",
     historicalSignificance: "Test significance",
     culturalValue: "Test value",
@@ -43,8 +44,8 @@ const mockSites: Site[] = [
     type: "church",
     yearBuilt: "5th century",
     coordinates: [31.6, 34.5],
-    status: "damaged",
-    dateDestroyed: "2023-11-15",
+    eventIds: [],
+    events: [makeEvent({ id: "site-2-event", date: "2023-11-15", status: "damaged" })],
     description: "Historic church",
     historicalSignificance: "Ancient significance",
     culturalValue: "High value",
@@ -144,6 +145,43 @@ describe("SitesTable", () => {
         />
     );
     expect(container).toBeInTheDocument();
+  });
+
+  describe("Events", () => {
+    const sites = [
+      makeSite({ id: "none", name: "No Event Site" }),
+      makeSite({ id: "late", name: "Late Site", events: [makeEvent({ id: "a", name: "First strike", date: "2004" }), makeEvent({ id: "b", name: "Second strike", date: "2023-10" })] }),
+      makeSite({ id: "early", name: "Early Site", events: [makeEvent({ id: "c", name: "Fire", date: "1999" })] }),
+    ];
+    const columns = ["name", "event", "eventDate"];
+    const rows = (): string[][] =>
+      screen
+        .getAllByRole("row")
+        .slice(1)
+        .map((row) => Array.from(row.querySelectorAll("td"), (cell) => cell.textContent ?? ""));
+
+    it("shows the latest event, and blank cells for a site without events", () => {
+      renderWithTheme(<SitesTable sites={sites} visibleColumns={columns} />);
+
+      expect(rows()).toEqual([
+        ["Early Site", "Fire", "1999"],
+        ["Late Site", "Second strike", "Oct 2023"],
+        ["No Event Site", "", ""],
+      ]);
+    });
+
+    it("keeps sites without events last in both directions", async () => {
+      const user = userEvent.setup();
+      renderWithTheme(<SitesTable sites={sites} visibleColumns={columns} />);
+
+      await user.click(screen.getByRole("columnheader", { name: /event date/i }));
+      expect(rows().map(([name]) => name)).toEqual(["Late Site", "Early Site", "No Event Site"]);
+
+      await user.click(screen.getByRole("columnheader", { name: /^event\b(?! date)/i }));
+      expect(rows().map(([name]) => name)).toEqual(["Early Site", "Late Site", "No Event Site"]);
+      await user.click(screen.getByRole("columnheader", { name: /^event\b(?! date)/i }));
+      expect(rows().map(([name]) => name)).toEqual(["Late Site", "Early Site", "No Event Site"]);
+    });
   });
 
   describe("Mobile variant smoke tests", () => {
@@ -334,7 +372,7 @@ describe("SitesTable", () => {
 
   describe("Virtual scroll threshold", () => {
     it("uses a single table element when site count is below 500", () => {
-      const manySites: Site[] = Array.from({ length: 101 }, (_, i) => ({
+      const manySites: SiteWithEvents[] = Array.from({ length: 101 }, (_, i) => ({
         ...mockSites[0],
         id: `site-bulk-${i}`,
         name: `Site ${i}`,

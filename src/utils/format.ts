@@ -3,7 +3,7 @@
  */
 
 import type { TranslationKey } from "../types/i18n";
-import type { Site } from "../types";
+import { datePrecision } from "./events";
 
 /**
  * Formats kebab-case or snake_case strings to Title Case
@@ -18,23 +18,29 @@ export const formatLabel = (value: string): string => {
 };
 
 /**
- * Month-precision ISO strings ("2023-12"): sources support the month only,
- * so formatters must not render an invented day.
+ * Renders only what the sources give: "2023-12" has no day, "2004" no month.
+ * UTC because date-only strings parse as UTC midnight; local time would show
+ * the day before anywhere west of Greenwich.
  */
-const isMonthPrecision = (dateString: string): boolean =>
-  /^\d{4}-\d{2}$/.test(dateString);
-
-/** Formats a YYYY-MM string as month + year (mid-month noon UTC avoids timezone rollover). */
-const formatMonthPrecision = (
-  dateString: string,
+const formatDate = (
+  dateString: string | null | undefined,
   locale: string,
-  options: Pick<Intl.DateTimeFormatOptions, "month" | "year">
-): string =>
-  new Date(`${dateString}-15T12:00:00Z`).toLocaleDateString(locale, options);
+  month: "short" | "long",
+  year: "2-digit" | "numeric"
+): string => {
+  if (!dateString) return "N/A";
+  const precision = datePrecision(dateString);
+  return new Date(dateString).toLocaleDateString(locale, {
+    timeZone: "UTC",
+    ...(precision === "year"
+      ? { year: "numeric" }
+      : { month, year, ...(precision === "day" && { day: "numeric" }) }),
+  });
+};
 
 /**
  * Formats a date string to compact format (short month, day, 2-digit year)
- * @param dateString - ISO date string ("YYYY-MM-DD" or month-precision "YYYY-MM") or null/undefined
+ * @param dateString - ISO date string ("YYYY-MM-DD", "YYYY-MM" or "YYYY") or null/undefined
  * @param locale - BCP 47 language tag (e.g., 'en-US', 'ar-EG'). Defaults to 'en-US'
  * @example formatDateCompact("2023-12-07") => "Dec 7, 23"
  * @example formatDateCompact("2023-12") => "Dec 23"
@@ -44,17 +50,7 @@ const formatMonthPrecision = (
 export const formatDateCompact = (
   dateString: string | null | undefined,
   locale: string = "en-US"
-): string => {
-  if (!dateString) return "N/A";
-  if (isMonthPrecision(dateString)) {
-    return formatMonthPrecision(dateString, locale, { month: "short", year: "2-digit" });
-  }
-  return new Date(dateString).toLocaleDateString(locale, {
-    month: "short",
-    day: "numeric",
-    year: "2-digit",
-  });
-};
+): string => formatDate(dateString, locale, "short", "2-digit");
 
 /**
  * Formats a date string to standard format (short month, day, full year)
@@ -68,17 +64,7 @@ export const formatDateCompact = (
 export const formatDateStandard = (
   dateString: string | null | undefined,
   locale: string = "en-US"
-): string => {
-  if (!dateString) return "N/A";
-  if (isMonthPrecision(dateString)) {
-    return formatMonthPrecision(dateString, locale, { month: "short", year: "numeric" });
-  }
-  return new Date(dateString).toLocaleDateString(locale, {
-    month: "short",
-    day: "numeric",
-    year: "numeric",
-  });
-};
+): string => formatDate(dateString, locale, "short", "numeric");
 
 /**
  * Formats a date string to long format (full month name, day, full year)
@@ -92,21 +78,11 @@ export const formatDateStandard = (
 export const formatDateLong = (
   dateString: string | null | undefined,
   locale: string = "en-US"
-): string => {
-  if (!dateString) return "N/A";
-  if (isMonthPrecision(dateString)) {
-    return formatMonthPrecision(dateString, locale, { month: "long", year: "numeric" });
-  }
-  return new Date(dateString).toLocaleDateString(locale, {
-    month: "long",
-    day: "numeric",
-    year: "numeric",
-  });
-};
+): string => formatDate(dateString, locale, "long", "numeric");
 
 /**
  * Converts kebab-case strings to camelCase for i18n translation keys.
- * Used to map data values (site.status, site.type) to translation key format.
+ * Used to map data values (event.status, site.type) to translation key format.
  *
  * @param value - Kebab-case string from data
  * @returns CamelCase string for translation key lookup
@@ -251,87 +227,4 @@ export const formatYearRange = (
 ): string | null => {
   if (!start && !end) return null;
   return `${start || "Start"} - ${end || "End"}`;
-};
-
-/**
- * Gets the effective destruction date for a site with fallback logic.
- *
- * **Terminology Note:**
- * - `dateDestroyed`: Exact date when site was destroyed (preferred)
- * - `sourceAssessmentDate`: Survey date when damage was documented (fallback)
- * - Display term in UI: "Survey Date" (not "Source Assessment Date")
- *
- * See `Site.sourceAssessmentDate` JSDoc in types/index.ts for full documentation.
- *
- * @param site - Site object with optional dateDestroyed and sourceAssessmentDate
- * @returns The effective destruction date (dateDestroyed or sourceAssessmentDate), or undefined if neither exists
- *
- * @example
- * // Prefers actual destruction date
- * getEffectiveDestructionDate({ dateDestroyed: "2023-10-15", sourceAssessmentDate: "2025-10-06" })
- * // => "2023-10-15"
- *
- * // Falls back to survey date when destruction date unknown
- * getEffectiveDestructionDate({ sourceAssessmentDate: "2025-10-06" })
- * // => "2025-10-06"
- *
- * // Returns undefined when no dates available
- * getEffectiveDestructionDate({})
- * // => undefined
- */
-export const getEffectiveDestructionDate = (
-  site: Pick<Site, "dateDestroyed" | "sourceAssessmentDate">
-): string | undefined => {
-  return site.dateDestroyed || site.sourceAssessmentDate;
-};
-
-/**
- * Sorts sites by effective destruction date (ascending, nulls last) — mirrors
- * the sites table's default sort so Prev/Next steppers walk the same order
- * as the visible rows instead of jumping.
- */
-export const sortByEffectiveDestructionDate = <
-  T extends Pick<Site, "dateDestroyed" | "sourceAssessmentDate">,
->(
-  sites: T[]
-): T[] => {
-  return [...sites].sort((a, b) => {
-    const av = getEffectiveDestructionDate(a);
-    const bv = getEffectiveDestructionDate(b);
-    if (av == null && bv == null) return 0;
-    if (av == null) return 1;
-    if (bv == null) return -1;
-    const as = av.toLowerCase();
-    const bs = bv.toLowerCase();
-    if (as < bs) return -1;
-    if (as > bs) return 1;
-    return 0;
-  });
-};
-
-/**
- * Checks if a site has an unknown destruction date.
- * A site has an unknown destruction date if it only has a sourceAssessmentDate
- * but no actual dateDestroyed.
- *
- * @param site - Site object with optional dateDestroyed and sourceAssessmentDate
- * @returns true if the site has only a survey date (unknown exact destruction date)
- *
- * @example
- * // Site with exact destruction date - NOT unknown
- * hasUnknownDestructionDate({ dateDestroyed: "2023-10-15", sourceAssessmentDate: "2025-10-06" })
- * // => false
- *
- * // Site with only survey date - IS unknown
- * hasUnknownDestructionDate({ sourceAssessmentDate: "2025-10-06" })
- * // => true
- *
- * // Site with no dates at all - NOT unknown (excluded from timeline entirely)
- * hasUnknownDestructionDate({})
- * // => false
- */
-export const hasUnknownDestructionDate = (
-  site: Pick<Site, "dateDestroyed" | "sourceAssessmentDate">
-): boolean => {
-  return !site.dateDestroyed && !!site.sourceAssessmentDate;
 };

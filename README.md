@@ -1,5 +1,7 @@
 # Now & Then
 
+Explore places and the events that happened at them, with before-and-after satellite imagery.
+
 ---
 
 ## Tech Stack
@@ -32,7 +34,7 @@ See [CLAUDE.md](CLAUDE.md) for detailed setup instructions.
 
 ## Data Sources
 
-All sites verified by authoritative sources:
+The researched sites and events come from:
 
 1. **UNESCO** - Official heritage damage verification
 2. **Forensic Architecture** - Satellite imagery and coordinates
@@ -40,7 +42,7 @@ All sites verified by authoritative sources:
 4. **Palestinian Museum** - Cultural heritage records
 5. **Institute for Palestine Studies** - Historical documentation
 
-**Research Methodology:** Site descriptions are AI syntheses from multiple verified sources. Research assistance by Claude (Anthropic).
+**Research Methodology:** Site descriptions are AI syntheses from multiple sources. Research assistance by Claude (Anthropic).
 
 See [research documentation](docs/research/) for detailed source analysis.
 

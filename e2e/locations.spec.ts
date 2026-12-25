@@ -3,7 +3,7 @@ import { test, expect } from '@playwright/test';
 /**
  * E2E Tests - Locations
  *
- * Each location is its own URL (/gaza, /west-bank, /lebanon, /cuba, /ukraine) with its own name, sites and flag colors.
+ * Each site group is its own URL (/gaza, /west-bank, /lebanon, /cuba, /ukraine) with its own name, sites and flag colors.
  */
 
 test.describe('Locations', () => {
@@ -39,6 +39,15 @@ test.describe('Locations', () => {
 
     await expect(page.getByRole('heading', { name: 'Ukraine Then & Now' })).toBeVisible();
     await expect(page.getByText('Savur-Mohyla Memorial').first()).toBeVisible({ timeout: 30000 });
+  });
+
+  test('every Gaza site is listed on first load', async ({ page }) => {
+    await page.goto('/');
+    await page.getByRole('tab', { name: 'Filters' }).click({ timeout: 30000 });
+    const count = page.getByText(/Showing \d+ of \d+ sites/).first();
+    await expect(count).toBeVisible({ timeout: 30000 });
+    const [shown, total] = (await count.innerText()).match(/\d+/g) ?? [];
+    expect(shown).toBe(total);
   });
 
   test('the header picker switches location, and the logo stays on it', async ({ page }) => {

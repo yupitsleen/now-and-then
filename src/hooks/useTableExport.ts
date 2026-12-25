@@ -1,7 +1,7 @@
 import { useState, useMemo } from "react";
 import { exportSites, getExportConfigs } from "../config/exportFormats";
 import type { ExportFormatId } from "../types/export";
-import type { Site } from "../types";
+import type { SiteWithEvents } from "../types";
 
 /**
  * Hook for table export functionality
@@ -16,7 +16,7 @@ import type { Site } from "../types";
  *   useTableExport(sortedSites);
  * ```
  */
-export function useTableExport(sites: Site[]) {
+export function useTableExport(sites: SiteWithEvents[]) {
   const [selectedExportFormat, setSelectedExportFormat] = useState<ExportFormatId>("csv");
 
   const exportConfigs = useMemo(() => getExportConfigs(), []);

@@ -1,9 +1,10 @@
 import { describe, it, expect } from "vitest";
 import { exportCSV, exportCSVWithOptions, getDefaultCSVColumnIds } from "./csv";
-import type { Site } from "../../types";
+import { makeEvent, makeSite } from "../../test-utils/makeSite";
+import type { SiteWithEvents } from "../../types";
 
 // Mock site data
-const mockSites: Site[] = [
+const mockSites: SiteWithEvents[] = [
   {
     id: "site-1",
     name: "Test Mosque",
@@ -11,8 +12,8 @@ const mockSites: Site[] = [
     type: "mosque",
     yearBuilt: "1200 CE",
     coordinates: [31.5, 34.4],
-    status: "destroyed",
-    dateDestroyed: "2023-12-07",
+    eventIds: [],
+    events: [makeEvent({ id: "site-1-event", date: "2023-12-07", status: "destroyed" })],
     description: "Historic mosque",
     historicalSignificance: "Important religious site",
     culturalValue: "Significant cultural heritage",
@@ -26,8 +27,8 @@ const mockSites: Site[] = [
     type: "church",
     yearBuilt: "425 CE",
     coordinates: [31.6, 34.5],
-    status: "heavily-damaged",
-    dateDestroyed: "2024-01-15",
+    eventIds: [],
+    events: [makeEvent({ id: "site-2-event", date: "2024-01-15", status: "heavily-damaged" })],
     description: "Byzantine church",
     historicalSignificance: "Early Christian architecture",
     culturalValue: "Archaeological importance",
@@ -42,7 +43,7 @@ describe("exportCSV", () => {
 
     expect(csv).toContain("Name");
     expect(csv).toContain("Type");
-    expect(csv).toContain("Status");
+    expect(csv).toContain("Event");
     expect(csv).toContain("Test Mosque");
     expect(csv).toContain("Ancient Church");
   });
@@ -70,7 +71,7 @@ describe("exportCSV", () => {
   });
 
   it("escapes CSV special characters", () => {
-    const siteWithComma: Site = {
+    const siteWithComma: SiteWithEvents = {
       ...mockSites[0],
       name: 'Site, with "comma"',
     };
@@ -96,29 +97,55 @@ describe("exportCSV", () => {
 
 });
 
+describe("event columns", () => {
+  it("replace the status and destruction columns", () => {
+    const header = exportCSV([makeSite()]).split("\n")[0];
+
+    expect(header).toMatch(/^Name,Name \(Arabic\),Type,Event,Year Built,Event Date,/);
+    expect(header).not.toMatch(/status|destr/i);
+  });
+
+  it("give the site's latest event", () => {
+    const site = makeSite({
+      events: [
+        makeEvent({ id: "a", name: "Raid", date: "2004" }),
+        makeEvent({ id: "b", name: "Fire", date: "2023-10" }),
+      ],
+    });
+
+    expect(exportCSVWithOptions([site], { columns: ["event", "eventDate"] })).toBe("Event,Event Date\nFire,2023-10");
+  });
+
+  it("are blank for a site without events", () => {
+    const csv = exportCSVWithOptions([makeSite()], { columns: ["name", "event", "eventDate"] });
+
+    expect(csv.split("\n")[1]).toBe("Test Site,,");
+  });
+});
+
 describe("exportCSVWithOptions", () => {
   it("exports with custom column selection", () => {
     const csv = exportCSVWithOptions(mockSites, {
-      columns: ["name", "type", "status"],
+      columns: ["name", "type", "event"],
     });
 
     const lines = csv.split("\n");
     const headerLine = lines[0];
 
-    expect(headerLine).toBe("Name,Type,Status");
+    expect(headerLine).toBe("Name,Type,Event");
     expect(lines[1]).toContain("Test Mosque");
     expect(lines[1]).toContain("mosque");
-    expect(lines[1]).toContain("destroyed");
+    expect(lines[1]).toContain("Test event");
   });
 
   it("respects column order from registry", () => {
     const csv = exportCSVWithOptions(mockSites, {
-      columns: ["status", "name", "type"], // Specified out of order
+      columns: ["event", "name", "type"], // Specified out of order
     });
 
     const lines = csv.split("\n");
-    // Should be ordered by registry order: name (1), type (3), status (4)
-    expect(lines[0]).toBe("Name,Type,Status");
+    // Should be ordered by registry order: name (1), type (3), event (4)
+    expect(lines[0]).toBe("Name,Type,Event");
   });
 
   it("excludes headers when includeHeaders = false", () => {
@@ -159,9 +186,9 @@ describe("exportCSVWithOptions", () => {
         "name",
         "nameArabic",
         "type",
-        "status",
+        "event",
         "yearBuilt",
-        "dateDestroyed",
+        "eventDate",
         "description",
         "coordinates",
         "historicalSignificance",
@@ -179,7 +206,7 @@ describe("exportCSVWithOptions", () => {
   });
 
   it("handles undefined/null values gracefully", () => {
-    const siteWithNulls: Site = {
+    const siteWithNulls: SiteWithEvents = {
       ...mockSites[0],
       nameArabic: undefined,
     };
@@ -216,7 +243,7 @@ describe("getDefaultCSVColumnIds", () => {
 
     expect(ids).toContain("name");
     expect(ids).toContain("type");
-    expect(ids).toContain("status");
+    expect(ids).toContain("event");
     expect(ids).toContain("yearBuilt");
   });
 
@@ -238,7 +265,7 @@ describe("getDefaultCSVColumnIds", () => {
 
 describe("CSV RFC 4180 Compliance", () => {
   it("escapes quotes by doubling them", () => {
-    const siteWithQuotes: Site = {
+    const siteWithQuotes: SiteWithEvents = {
       ...mockSites[0],
       name: 'Site with "quotes"',
     };
@@ -248,7 +275,7 @@ describe("CSV RFC 4180 Compliance", () => {
   });
 
   it("wraps fields with commas in quotes", () => {
-    const siteWithComma: Site = {
+    const siteWithComma: SiteWithEvents = {
       ...mockSites[0],
       description: "Description, with comma",
     };
@@ -261,7 +288,7 @@ describe("CSV RFC 4180 Compliance", () => {
   });
 
   it("wraps fields with newlines in quotes", () => {
-    const siteWithNewline: Site = {
+    const siteWithNewline: SiteWithEvents = {
       ...mockSites[0],
       description: "Line 1\nLine 2",
     };
@@ -301,9 +328,9 @@ describe("Column Customization Integration", () => {
         "name",
         "nameArabic",
         "type",
-        "status",
+        "event",
         "yearBuilt",
-        "dateDestroyed",
+        "eventDate",
         "description",
         "coordinates",
         "historicalSignificance",
@@ -364,7 +391,7 @@ describe("Arabic Encoding Tests (Task 1.1)", () => {
   });
 
   it("Test 3: Mixed Arabic/English text exports correctly", () => {
-    const mixedSite: Site = {
+    const mixedSite: SiteWithEvents = {
       ...mockSites[0],
       description: "Built in 1200 CE - بني في عام 1200 م",
     };
@@ -380,7 +407,7 @@ describe("Arabic Encoding Tests (Task 1.1)", () => {
 
 describe("Special Characters Tests (Task 1.1)", () => {
   it("Test 4: Handles commas in site names", () => {
-    const siteWithComma: Site = {
+    const siteWithComma: SiteWithEvents = {
       ...mockSites[0],
       name: "Al-Omari Mosque, Gaza",
     };
@@ -392,7 +419,7 @@ describe("Special Characters Tests (Task 1.1)", () => {
   });
 
   it("Test 5: Handles double quotes in descriptions", () => {
-    const siteWithQuotes: Site = {
+    const siteWithQuotes: SiteWithEvents = {
       ...mockSites[0],
       description: 'The "Great" Mosque of Gaza',
     };
@@ -406,7 +433,7 @@ describe("Special Characters Tests (Task 1.1)", () => {
   });
 
   it("Test 6: Handles single quotes in descriptions", () => {
-    const siteWithSingleQuotes: Site = {
+    const siteWithSingleQuotes: SiteWithEvents = {
       ...mockSites[0],
       description: "Gaza's historic mosque",
     };
@@ -420,7 +447,7 @@ describe("Special Characters Tests (Task 1.1)", () => {
   });
 
   it("Test 7: Handles newlines in multi-line fields", () => {
-    const siteWithNewlines: Site = {
+    const siteWithNewlines: SiteWithEvents = {
       ...mockSites[0],
       historicalSignificance: "Built in 1200 CE\nDestroyed in 2023\nUnesco World Heritage Site",
     };
@@ -434,7 +461,7 @@ describe("Special Characters Tests (Task 1.1)", () => {
   });
 
   it("Test 8: Handles tabs in text fields", () => {
-    const siteWithTabs: Site = {
+    const siteWithTabs: SiteWithEvents = {
       ...mockSites[0],
       description: "Column1\tColumn2\tColumn3",
     };
@@ -448,7 +475,7 @@ describe("Special Characters Tests (Task 1.1)", () => {
   });
 
   it("Test 9: Handles semicolons (common CSV separator alternative)", () => {
-    const siteWithSemicolons: Site = {
+    const siteWithSemicolons: SiteWithEvents = {
       ...mockSites[0],
       description: "Location: Gaza; Type: Mosque; Status: Destroyed",
     };
@@ -465,7 +492,7 @@ describe("Special Characters Tests (Task 1.1)", () => {
 describe("Performance & Scale Tests (Task 1.1)", () => {
   it("Test 10: Exports 1000+ sites without memory issues", () => {
     // Generate 1500 sites
-    const largeSiteArray: Site[] = Array.from({ length: 1500 }, (_, i) => ({
+    const largeSiteArray: SiteWithEvents[] = Array.from({ length: 1500 }, (_, i) => ({
       ...mockSites[0],
       id: `site-${i}`,
       name: `Site ${i}`,
@@ -477,7 +504,7 @@ describe("Performance & Scale Tests (Task 1.1)", () => {
 
   it("Test 11: Exports 1000+ sites in <5 seconds", () => {
     // Generate 1500 sites
-    const largeSiteArray: Site[] = Array.from({ length: 1500 }, (_, i) => ({
+    const largeSiteArray: SiteWithEvents[] = Array.from({ length: 1500 }, (_, i) => ({
       ...mockSites[0],
       id: `site-${i}`,
       name: `Site ${i}`,
@@ -515,9 +542,9 @@ describe("Data Integrity Tests (Task 1.1)", () => {
     // Verify expected columns exist (some may have special characters that affect splitting)
     expect(headerLine).toContain("Name");
     expect(headerLine).toContain("Type");
-    expect(headerLine).toContain("Status");
+    expect(headerLine).toContain("Event");
     expect(headerLine).toContain("Year Built");
-    expect(headerLine).toContain("Destruction Date");
+    expect(headerLine).toContain("Event Date");
     expect(headerLine).toContain("Coordinates");
 
     // Verify we have multiple columns
@@ -540,9 +567,9 @@ describe("Data Integrity Tests (Task 1.1)", () => {
       "name",
       "nameArabic",
       "type",
-      "status",
+      "event",
       "yearBuilt",
-      "dateDestroyed",
+      "eventDate",
       "description",
       "coordinates",
       "historicalSignificance",
@@ -557,7 +584,7 @@ describe("Data Integrity Tests (Task 1.1)", () => {
     expect(csv).toContain("Test Mosque");
     expect(csv).toContain("مسجد الاختبار");
     expect(csv).toContain("mosque");
-    expect(csv).toContain("destroyed");
+    expect(csv).toContain("Test event");
     expect(csv).toContain("1200 CE");
     expect(csv).toContain("2023-12-07");
     expect(csv).toContain("Historic mosque");

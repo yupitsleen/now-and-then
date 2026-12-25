@@ -3,19 +3,21 @@ import fs from "node:fs";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
 import { cubaSites } from "./cubaSites";
-import { LOCATION_SITES } from "./locationSites";
+import { events } from "./events";
+import { allSites, joinEvents, otherSitesWithEvent, sitesInGroup } from "./groupSites";
 import { lebanonSites } from "./lebanonSites";
 import { mockSites } from "./mockSites";
+import { SITE_GROUPS } from "./siteGroups";
 import { ukraineSites } from "./ukraineSites";
 import { westBankSites } from "./westBankSites";
+import { STATUS_REGISTRY } from "../config/data.config";
+import { makeEvent, makeSite } from "../test-utils/makeSite";
 import type { Site } from "../types";
 
 const CAPTURE_MANIFEST_PATH = path.join(
   path.dirname(fileURLToPath(import.meta.url)),
   "../../public/images/sites/capture-manifest.json"
 );
-
-const allSites = Object.values(LOCATION_SITES).flat();
 
 /**
  * Data validation tests to ensure all sites meet schema requirements
@@ -42,13 +44,12 @@ describe("Site Data Validation", () => {
         expect(site.historicalSignificance, `Site ${site.name} missing historicalSignificance`).toBeDefined();
         expect(site.culturalValue, `Site ${site.name} missing culturalValue`).toBeDefined();
         expect(site.coordinates, `Site ${site.name} missing coordinates`).toBeDefined();
-        expect(site.status, `Site ${site.name} missing status`).toBeDefined();
         expect(site.sources, `Site ${site.name} missing sources`).toBeDefined();
       });
     });
 
-    it("sites carry no Islamic dates or certification", () => {
-      const dropped = ["yearBuiltIslamic", "dateDestroyedIslamic", "verifiedBy", "verified"];
+    it("sites are only places", () => {
+      const dropped = ["status", "dateDestroyed", "sourceAssessmentDate", "yearBuiltIslamic", "verifiedBy"];
       allSites.forEach((site) => {
         dropped.forEach((key) => expect(site, site.id).not.toHaveProperty(key));
       });
@@ -76,21 +77,6 @@ describe("Site Data Validation", () => {
 
       allSites.forEach((site) => {
         expect(validTypes).toContain(site.type);
-      });
-    });
-
-    it("all sites have valid status", () => {
-      const validStatuses: Array<Site["status"]> = [
-        "destroyed",
-        "heavily-damaged",
-        "damaged",
-        "abandoned",
-      ];
-
-      allSites.forEach((site) => {
-        expect(validStatuses, `Site ${site.name} has invalid status: ${site.status}`).toContain(
-          site.status
-        );
       });
     });
   });
@@ -165,45 +151,6 @@ describe("Site Data Validation", () => {
   });
 
   describe("Date Validation", () => {
-    it("all sites with dateDestroyed have valid ISO format", () => {
-      // Day precision (YYYY-MM-DD) or month precision (YYYY-MM) when sources
-      // only support the month — never an invented day.
-      const isoDateRegex = /^\d{4}-\d{2}(-\d{2})?$/;
-
-      allSites.forEach((site) => {
-        if (site.dateDestroyed) {
-          expect(
-            isoDateRegex.test(site.dateDestroyed),
-            `Site ${site.name} dateDestroyed "${site.dateDestroyed}" not in ISO format (YYYY-MM-DD or YYYY-MM)`
-          ).toBe(true);
-
-          // Verify date is valid
-          const date = new Date(site.dateDestroyed);
-          expect(
-            date.toString(),
-            `Site ${site.name} dateDestroyed "${site.dateDestroyed}" is invalid`
-          ).not.toBe("Invalid Date");
-        }
-      });
-    });
-
-    it("all destruction dates are between 1948 and today", () => {
-      allSites.forEach((site) => {
-        if (site.dateDestroyed) {
-          const date = new Date(site.dateDestroyed);
-          const year = date.getFullYear();
-          expect(
-            year,
-            `Site ${site.name} destroyed in ${year}, expected 1948 or later`
-          ).toBeGreaterThanOrEqual(1948);
-          expect(
-            year,
-            `Site ${site.name} destroyed in ${year}, expected no later than current year`
-          ).toBeLessThanOrEqual(new Date().getFullYear());
-        }
-      });
-    });
-
     it("all sites have non-empty yearBuilt", () => {
       allSites.forEach((site) => {
         expect(
@@ -211,6 +158,49 @@ describe("Site Data Validation", () => {
           `Site ${site.name} has empty yearBuilt`
         ).toBeGreaterThan(0);
       });
+    });
+  });
+
+  describe("Events", () => {
+    it("every event is held by a site, and every id on a site is an event", () => {
+      const held = new Set(allSites.flatMap((site) => site.eventIds));
+      expect([...held].sort()).toEqual(events.map((event) => event.id).sort());
+    });
+
+    it.each(events)("$id has a name, a real date and a known status", ({ name, date, status }) => {
+      expect(name.trim()).not.toBe("");
+      expect(date).toMatch(/^\d{4}(-\d{2}(-\d{2})?)?$/);
+      // An impossible date such as 2023-02-30 rolls over or is invalid
+      expect(new Date(date).toISOString().startsWith(date)).toBe(true);
+      expect(new Date(date).getTime()).toBeLessThanOrEqual(Date.now());
+      if (status !== undefined) expect(STATUS_REGISTRY).toHaveProperty([status]);
+    });
+
+    it("joins events to sites, oldest first", () => {
+      const site = makeSite({ eventIds: ["new", "old"] });
+      const joined = joinEvents([site], [
+        makeEvent({ id: "new", date: "2023-10" }),
+        makeEvent({ id: "old", date: "2004" }),
+      ]);
+      expect(joined[0].events.map((event) => event.id)).toEqual(["old", "new"]);
+    });
+
+    it("gives a site without events an empty list", () => {
+      expect(joinEvents([makeSite({ eventIds: [] })], [])[0].events).toEqual([]);
+    });
+
+    it("rejects an id that is not an event", () => {
+      expect(() => joinEvents([makeSite({ eventIds: ["nope"] })], [])).toThrow(/nope/);
+    });
+
+    it("finds the other sites that share an event", () => {
+      const [site] = allSites.filter((s) => s.eventIds.length > 0);
+      expect(otherSitesWithEvent(site.eventIds[0], site.id)).toEqual([]);
+      expect(otherSitesWithEvent(site.eventIds[0], "elsewhere")).toEqual([site]);
+    });
+
+    it.each(Object.values(SITE_GROUPS))("$name shows exactly its own sites, in order", (group) => {
+      expect(sitesInGroup(group).map((site) => site.id)).toEqual(group.siteIds);
     });
   });
 
@@ -271,14 +261,9 @@ describe("Site Data Validation", () => {
   });
 
   describe("Data Integrity", () => {
-    it("sourceAssessmentDate is not before dateDestroyed", () => {
-      allSites.forEach((site) => {
-        if (!site.dateDestroyed || !site.sourceAssessmentDate) return;
-        expect(
-          site.sourceAssessmentDate >= site.dateDestroyed,
-          `Site ${site.name} assessed ${site.sourceAssessmentDate}, before destruction ${site.dateDestroyed}`
-        ).toBe(true);
-      });
+    it("groups list only sites that exist, and every site is in a group", () => {
+      const grouped = new Set(Object.values(SITE_GROUPS).flatMap((group) => group.siteIds));
+      expect([...grouped].sort()).toEqual(allSites.map((site) => site.id).sort());
     });
 
     it("no two sites share exact coordinates unless documented as the same building", () => {
@@ -370,23 +355,6 @@ describe("Site Data Validation", () => {
       });
 
       expect(Object.keys(typeCount).length).toBeGreaterThan(0);
-    });
-
-    it("reports sites by status", () => {
-      const statusCount = allSites.reduce(
-        (acc, site) => {
-          acc[site.status] = (acc[site.status] || 0) + 1;
-          return acc;
-        },
-        {} as Record<string, number>
-      );
-
-      console.log("\n✓ Sites by status:");
-      Object.entries(statusCount).forEach(([status, count]) => {
-        console.log(`  - ${status}: ${count}`);
-      });
-
-      expect(Object.keys(statusCount).length).toBeGreaterThan(0);
     });
   });
 });

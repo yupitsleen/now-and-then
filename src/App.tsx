@@ -4,7 +4,7 @@ import { LocaleProvider } from "./contexts/LocaleContext";
 import { ErrorBoundary } from "./components/ErrorBoundary/ErrorBoundary";
 import { ScrollToTop } from "./components/ScrollToTop";
 import { Timeline } from "./pages/Timeline";
-import { BASENAME } from "./config/locations";
+import { BASENAME } from "./data/siteGroups";
 
 export function App() {
   return (

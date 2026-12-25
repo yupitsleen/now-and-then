@@ -1,15 +1,15 @@
-import { useMemo, memo } from "react";
+import { memo } from "react";
 import { Marker, CircleMarker, Popup } from "react-leaflet";
-import type { Site } from "../../types";
+import type { SiteWithEvents } from "../../types";
 import { createMarkerIcon } from "../../utils/mapHelpers";
 import { getStatusHexColor } from "../../utils/colorHelpers";
-import { getEffectiveDestructionDate } from "../../utils/format";
+import { eventAsOf, latestEvent } from "../../utils/events";
 import { SitePopup } from "./SitePopup";
 
 interface MapMarkersProps {
-  sites: Site[];
+  sites: SiteWithEvents[];
   highlightedSiteId?: string | null;
-  onSiteClick?: (site: Site) => void;
+  onSiteClick?: (site: SiteWithEvents) => void;
   onSiteHighlight?: (siteId: string | null) => void;
   currentTimestamp?: Date;
 }
@@ -18,12 +18,8 @@ interface MapMarkersProps {
  * MapMarkers - Renders heritage site markers on the map
  * - Highlighted sites: Teardrop marker (Marker component)
  * - Default sites: Circle marker (CircleMarker component)
- * - Color-coded by status (destroyed/heavily-damaged/damaged)
- * - Animates markers when timeline passes their destruction date
- *
- * PERFORMANCE OPTIMIZATIONS:
- * - Memoized with React.memo to prevent unnecessary re-renders
- * - Destroyed sites pre-computed as Set for O(1) lookups (critical for 1000+ sites)
+ * - Colored by the status of the site's latest event, or the latest as of
+ *   `currentTimestamp` when given; gray without one
  */
 export const MapMarkers = memo(function MapMarkers({
   sites,
@@ -32,37 +28,18 @@ export const MapMarkers = memo(function MapMarkers({
   onSiteHighlight,
   currentTimestamp,
 }: MapMarkersProps) {
-  /**
-   * Pre-compute destroyed site IDs as a Set for O(1) lookup
-   * Without this, checking isDestroyed(site) is O(n) per marker = O(n²) total
-   * With memoization: O(n) once, then O(1) per lookup
-   */
-  const destroyedSiteIds = useMemo(() => {
-    if (!currentTimestamp) return new Set<string>();
-
-    return new Set(
-      sites
-        .filter(site => {
-          const effectiveDestructionDate = getEffectiveDestructionDate(site);
-          return effectiveDestructionDate && currentTimestamp >= new Date(effectiveDestructionDate);
-        })
-        .map(site => site.id)
-    );
-  }, [sites, currentTimestamp]);
-
   return (
     <>
       {sites.map((site) => {
         const isHighlighted = site.id === highlightedSiteId;
-        const fillColor = getStatusHexColor(site.status);
-        const destroyed = destroyedSiteIds.has(site.id);
+        const event = currentTimestamp ? eventAsOf(site, currentTimestamp) : latestEvent(site);
 
         if (isHighlighted) {
           return (
             <Marker
               key={site.id}
               position={site.coordinates}
-              icon={createMarkerIcon(site.status, isHighlighted)}
+              icon={createMarkerIcon(event?.status, isHighlighted)}
               eventHandlers={{
                 click: () => {
                   onSiteHighlight?.(site.id);
@@ -80,10 +57,10 @@ export const MapMarkers = memo(function MapMarkers({
           <CircleMarker
             key={site.id}
             center={site.coordinates}
-            radius={destroyed ? 2 : 3} // Match timeline dot size (was 6, now 3)
+            radius={3} // Match timeline dot size
             pathOptions={{
-              fillColor: destroyed ? "#000000" : fillColor,
-              fillOpacity: destroyed ? 1 : 0.8,
+              fillColor: getStatusHexColor(event?.status),
+              fillOpacity: 0.8,
               color: "#000000",
               weight: 1,
             }}

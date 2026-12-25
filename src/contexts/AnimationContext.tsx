@@ -1,8 +1,8 @@
 import { createContext, useContext, useState, useCallback, useEffect, useRef, useMemo, type ReactNode } from "react";
-import type { Site } from "../types";
+import type { SiteWithEvents } from "../types";
 import { ANIMATION_CONFIG, getDefaultSpeed, isValidSpeed } from "../config/animation";
 import { logger } from "../utils/logger";
-import { getEffectiveDestructionDate } from "../utils/format";
+import { eventPeriod } from "../utils/events";
 
 /**
  * Timeline animation state management
@@ -44,40 +44,34 @@ interface AnimationContextValue {
 
 const AnimationContext = createContext<AnimationContextValue | undefined>(undefined);
 
-// Default timeline constants (fallback if no sites provided)
-const DEFAULT_TIMELINE_START = new Date("2023-10-07"); // Oct 7, 2023
-const DEFAULT_TIMELINE_END = new Date(); // Current date
+// Without events the timeline spans the last year. Fixed at load, so the range keeps its identity.
+const DEFAULT_TIMELINE_END = new Date();
+const DEFAULT_TIMELINE_START = new Date(DEFAULT_TIMELINE_END);
+DEFAULT_TIMELINE_START.setFullYear(DEFAULT_TIMELINE_START.getFullYear() - 1);
 
 interface AnimationProviderProps {
   children: ReactNode;
-  sites?: Site[];
+  sites?: SiteWithEvents[];
 }
 
 export function AnimationProvider({ children, sites = [] }: AnimationProviderProps) {
   // Calculate timeline start and end dates from site data
   const { startDate, endDate } = useMemo(() => {
-    if (sites.length === 0) {
+    const times = sites.flatMap((site) =>
+      site.events.map((event) => eventPeriod(event.date).start.getTime())
+    );
+    if (times.length === 0) {
       return { startDate: DEFAULT_TIMELINE_START, endDate: DEFAULT_TIMELINE_END };
     }
 
-    // Get all destruction dates (using effective date with sourceAssessmentDate fallback)
-    const destructionDates = sites
-      .filter((site) => getEffectiveDestructionDate(site))
-      .map((site) => new Date(getEffectiveDestructionDate(site)!).getTime());
+    const earliestDate = new Date(Math.min(...times));
+    const latestDate = new Date(Math.max(...times));
 
-    if (destructionDates.length === 0) {
-      return { startDate: DEFAULT_TIMELINE_START, endDate: DEFAULT_TIMELINE_END };
-    }
-
-    // Find earliest and latest destruction dates
-    const earliestDate = new Date(Math.min(...destructionDates));
-    const latestDate = new Date(Math.max(...destructionDates));
-
-    // Start timeline 7 days before the first destruction date
+    // Start timeline 7 days before the first event
     // This ensures the first site can be highlighted/zoomed when clicked or navigated to
     const startWithBuffer = new Date(earliestDate.getTime() - 7 * 24 * 60 * 60 * 1000);
 
-    // End timeline 7 days after the last destruction date
+    // End timeline 7 days after the last event
     // This ensures the last site has buffer space at the end, matching the start buffer
     const endWithBuffer = new Date(latestDate.getTime() + 7 * 24 * 60 * 60 * 1000);
 

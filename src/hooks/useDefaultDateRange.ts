@@ -1,34 +1,28 @@
 import { useMemo } from "react";
-import type { Site } from "../types";
+import type { SiteWithEvents } from "../types";
+import { eventPeriod } from "../utils/events";
 
 /**
- * Calculates default date range from sites' destruction dates
- * Used by date range filters to show meaningful defaults
- *
- * @param sites - Array of heritage sites
- * @returns Object with defaultStartDate and defaultEndDate
- *
- * @example
- * ```tsx
- * const { defaultStartDate, defaultEndDate } = useDefaultDateRange(sites);
- * ```
+ * The span of every event at the sites, or the last year when there are none.
+ * Used by the date filter to show meaningful defaults.
  */
-export function useDefaultDateRange(sites: Site[]) {
+export function useDefaultDateRange(sites: SiteWithEvents[]): {
+  defaultStartDate: Date;
+  defaultEndDate: Date;
+} {
   return useMemo(() => {
-    const destructionDates = sites
-      .filter(site => site.dateDestroyed)
-      .map(site => new Date(site.dateDestroyed!));
+    const periods = sites.flatMap((site) => site.events.map((event) => eventPeriod(event.date)));
 
-    if (destructionDates.length === 0) {
-      const fallbackStart = new Date("2023-10-07"); // Conflict start date
-      const fallbackEnd = new Date();
-      return { defaultStartDate: fallbackStart, defaultEndDate: fallbackEnd };
+    if (periods.length === 0) {
+      const defaultEndDate = new Date();
+      const defaultStartDate = new Date(defaultEndDate);
+      defaultStartDate.setFullYear(defaultStartDate.getFullYear() - 1);
+      return { defaultStartDate, defaultEndDate };
     }
 
-    const timestamps = destructionDates.map(d => d.getTime());
     return {
-      defaultStartDate: new Date(Math.min(...timestamps)),
-      defaultEndDate: new Date(Math.max(...timestamps)),
+      defaultStartDate: new Date(Math.min(...periods.map(({ start }) => start.getTime()))),
+      defaultEndDate: new Date(Math.max(...periods.map(({ end }) => end.getTime()))),
     };
   }, [sites]);
 }

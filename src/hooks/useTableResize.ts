@@ -90,14 +90,11 @@ export function useTableResize(
     const columns = ["type", "name"];
 
     // Progressively add columns as width increases
-    if (tableWidth >= TABLE_CONFIG.COLUMN_BREAKPOINTS.status) {
-      columns.push("status");
+    if (tableWidth >= TABLE_CONFIG.COLUMN_BREAKPOINTS.event) {
+      columns.push("event");
     }
-    if (tableWidth >= TABLE_CONFIG.COLUMN_BREAKPOINTS.dateDestroyed) {
-      columns.push("dateDestroyed");
-    }
-    if (tableWidth >= TABLE_CONFIG.COLUMN_BREAKPOINTS.sourceAssessmentDate) {
-      columns.push("sourceAssessmentDate");
+    if (tableWidth >= TABLE_CONFIG.COLUMN_BREAKPOINTS.eventDate) {
+      columns.push("eventDate");
     }
     if (tableWidth >= TABLE_CONFIG.COLUMN_BREAKPOINTS.yearBuilt) {
       columns.push("yearBuilt");

@@ -1,18 +1,18 @@
 import { type ReactNode } from "react";
-import type { Site } from "../../types";
+import type { SiteWithEvents } from "../../types";
 import type { WaybackImagery } from "../../types/waybackTimelineTypes";
 import { SiteDetailView } from "./SiteDetailView";
 import { COLORS } from "../../config/colorThemes";
 import { DateLabel } from "../Timeline/DateLabel";
 
 interface ComparisonMapViewProps {
-  sites: Site[];
+  sites: SiteWithEvents[];
   highlightedSiteId: string | null;
   /** Earlier/before imagery configuration */
   before: WaybackImagery;
   /** Later/after imagery configuration */
   after: WaybackImagery;
-  onSiteClick?: (site: Site) => void;
+  onSiteClick?: (site: SiteWithEvents) => void;
   /** Before map settings */
   beforeMapSettings?: {
     zoomToSite: boolean;

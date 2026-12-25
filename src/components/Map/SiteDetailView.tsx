@@ -1,7 +1,7 @@
 import { useMemo, useState, useEffect } from "react";
 import { MapContainer, TileLayer, Marker, Popup } from "react-leaflet";
-import type { Site } from "../../types";
-import { LOCATION } from "../../config/locations";
+import type { SiteWithEvents } from "../../types";
+import { CURRENT_GROUP } from "../../data/siteGroups";
 import { SITE_DETAIL_ZOOM, HISTORICAL_IMAGERY, MARKER_CLASSNAMES, type TimePeriod } from "../../constants/map";
 import { SITE_MARKER_CONFIG } from "../../constants/timeline";
 import { MapUpdater, ScrollWheelHandler, MapResizeHandler } from "./MapHelperComponents";
@@ -18,7 +18,7 @@ import L from "leaflet";
 import "leaflet/dist/leaflet.css";
 
 interface SiteDetailViewProps {
-  sites: Site[];
+  sites: SiteWithEvents[];
   highlightedSiteId: string | null;
   // Optional custom tile URL (e.g., for Wayback imagery)
   customTileUrl?: string;
@@ -29,7 +29,7 @@ interface SiteDetailViewProps {
   // When provided, the date label becomes an editable date field
   onDateLabelChange?: (date: string) => void;
   // Optional callback for when user clicks "See More" in popup
-  onSiteClick?: (site: Site) => void;
+  onSiteClick?: (site: SiteWithEvents) => void;
   // Optional flag to indicate if comparison mode is active (disables adaptive zoom)
   comparisonModeActive?: boolean;
   // Optional override for zoom to site setting (used in comparison mode for independent control)
@@ -68,7 +68,7 @@ export function SiteDetailView({
   stacked = false,
 }: SiteDetailViewProps) {
   // Get animation context for timeline sync and zoom toggle
-  const { currentTimestamp, syncActive, zoomToSiteEnabled: contextZoomToSite, mapMarkersVisible: contextMapMarkers, setZoomToSiteEnabled: contextSetZoomToSite, setMapMarkersVisible: contextSetMapMarkers } = useAnimation();
+  const { currentTimestamp, startDate, syncActive, zoomToSiteEnabled: contextZoomToSite, mapMarkersVisible: contextMapMarkers, setZoomToSiteEnabled: contextSetZoomToSite, setMapMarkersVisible: contextSetMapMarkers } = useAnimation();
   const translate = useTranslation();
   const t = useThemeClasses();
 
@@ -145,8 +145,8 @@ export function SiteDetailView({
     }
     // Default: location overview (or keep current position if zoomToSite is OFF)
     return {
-      center: LOCATION.center,
-      zoom: LOCATION.zoom,
+      center: CURRENT_GROUP.center,
+      zoom: CURRENT_GROUP.zoom,
     };
   }, [highlightedSite, periodMaxZoom, zoomToSiteEnabled, comparisonModeActive, dateLabel]);
 
@@ -227,7 +227,8 @@ export function SiteDetailView({
                 sites={sites}
                 highlightedSiteId={highlightedSiteId}
                 onSiteClick={onSiteClick}
-                currentTimestamp={currentTimestamp}
+                // The clock starts before every event: until it moves, show how things are now.
+                currentTimestamp={currentTimestamp > startDate ? currentTimestamp : undefined}
               />
             )}
           </>

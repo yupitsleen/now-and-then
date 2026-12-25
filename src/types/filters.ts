@@ -1,49 +1,8 @@
-import type { Site } from "./index";
-import { LOCATION } from "../config/locations";
+import type { SiteWithEvents } from "./index";
 
-/**
- * Default destruction-date window for the initial view.
- *
- * Set per location. Gaza's is a bounded window, not "all data" — sites destroyed outside it are
- * hidden until the user widens the range. The Destruction Date facet therefore
- * always carries a count badge while a range is applied (see
- * `isDestructionDateRangeApplied`), so the narrowing is never silent.
- *
- * Users can expand/change via the date-range picker (min reaches back to the
- * earliest data) or "Clear all".
- */
-export const DEFAULT_DESTRUCTION_DATE_START = LOCATION.defaultDates.start;
-
-/** Default destruction-date end for the initial view. */
-export const DEFAULT_DESTRUCTION_DATE_END = LOCATION.defaultDates.end;
-
-/**
- * Whether the destruction-date range is a real user filter, i.e. it deviates
- * from the defaults. The default range on its own is NOT active.
- *
- * A cleared (null) bound is a deviation too, unless the location's own default
- * is unbounded.
- */
-export function isDestructionDateFilterActive(
-  start: Date | null,
-  end: Date | null
-): boolean {
-  return (
-    start?.getTime() !== DEFAULT_DESTRUCTION_DATE_START?.getTime() ||
-    end?.getTime() !== DEFAULT_DESTRUCTION_DATE_END?.getTime()
-  );
-}
-
-/**
- * Whether any destruction-date bound is constraining the results — including
- * the defaults. Drives the facet's count badge so a user can always see that
- * the list is date-limited, even before they touch the filter.
- */
-export function isDestructionDateRangeApplied(
-  start: Date | null,
-  end: Date | null
-): boolean {
-  return start != null || end != null;
+/** Whether either end of the event-date range is set. */
+export function isEventDateFilterActive(start: Date | null, end: Date | null): boolean {
+  return start !== null || end !== null;
 }
 
 /**
@@ -51,14 +10,13 @@ export function isDestructionDateRangeApplied(
  * Represents the active filters applied to the sites list
  */
 export interface FilterState {
-  selectedTypes: Array<Site["type"]>;
-  selectedStatuses: Array<Site["status"]>;
-  destructionDateStart: Date | null;
-  destructionDateEnd: Date | null;
+  selectedTypes: Array<SiteWithEvents["type"]>;
+  selectedStatuses: string[];
+  eventDateStart: Date | null;
+  eventDateEnd: Date | null;
   creationYearStart: number | null;
   creationYearEnd: number | null;
   searchTerm: string;
-  showUnknownDates: boolean; // Show sites without destruction dates (using sourceAssessmentDate)
 }
 
 /**
@@ -68,12 +26,11 @@ export function createEmptyFilterState(): FilterState {
   return {
     selectedTypes: [],
     selectedStatuses: [],
-    destructionDateStart: DEFAULT_DESTRUCTION_DATE_START,
-    destructionDateEnd: DEFAULT_DESTRUCTION_DATE_END,
+    eventDateStart: null,
+    eventDateEnd: null,
     creationYearStart: null,
     creationYearEnd: null,
     searchTerm: "",
-    showUnknownDates: true, // Default to showing sites without destruction dates
   };
 }
 
@@ -84,15 +41,10 @@ export function isFilterStateEmpty(state: FilterState): boolean {
   return (
     state.selectedTypes.length === 0 &&
     state.selectedStatuses.length === 0 &&
-    // The default destruction-date range counts as "empty"
-    state.destructionDateStart?.getTime() ===
-      DEFAULT_DESTRUCTION_DATE_START?.getTime() &&
-    state.destructionDateEnd?.getTime() ===
-      DEFAULT_DESTRUCTION_DATE_END?.getTime() &&
+    !isEventDateFilterActive(state.eventDateStart, state.eventDateEnd) &&
     state.creationYearStart === null &&
     state.creationYearEnd === null &&
-    state.searchTerm.trim().length === 0 &&
-    state.showUnknownDates === true // showUnknownDates=true is the default state
+    state.searchTerm.trim().length === 0
   );
 }
 
@@ -116,16 +68,15 @@ export function areFiltersEqual(a: FilterState, b: FilterState): boolean {
 
   // Compare dates (by timestamp)
   const startDateEqual =
-    a.destructionDateStart?.getTime() === b.destructionDateStart?.getTime();
+    a.eventDateStart?.getTime() === b.eventDateStart?.getTime();
 
   const endDateEqual =
-    a.destructionDateEnd?.getTime() === b.destructionDateEnd?.getTime();
+    a.eventDateEnd?.getTime() === b.eventDateEnd?.getTime();
 
   // Compare numbers and strings
   const creationStartEqual = a.creationYearStart === b.creationYearStart;
   const creationEndEqual = a.creationYearEnd === b.creationYearEnd;
   const searchEqual = a.searchTerm === b.searchTerm;
-  const showUnknownDatesEqual = a.showUnknownDates === b.showUnknownDates;
 
   return (
     typesEqual &&
@@ -134,7 +85,6 @@ export function areFiltersEqual(a: FilterState, b: FilterState): boolean {
     endDateEqual &&
     creationStartEqual &&
     creationEndEqual &&
-    searchEqual &&
-    showUnknownDatesEqual
+    searchEqual
   );
 }

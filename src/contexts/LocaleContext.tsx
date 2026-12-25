@@ -2,7 +2,7 @@ import { createContext, useContext, useState, useCallback, useEffect, useMemo, t
 import type { LocaleCode, LocaleConfig, TranslationKey, TranslateFunction } from "../types/i18n";
 import { getLocaleConfig, getDefaultLocale } from "../config/locales";
 import { translate, getLocalizedLabel } from "../i18n";
-import { LOCATION } from "../config/locations";
+import { CURRENT_GROUP } from "../data/siteGroups";
 
 /**
  * Locale context value
@@ -42,7 +42,7 @@ interface LocaleProviderProps {
  */
 export function LocaleProvider({
   children,
-  arabicAvailable = LOCATION.nameArabic !== undefined,
+  arabicAvailable = CURRENT_GROUP.nameArabic !== undefined,
 }: LocaleProviderProps) {
   // Initialize locale from localStorage or browser language
   const [locale, setLocaleState] = useState<LocaleCode>(() => {

@@ -1,8 +1,8 @@
 import { useMemo } from "react";
-import type { Site } from "../types";
+import type { SiteWithEvents } from "../types";
 import {
   filterSitesByTypeAndStatus,
-  filterSitesByDestructionDate,
+  filterSitesByEventDate,
   filterSitesByCreationYear,
   filterSitesBySearch,
 } from "../utils/siteFilters";
@@ -17,18 +17,17 @@ import type { FilterState } from "../types/filters";
  * @returns Filtered sites and counts
  */
 export function useFilteredSites(
-  sites: Site[],
+  sites: SiteWithEvents[],
   filters: FilterState
 ) {
   const {
     selectedTypes,
     selectedStatuses,
-    destructionDateStart,
-    destructionDateEnd,
+    eventDateStart,
+    eventDateEnd,
     creationYearStart,
     creationYearEnd,
     searchTerm,
-    showUnknownDates,
   } = filters;
 
   // Filter pipeline - each step depends on previous
@@ -37,24 +36,24 @@ export function useFilteredSites(
     [sites, selectedTypes, selectedStatuses]
   );
 
-  const destructionDateFiltered = useMemo(
+  const eventDateFiltered = useMemo(
     () =>
-      filterSitesByDestructionDate(
+      filterSitesByEventDate(
         typeAndStatusFiltered,
-        destructionDateStart,
-        destructionDateEnd
+        eventDateStart,
+        eventDateEnd
       ),
-    [typeAndStatusFiltered, destructionDateStart, destructionDateEnd]
+    [typeAndStatusFiltered, eventDateStart, eventDateEnd]
   );
 
   const yearFiltered = useMemo(
     () =>
       filterSitesByCreationYear(
-        destructionDateFiltered,
+        eventDateFiltered,
         creationYearStart,
         creationYearEnd
       ),
-    [destructionDateFiltered, creationYearStart, creationYearEnd]
+    [eventDateFiltered, creationYearStart, creationYearEnd]
   );
 
   const searchFiltered = useMemo(
@@ -62,21 +61,9 @@ export function useFilteredSites(
     [yearFiltered, searchTerm]
   );
 
-  // Filter by showUnknownDates - if false, only show sites with destruction dates
-  const unknownDatesFiltered = useMemo(
-    () => {
-      if (showUnknownDates) {
-        return searchFiltered;
-      }
-      // Only show sites that have a destruction date (exclude sites that only have sourceAssessmentDate)
-      return searchFiltered.filter(site => site.dateDestroyed != null);
-    },
-    [searchFiltered, showUnknownDates]
-  );
-
   return {
-    filteredSites: unknownDatesFiltered,
-    count: unknownDatesFiltered.length,
+    filteredSites: searchFiltered,
+    count: searchFiltered.length,
     total: sites.length,
   };
 }

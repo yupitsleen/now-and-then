@@ -1,10 +1,12 @@
+import { useState } from "react";
 import { describe, it, expect, vi } from "vitest";
 import { renderWithTheme } from "../test-utils/renderWithTheme";
 import { screen } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { TimelineScrubber } from "../components/Timeline/TimelineScrubber";
 import { AnimationProvider } from "../contexts/AnimationContext";
-import type { Site } from "../types";
+import { makeEvent, makeSite } from "../test-utils/makeSite";
+import type { SiteWithEvents } from "../types";
 import { TIMELINE_CONFIG } from "../constants/timeline";
 
 // Mock ResizeObserver for jsdom environment
@@ -20,15 +22,15 @@ global.ResizeObserver = class ResizeObserver {
   }
 };
 
-const mockSites: Site[] = [
+const mockSites: SiteWithEvents[] = [
   {
     id: "test-site-1",
     name: "Test Site 1",
     type: "mosque",
     yearBuilt: "7th century",
     coordinates: [31.5, 34.5],
-    status: "destroyed",
-    dateDestroyed: "2023-10-15",
+    eventIds: [],
+    events: [makeEvent({ id: "test-site-1-event", date: "2023-10-15", status: "destroyed" })],
     description: "Test description",
     historicalSignificance: "Test significance",
     culturalValue: "Test value",
@@ -40,8 +42,8 @@ const mockSites: Site[] = [
     type: "church",
     yearBuilt: "5th century",
     coordinates: [31.6, 34.6],
-    status: "heavily-damaged",
-    dateDestroyed: "2023-11-01",
+    eventIds: [],
+    events: [makeEvent({ id: "test-site-2-event", date: "2023-11-01", status: "heavily-damaged" })],
     description: "Test description 2",
     historicalSignificance: "Test significance 2",
     culturalValue: "Test value 2",
@@ -53,7 +55,7 @@ describe("TimelineScrubber", () => {
   // Smoke test
   it("renders without crashing", () => {
     const { container } = renderWithTheme(
-      <AnimationProvider>
+      <AnimationProvider sites={mockSites}>
         <TimelineScrubber sites={mockSites} />
       </AnimationProvider>
     );
@@ -64,7 +66,7 @@ describe("TimelineScrubber", () => {
   // Play/Pause functionality
   it("toggles between play and pause states", () => {
     const { container } = renderWithTheme(
-      <AnimationProvider>
+      <AnimationProvider sites={mockSites}>
         <TimelineScrubber sites={mockSites} />
       </AnimationProvider>
     );
@@ -75,7 +77,7 @@ describe("TimelineScrubber", () => {
   // Reset functionality
   it("resets timeline to start date when reset button is clicked", () => {
     const { container } = renderWithTheme(
-      <AnimationProvider>
+      <AnimationProvider sites={mockSites}>
         <TimelineScrubber sites={mockSites} />
       </AnimationProvider>
     );
@@ -86,7 +88,7 @@ describe("TimelineScrubber", () => {
   // Speed control
   it("changes animation speed when speed dropdown is changed", () => {
     const { container } = renderWithTheme(
-      <AnimationProvider>
+      <AnimationProvider sites={mockSites}>
         <TimelineScrubber sites={mockSites} />
       </AnimationProvider>
     );
@@ -97,7 +99,7 @@ describe("TimelineScrubber", () => {
   // Keyboard controls - Space
   it("pauses timeline when space key is pressed while playing", () => {
     const { container } = renderWithTheme(
-      <AnimationProvider>
+      <AnimationProvider sites={mockSites}>
         <TimelineScrubber sites={mockSites} />
       </AnimationProvider>
     );
@@ -108,7 +110,7 @@ describe("TimelineScrubber", () => {
   // Keyboard controls - Home/End
   it("jumps to start when Home key is pressed", () => {
     const { container } = renderWithTheme(
-      <AnimationProvider>
+      <AnimationProvider sites={mockSites}>
         <TimelineScrubber sites={mockSites} />
       </AnimationProvider>
     );
@@ -117,9 +119,9 @@ describe("TimelineScrubber", () => {
   });
 
   // Event markers
-  it("displays event markers for destruction dates", () => {
+  it("displays event markers", () => {
     const { container } = renderWithTheme(
-      <AnimationProvider>
+      <AnimationProvider sites={mockSites}>
         <TimelineScrubber sites={mockSites} />
       </AnimationProvider>
     );
@@ -132,7 +134,7 @@ describe("TimelineScrubber", () => {
   // Accessibility - ARIA labels
   it("has proper ARIA labels for accessibility", () => {
     const { container } = renderWithTheme(
-      <AnimationProvider>
+      <AnimationProvider sites={mockSites}>
         <TimelineScrubber sites={mockSites} />
       </AnimationProvider>
     );
@@ -143,7 +145,7 @@ describe("TimelineScrubber", () => {
   // Edge case - empty sites array
   it("handles empty sites array without crashing", () => {
     const { container } = renderWithTheme(
-      <AnimationProvider>
+      <AnimationProvider sites={mockSites}>
         <TimelineScrubber sites={[]} />
       </AnimationProvider>
     );
@@ -151,16 +153,17 @@ describe("TimelineScrubber", () => {
     expect(container).toBeInTheDocument();
   });
 
-  // Edge case - sites without dateDestroyed
-  it("handles sites without destruction dates", () => {
-    const sitesWithoutDates: Site[] = [
+  // Edge case - sites without events
+  it("handles sites without events", () => {
+    const sitesWithoutDates: SiteWithEvents[] = [
       {
         id: "test-site-no-date",
         name: "Test Site No Date",
         type: "museum",
         yearBuilt: "1950",
         coordinates: [31.5, 34.5],
-        status: "destroyed",
+        eventIds: [],
+        events: [],
         description: "Test",
         historicalSignificance: "Test",
         culturalValue: "Test",
@@ -169,7 +172,7 @@ describe("TimelineScrubber", () => {
     ];
 
     const { container } = renderWithTheme(
-      <AnimationProvider>
+      <AnimationProvider sites={mockSites}>
         <TimelineScrubber sites={sitesWithoutDates} />
       </AnimationProvider>
     );
@@ -180,7 +183,7 @@ describe("TimelineScrubber", () => {
   // Visual elements
   it("displays current date", () => {
     const { container } = renderWithTheme(
-      <AnimationProvider>
+      <AnimationProvider sites={mockSites}>
         <TimelineScrubber sites={mockSites} />
       </AnimationProvider>
     );
@@ -191,7 +194,7 @@ describe("TimelineScrubber", () => {
   // Keyboard shortcuts hint
   it("displays keyboard shortcuts hint", () => {
     const { container } = renderWithTheme(
-      <AnimationProvider>
+      <AnimationProvider sites={mockSites}>
         <TimelineScrubber sites={mockSites} />
       </AnimationProvider>
     );
@@ -204,7 +207,7 @@ describe("TimelineScrubber", () => {
   describe("Scrubber Tooltip", () => {
     it("renders floating date tooltip for scrubber", () => {
       const { container } = renderWithTheme(
-        <AnimationProvider>
+        <AnimationProvider sites={mockSites}>
           <TimelineScrubber sites={mockSites} />
         </AnimationProvider>
       );
@@ -220,7 +223,7 @@ describe("TimelineScrubber", () => {
 
     it("positions tooltip below timeline to avoid covering controls", () => {
       const { container } = renderWithTheme(
-        <AnimationProvider>
+        <AnimationProvider sites={mockSites}>
           <TimelineScrubber sites={mockSites} />
         </AnimationProvider>
       );
@@ -233,7 +236,7 @@ describe("TimelineScrubber", () => {
 
     it("uses high z-index for tooltip to appear above other elements", () => {
       const { container } = renderWithTheme(
-        <AnimationProvider>
+        <AnimationProvider sites={mockSites}>
           <TimelineScrubber sites={mockSites} />
         </AnimationProvider>
       );
@@ -247,7 +250,7 @@ describe("TimelineScrubber", () => {
   describe("Zoom to Site Toggle", () => {
     it("renders Zoom to Site toggle button", () => {
       const { getByText } = renderWithTheme(
-        <AnimationProvider>
+        <AnimationProvider sites={mockSites}>
           <TimelineScrubber sites={mockSites} />
         </AnimationProvider>
       );
@@ -259,7 +262,7 @@ describe("TimelineScrubber", () => {
 
     it("has proper ARIA label for Zoom to Site button", () => {
       const { container } = renderWithTheme(
-        <AnimationProvider>
+        <AnimationProvider sites={mockSites}>
           <TimelineScrubber sites={mockSites} />
         </AnimationProvider>
       );
@@ -271,7 +274,7 @@ describe("TimelineScrubber", () => {
 
     it("displays checkmark when Zoom to Site is enabled", () => {
       const { getByText } = renderWithTheme(
-        <AnimationProvider>
+        <AnimationProvider sites={mockSites}>
           <TimelineScrubber sites={mockSites} />
         </AnimationProvider>
       );
@@ -283,7 +286,7 @@ describe("TimelineScrubber", () => {
 
     it("shows descriptive title attribute explaining feature", () => {
       const { container } = renderWithTheme(
-        <AnimationProvider>
+        <AnimationProvider sites={mockSites}>
           <TimelineScrubber sites={mockSites} />
         </AnimationProvider>
       );
@@ -297,7 +300,7 @@ describe("TimelineScrubber", () => {
   describe("Sync Map Version Toggle", () => {
     it("renders Sync map version button in advanced mode", () => {
       renderWithTheme(
-        <AnimationProvider>
+        <AnimationProvider sites={mockSites}>
           <TimelineScrubber
             sites={mockSites}
             advancedMode={{
@@ -315,7 +318,7 @@ describe("TimelineScrubber", () => {
 
     it("does not render Sync map version button in normal mode", () => {
       const { queryByText } = renderWithTheme(
-        <AnimationProvider>
+        <AnimationProvider sites={mockSites}>
           <TimelineScrubber sites={mockSites} />
         </AnimationProvider>
       );
@@ -326,7 +329,7 @@ describe("TimelineScrubber", () => {
 
     it("has proper ARIA label for Sync map version button in advanced mode", () => {
       const { container } = renderWithTheme(
-        <AnimationProvider>
+        <AnimationProvider sites={mockSites}>
           <TimelineScrubber
             sites={mockSites}
             advancedMode={{
@@ -346,7 +349,7 @@ describe("TimelineScrubber", () => {
   describe("SVG Mount Detection", () => {
     it("ensures SVG is mounted before D3 rendering", () => {
       const { container } = renderWithTheme(
-        <AnimationProvider>
+        <AnimationProvider sites={mockSites}>
           <TimelineScrubber sites={mockSites} />
         </AnimationProvider>
       );
@@ -360,7 +363,7 @@ describe("TimelineScrubber", () => {
 
     it("renders SVG with proper accessibility attributes", () => {
       const { container } = renderWithTheme(
-        <AnimationProvider>
+        <AnimationProvider sites={mockSites}>
           <TimelineScrubber sites={mockSites} />
         </AnimationProvider>
       );
@@ -377,7 +380,7 @@ describe("TimelineScrubber", () => {
 
     it("container has overflow-hidden to clip dots outside timeline bounds", () => {
       const { container } = renderWithTheme(
-        <AnimationProvider>
+        <AnimationProvider sites={mockSites}>
           <TimelineScrubber sites={mockSites} />
         </AnimationProvider>
       );
@@ -391,7 +394,7 @@ describe("TimelineScrubber", () => {
   describe("Previous/Next Navigation (Advanced Mode)", () => {
     it("renders Previous and Next buttons in advanced mode", () => {
       const { getByRole } = renderWithTheme(
-        <AnimationProvider>
+        <AnimationProvider sites={mockSites}>
           <TimelineScrubber
             sites={mockSites}
             advancedMode={{
@@ -403,39 +406,39 @@ describe("TimelineScrubber", () => {
       );
 
       // Should show Previous and Next buttons in center
-      expect(getByRole("button", { name: /previous destruction event/i })).toBeInTheDocument();
-      expect(getByRole("button", { name: /next destruction event/i })).toBeInTheDocument();
+      expect(getByRole("button", { name: /previous event/i })).toBeInTheDocument();
+      expect(getByRole("button", { name: /next event/i })).toBeInTheDocument();
     });
 
     it("does not render Previous/Next buttons in normal mode", () => {
       const { queryByRole } = renderWithTheme(
-        <AnimationProvider>
+        <AnimationProvider sites={mockSites}>
           <TimelineScrubber sites={mockSites} />
         </AnimationProvider>
       );
 
       // Should NOT show Previous/Next in normal mode
-      expect(queryByRole("button", { name: /previous destruction event/i })).not.toBeInTheDocument();
-      expect(queryByRole("button", { name: /next destruction event/i })).not.toBeInTheDocument();
+      expect(queryByRole("button", { name: /previous event/i })).not.toBeInTheDocument();
+      expect(queryByRole("button", { name: /next event/i })).not.toBeInTheDocument();
     });
 
     it("does not show Previous/Next or current date display in normal mode", () => {
       const { queryByText, queryByRole } = renderWithTheme(
-        <AnimationProvider>
+        <AnimationProvider sites={mockSites}>
           <TimelineScrubber sites={mockSites} />
         </AnimationProvider>
       );
 
       // Should NOT show Previous/Next in normal mode
-      expect(queryByRole("button", { name: /previous destruction event/i })).not.toBeInTheDocument();
-      expect(queryByRole("button", { name: /next destruction event/i })).not.toBeInTheDocument();
+      expect(queryByRole("button", { name: /previous event/i })).not.toBeInTheDocument();
+      expect(queryByRole("button", { name: /next event/i })).not.toBeInTheDocument();
       // Should NOT show "Current:" date display (removed for space)
       expect(queryByText(/Current:/i)).not.toBeInTheDocument();
     });
 
     it("does not show current date display in advanced mode", () => {
       const { queryByText } = renderWithTheme(
-        <AnimationProvider>
+        <AnimationProvider sites={mockSites}>
           <TimelineScrubber
             sites={mockSites}
             advancedMode={{
@@ -452,7 +455,7 @@ describe("TimelineScrubber", () => {
 
     it("has proper ARIA labels for Previous/Next buttons", () => {
       const { container } = renderWithTheme(
-        <AnimationProvider>
+        <AnimationProvider sites={mockSites}>
           <TimelineScrubber
             sites={mockSites}
             advancedMode={{
@@ -464,8 +467,8 @@ describe("TimelineScrubber", () => {
       );
 
       // Find buttons by aria-label
-      const prevButton = container.querySelector('[aria-label*="previous destruction event"]');
-      const nextButton = container.querySelector('[aria-label*="next destruction event"]');
+      const prevButton = container.querySelector('[aria-label*="previous event"]');
+      const nextButton = container.querySelector('[aria-label*="next event"]');
 
       expect(prevButton).toBeInTheDocument();
       expect(nextButton).toBeInTheDocument();
@@ -473,7 +476,7 @@ describe("TimelineScrubber", () => {
 
     it("Previous/Next buttons have descriptive title tooltips", () => {
       const { container } = renderWithTheme(
-        <AnimationProvider>
+        <AnimationProvider sites={mockSites}>
           <TimelineScrubber
             sites={mockSites}
             advancedMode={{
@@ -485,8 +488,8 @@ describe("TimelineScrubber", () => {
       );
 
       // Buttons are wrapped in Tooltip components, so we check for aria-label instead
-      const prevButton = container.querySelector('[aria-label*="previous destruction event"]');
-      const nextButton = container.querySelector('[aria-label*="next destruction event"]');
+      const prevButton = container.querySelector('[aria-label*="previous event"]');
+      const nextButton = container.querySelector('[aria-label*="next event"]');
 
       expect(prevButton).toBeInTheDocument();
       expect(nextButton).toBeInTheDocument();
@@ -496,7 +499,7 @@ describe("TimelineScrubber", () => {
       const user = userEvent.setup();
       const mockOnSiteHighlight = vi.fn();
       renderWithTheme(
-        <AnimationProvider>
+        <AnimationProvider sites={mockSites}>
           <TimelineScrubber
             sites={mockSites}
             onSiteHighlight={mockOnSiteHighlight}
@@ -510,11 +513,11 @@ describe("TimelineScrubber", () => {
 
       // Timeline starts before all events (index -1)
       // Click Next button to move forward to first site (index 0)
-      const nextButton = screen.getByLabelText(/next destruction event/i);
+      const nextButton = screen.getByLabelText(/next event/i);
       await user.click(nextButton);
 
       // Should have called onSiteHighlight with first site's ID
-      expect(mockOnSiteHighlight).toHaveBeenCalledWith("test-site-1");
+      expect(mockOnSiteHighlight).toHaveBeenCalledWith("test-site-1", "test-site-1-event");
 
       // Reset mock
       mockOnSiteHighlight.mockClear();
@@ -523,25 +526,101 @@ describe("TimelineScrubber", () => {
       await user.click(nextButton);
 
       // Should have called onSiteHighlight with second site's ID
-      expect(mockOnSiteHighlight).toHaveBeenCalledWith("test-site-2");
+      expect(mockOnSiteHighlight).toHaveBeenCalledWith("test-site-2", "test-site-2-event");
 
       // Reset mock
       mockOnSiteHighlight.mockClear();
 
       // Now click Previous button to go back to first site (index 0)
-      const prevButton = screen.getByLabelText(/previous destruction event/i);
+      const prevButton = screen.getByLabelText(/previous event/i);
       await user.click(prevButton);
 
       // Should have called onSiteHighlight with first site's ID
       // This verifies the bug fix - Previous now correctly highlights the previous site
-      expect(mockOnSiteHighlight).toHaveBeenCalledWith("test-site-1");
+      expect(mockOnSiteHighlight).toHaveBeenCalledWith("test-site-1", "test-site-1-event");
+    });
+
+    it("steps through every event of a site, forwards and back", async () => {
+      const user = userEvent.setup();
+      const sites = [
+        makeSite({ id: "a", events: [makeEvent({ id: "a1", date: "2004" }), makeEvent({ id: "a2", date: "2023-10" })] }),
+        makeSite({ id: "b", events: [makeEvent({ id: "b1", date: "2023-12-01" })] }),
+      ];
+      const steps: Array<string | null> = [];
+      const Host = (): React.ReactElement => {
+        const [selected, setSelected] = useState<[string | null, string | null]>([null, null]);
+        return (
+          <TimelineScrubber
+            sites={sites}
+            highlightedSiteId={selected[0]}
+            highlightedEventId={selected[1]}
+            onSiteHighlight={(siteId, eventId = null) => {
+              steps.push(siteId && `${siteId}/${eventId}`);
+              setSelected([siteId, eventId]);
+            }}
+            advancedMode={{ syncMapOnDotClick: false }}
+          />
+        );
+      };
+      renderWithTheme(
+        <AnimationProvider sites={sites}>
+          <Host />
+        </AnimationProvider>
+      );
+
+      for (let i = 0; i < 3; i++) await user.click(screen.getByLabelText(/go to next/i));
+      expect(screen.getByLabelText(/go to next/i)).toBeDisabled();
+      for (let i = 0; i < 3; i++) await user.click(screen.getByLabelText(/go to previous/i));
+
+      expect(steps).toEqual(["a/a1", "a/a2", "b/b1", "a/a2", "a/a1", null]);
+    });
+
+    it("steps on from a site's latest event when only the site is selected", async () => {
+      const user = userEvent.setup();
+      const onSiteHighlight = vi.fn();
+      const sites = [
+        makeSite({ id: "a", events: [makeEvent({ id: "a1", date: "2004" }), makeEvent({ id: "a2", date: "2023-10" })] }),
+        makeSite({ id: "b", events: [makeEvent({ id: "b1", date: "2023-12-01" })] }),
+      ];
+      renderWithTheme(
+        <AnimationProvider sites={sites}>
+          <TimelineScrubber sites={sites} highlightedSiteId="a" onSiteHighlight={onSiteHighlight} advancedMode={{ syncMapOnDotClick: false }} />
+        </AnimationProvider>
+      );
+
+      await user.click(screen.getByLabelText(/go to next/i));
+      expect(onSiteHighlight).toHaveBeenCalledWith("b", "b1");
+    });
+
+    it("captions the timeline without assuming what happened", () => {
+      renderWithTheme(
+        <AnimationProvider sites={mockSites}>
+          <TimelineScrubber sites={mockSites} comparisonMode />
+        </AnimationProvider>
+      );
+
+      expect(screen.getByText("Events at these sites")).toBeInTheDocument();
+      expect(screen.getByText("Click a dot to see its site before and after")).toBeInTheDocument();
+    });
+
+    it("renders an empty timeline when no site has events", () => {
+      const sites = [makeSite()];
+      const { container } = renderWithTheme(
+        <AnimationProvider sites={sites}>
+          <TimelineScrubber sites={sites} advancedMode={{ syncMapOnDotClick: false }} />
+        </AnimationProvider>
+      );
+
+      expect(container.querySelectorAll("circle.event-marker")).toHaveLength(0);
+      expect(screen.getByLabelText(/go to next/i)).toBeDisabled();
+      expect(screen.getByLabelText(/go to previous/i)).toBeDisabled();
     });
 
     it("Previous button goes back to start position when at first event", async () => {
       const user = userEvent.setup();
       const mockOnSiteHighlight = vi.fn();
       renderWithTheme(
-        <AnimationProvider>
+        <AnimationProvider sites={mockSites}>
           <TimelineScrubber
             sites={mockSites}
             onSiteHighlight={mockOnSiteHighlight}
@@ -555,17 +634,17 @@ describe("TimelineScrubber", () => {
 
       // Timeline starts before all events (index -1)
       // Click Next button to move forward to first site (index 0)
-      const nextButton = screen.getByLabelText(/next destruction event/i);
+      const nextButton = screen.getByLabelText(/next event/i);
       await user.click(nextButton);
 
       // Should have called onSiteHighlight with first site's ID
-      expect(mockOnSiteHighlight).toHaveBeenCalledWith("test-site-1");
+      expect(mockOnSiteHighlight).toHaveBeenCalledWith("test-site-1", "test-site-1-event");
 
       // Reset mock
       mockOnSiteHighlight.mockClear();
 
       // Now at first event (index 0), click Previous to go back to start position (index -1)
-      const prevButton = screen.getByLabelText(/previous destruction event/i);
+      const prevButton = screen.getByLabelText(/previous event/i);
       await user.click(prevButton);
 
       // Should have called onSiteHighlight with null to clear the highlighted site
@@ -581,7 +660,7 @@ describe("TimelineScrubber", () => {
       const user = userEvent.setup();
       const mockOnSiteHighlight = vi.fn();
       renderWithTheme(
-        <AnimationProvider>
+        <AnimationProvider sites={mockSites}>
           <TimelineScrubber
             sites={mockSites}
             onSiteHighlight={mockOnSiteHighlight}
@@ -595,11 +674,11 @@ describe("TimelineScrubber", () => {
 
       // Timeline starts before all events (index -1)
       // Click Next button to move forward to first site (index 0)
-      const nextButton = screen.getByLabelText(/next destruction event/i);
+      const nextButton = screen.getByLabelText(/next event/i);
       await user.click(nextButton);
 
       // Should have called onSiteHighlight with first site's ID
-      expect(mockOnSiteHighlight).toHaveBeenCalledWith("test-site-1");
+      expect(mockOnSiteHighlight).toHaveBeenCalledWith("test-site-1", "test-site-1-event");
     });
 
     it("calls custom onReset handler when Reset button is clicked in advanced mode", async () => {
@@ -616,7 +695,7 @@ describe("TimelineScrubber", () => {
       };
 
       renderWithTheme(
-        <AnimationProvider>
+        <AnimationProvider sites={mockSites}>
           <TimelineScrubber
             sites={mockSites}
             advancedMode={advancedMode}
@@ -626,7 +705,7 @@ describe("TimelineScrubber", () => {
 
       // Move timeline forward first so Reset button becomes enabled
       // Click Next button to navigate away from start
-      const nextButton = screen.getByLabelText(/next destruction event/i);
+      const nextButton = screen.getByLabelText(/next event/i);
       await user.click(nextButton);
 
       // Now find and click Reset button

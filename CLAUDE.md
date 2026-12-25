@@ -1,6 +1,6 @@
 # Now & Then - Developer Guide
 
-**Palestinian cultural heritage destruction tracker with interactive satellite comparison**
+**A personal tool for exploring places and the events that happened at them, with before-and-after satellite imagery**
 
 **Stack:** React 19 + TypeScript + Vite + Tailwind CSS v4 + Leaflet + D3.js + PWA (vite-plugin-pwa) + Vitest + Playwright
 
@@ -49,7 +49,13 @@ modified against HEAD, so timeline work doesn't re-run the Resources page tests.
 
 ## Data
 
-`src/data/mockSites.ts` is the site database. There is no backend: the page reads the data files directly.
+There is no backend: the page reads the files in `src/data/` directly. Three objects, linked by id:
+
+- **`SiteGroup`** (`siteGroups.ts`): a named set of sites, such as Gaza or Cuba. Holds `siteIds`. The URL picks the group.
+- **`Site`** (`*Sites.ts`; Gaza's are in `mockSites.ts`): only a place. Holds `eventIds`, which may be empty.
+- **`SiteEvent`** (`events.ts`): something that happened. `name` and `date` are required; `status` is optional. Several sites can hold the same event.
+
+`groupSites.ts` joins them. Components take `SiteWithEvents`, with `events` oldest first; the rules for picking one are in `src/utils/events.ts`.
 
 **BC/BCE dates:** `"BCE 800"` (no month/day). Ordering: 100 BCE < 50 BCE < 1 CE < 2024 CE. Use `parseYearBuilt()` from `src/utils/siteFilters.ts` (returns negative for BCE).
 
@@ -67,9 +73,9 @@ modified against HEAD, so timeline work doesn't re-run the Resources page tests.
 
 - English everywhere; Arabic (RTL) on Gaza only. Both live in `src/i18n/`.
 - Use original Arabic names when available.
-- Evidence-based only (UNESCO, Forensic Architecture, Heritage for Peace); all sources linked and dated.
-- Factual language: "destruction" not "damage"; avoid bias.
-- Every new site needs dated sources, and its Arabic name where Arabic is used; every new UI string needs en and ar entries.
+- Researched data links its sources, with dates. Never add a fact from memory.
+- The interface stays neutral about what kind of event happened; the event's own name and description say it, factually.
+- Every new researched site needs dated sources, and its Arabic name where Arabic is used; every new UI string needs en and ar entries.
 - New location: follow the `add-location` skill (`.claude/skills/add-location/SKILL.md`). In components, use the `brand`/`accent` color tokens, never a flag's hex, and add the `on-dark` class to surfaces that are dark in both themes.
 
 ---

@@ -24,7 +24,7 @@ export interface WaybackMarkerConfig {
   /** Every Nth release gets a major marker (taller, more visible) */
   majorMarkerInterval: number;
 
-  /** Pixels between vertically stacked destruction event dots */
+  /** Pixels between vertically stacked event dots */
   eventMarkerStackSpacing: number;
 
   /** Minor marker dimensions */

@@ -1,8 +1,9 @@
 import { memo, useState, useMemo, useEffect, useCallback, useRef, type ReactNode } from "react";
 import { Dialog, DialogPanel, DialogTitle } from "@headlessui/react";
-import type { Site, FilterState } from "../../types";
+import type { SiteWithEvents, FilterState } from "../../types";
 import { SITE_TYPES, STATUS_OPTIONS } from "../../constants/filters";
 import { translateSiteType, translateStatus } from "../../utils/format";
+import { latestEvent } from "../../utils/events";
 import { FilterButton } from "./FilterButton";
 import { FilterCheckboxList } from "./FilterCheckboxList";
 import { DateRangeFilter } from "./DateRangeFilter";
@@ -15,7 +16,7 @@ import { SiteTypeIcon } from "../Icons/SiteTypeIcon";
 import { useLocale } from "../../contexts/LocaleContext";
 import { useTheme } from "../../contexts/ThemeContext";
 import { useDefaultDateRange } from "../../hooks/useDefaultDateRange";
-import { isDestructionDateRangeApplied } from "../../types/filters";
+import { isEventDateFilterActive } from "../../types/filters";
 import { useDefaultYearRange } from "../../hooks/useDefaultYearRange";
 import { useActiveFilters } from "../../hooks/useActiveFilters";
 import { useDebounce } from "../../hooks/useDebounce";
@@ -35,7 +36,7 @@ const TAB_ICON_PATHS: Record<"sites" | "filters" | "settings", string> = {
 interface FilterBarProps {
   filters: FilterState;
   onFilterChange: (updates: Partial<FilterState>) => void;
-  sites?: Site[];
+  sites?: SiteWithEvents[];
   defaultDateRange?: {
     defaultStartDate: Date;
     defaultEndDate: Date;
@@ -198,7 +199,8 @@ export const FilterBar = memo(function FilterBar({
   const statusCounts = useMemo(() => {
     const counts: Record<string, number> = {};
     sites.forEach((site) => {
-      counts[site.status] = (counts[site.status] || 0) + 1;
+      const status = latestEvent(site)?.status;
+      if (status) counts[status] = (counts[status] || 0) + 1;
     });
     return counts;
   }, [sites]);
@@ -239,12 +241,12 @@ export const FilterBar = memo(function FilterBar({
     onFilterChange({ selectedStatuses: statuses });
   }, [onFilterChange]);
 
-  const handleDestructionStartDateChange = useCallback((date: Date | null) => {
-    onFilterChange({ destructionDateStart: date });
+  const handleEventDateStartChange = useCallback((date: Date | null) => {
+    onFilterChange({ eventDateStart: date });
   }, [onFilterChange]);
 
-  const handleDestructionEndDateChange = useCallback((date: Date | null) => {
-    onFilterChange({ destructionDateEnd: date });
+  const handleEventDateEndChange = useCallback((date: Date | null) => {
+    onFilterChange({ eventDateEnd: date });
   }, [onFilterChange]);
 
   const handleCreationYearStartChange = useCallback((year: number | null) => {
@@ -254,10 +256,6 @@ export const FilterBar = memo(function FilterBar({
   const handleCreationYearEndChange = useCallback((year: number | null) => {
     onFilterChange({ creationYearEnd: year });
   }, [onFilterChange]);
-
-  const handleToggleUnknownDates = useCallback(() => {
-    onFilterChange({ showUnknownDates: !filters.showUnknownDates });
-  }, [onFilterChange, filters.showUnknownDates]);
 
   // Single source of truth for the four filters — the desktop popover row and the
   // mobile drawer both render from this, so a filter is defined (and wired) once.
@@ -275,14 +273,12 @@ export const FilterBar = memo(function FilterBar({
     content: React.ReactNode;
   }[] = [
     {
-      key: "destructionDate",
-      label: translate("filters.destructionDate"),
-      heading: translate("filters.destructionDate"),
-      // Badge whenever a range is applied — including the default window — so the
-      // user can see the list is date-limited without opening the facet.
-      count: isDestructionDateRangeApplied(
-        filters.destructionDateStart,
-        filters.destructionDateEnd
+      key: "eventDate",
+      label: translate("filters.eventDate"),
+      heading: translate("filters.eventDate"),
+      count: isEventDateFilterActive(
+        filters.eventDateStart,
+        filters.eventDateEnd
       )
         ? 1
         : 0,
@@ -292,10 +288,10 @@ export const FilterBar = memo(function FilterBar({
       content: (
         <DateRangeFilter
           label=""
-          startDate={filters.destructionDateStart}
-          endDate={filters.destructionDateEnd}
-          onStartChange={handleDestructionStartDateChange}
-          onEndChange={handleDestructionEndDateChange}
+          startDate={filters.eventDateStart}
+          endDate={filters.eventDateEnd}
+          onStartChange={handleEventDateStartChange}
+          onEndChange={handleEventDateEndChange}
           defaultStartDate={defaultStartDate}
           defaultEndDate={defaultEndDate}
         />
@@ -384,20 +380,6 @@ export const FilterBar = memo(function FilterBar({
     </div>
   );
 
-  const showUnknownDatesCheckbox = (
-    <label className="flex items-center gap-3 cursor-pointer" title={translate("timeline.showUnknownDatesTooltip")}>
-      <input
-        type="checkbox"
-        checked={filters.showUnknownDates}
-        onChange={handleToggleUnknownDates}
-        className="w-5 h-5 rounded border-gray-300 text-brand focus:ring-brand cursor-pointer"
-      />
-      <span className={cn("text-sm", t.text.body)}>
-        {translate("timeline.showUnknownDates")}
-      </span>
-    </label>
-  );
-
   const mobileFiltersTrigger = (
     <button
       type="button"
@@ -466,9 +448,6 @@ export const FilterBar = memo(function FilterBar({
                 {filterSection.content}
               </div>
             ))}
-
-            {/* Show Unknown Dates Toggle */}
-            <div>{showUnknownDatesCheckbox}</div>
 
             {/* Settings — the drawer has no tabs, so they just get their own section. */}
             {settings && (
@@ -621,8 +600,6 @@ export const FilterBar = memo(function FilterBar({
           {filterSection.content}
         </details>
       ))}
-
-      <div>{showUnknownDatesCheckbox}</div>
     </>
   );
 
@@ -784,25 +761,6 @@ export const FilterBar = memo(function FilterBar({
               {filterSection.content}
             </FilterButton>
           ))}
-
-          {/* Show Unknown Dates Toggle — only at lg+ to avoid wrapping at md widths */}
-          <button
-            type="button"
-            onClick={handleToggleUnknownDates}
-            className={cn(
-              "hidden lg:flex items-center gap-1.5 px-2.5 py-1.5 text-xs font-medium rounded-md border",
-              "transition-all duration-200 focus:ring-2 focus:ring-brand focus:outline-none",
-              filters.showUnknownDates
-                ? "bg-brand text-white border-brand"
-                : cn(t.bg.primary, t.border.subtle, t.bg.hover, t.text.body)
-            )}
-            aria-label={translate("timeline.showUnknownDates")}
-            aria-pressed={filters.showUnknownDates}
-            title={translate("timeline.showUnknownDatesTooltip")}
-          >
-            {filters.showUnknownDates ? "✓ " : ""}
-            {translate("timeline.showUnknownDates")}
-          </button>
           </div>
 
           {mobileFiltersTrigger}

@@ -1,19 +1,26 @@
-import { describe, it, expect } from "vitest";
+import { describe, it, expect, vi } from "vitest";
+import { within } from "@testing-library/react";
 import { renderWithTheme, screen } from "../../test-utils/renderWithTheme";
 import { SiteDetailPanel } from "./SiteDetailPanel";
-import type { Site } from "../../types";
+import { makeEvent, makeSite } from "../../test-utils/makeSite";
+import type { SiteWithEvents } from "../../types";
+
+vi.mock("../../data/groupSites", () => ({
+  otherSitesWithEvent: (eventId: string) =>
+    eventId === "shared" ? [{ id: "a", name: "Old Harbor" }, { id: "b", name: "Clock Tower" }] : [],
+}));
 
 describe("SiteDetailPanel", () => {
   it("renders without crashing with full site data", () => {
-    const mockSite: Site = {
+    const mockSite: SiteWithEvents = {
       id: "test-site",
       name: "Test Heritage Site",
       nameArabic: "موقع تراثي اختباري",
       type: "mosque",
       yearBuilt: "7th century",
       coordinates: [31.5, 34.45],
-      status: "destroyed",
-      dateDestroyed: "2023-10-15",
+      eventIds: [],
+      events: [makeEvent({ id: "test-site-event", date: "2023-10-15", status: "destroyed" })],
       description: "A test heritage site",
       historicalSignificance: "Very significant",
       culturalValue: "Immense cultural value",
@@ -53,13 +60,14 @@ describe("SiteDetailPanel", () => {
   });
 
   it("renders without crashing with minimal site data", () => {
-    const minimalSite: Site = {
+    const minimalSite: SiteWithEvents = {
       id: "minimal-site",
       name: "Minimal Site",
       type: "archaeological",
       yearBuilt: "Unknown",
       coordinates: [31.5, 34.45],
-      status: "damaged",
+      eventIds: [],
+      events: [],
       description: "A minimal site",
       historicalSignificance: "Historical significance",
       culturalValue: "Cultural value",
@@ -70,5 +78,40 @@ describe("SiteDetailPanel", () => {
 
     expect(screen.getByText("Minimal Site")).toBeInTheDocument();
     expect(screen.getByText("A minimal site")).toBeInTheDocument();
+  });
+
+  it("lists the events oldest first, with the other sites each one happened at", () => {
+    const site = makeSite({
+      events: [
+        makeEvent({ id: "old", name: "Flood", date: "2004", status: undefined, description: "The river rose." }),
+        makeEvent({
+          id: "shared",
+          name: "Night raid",
+          date: "2023-10",
+          status: "damaged",
+          sources: [{ organization: "UNESCO", type: "official", title: "Raid report", url: "https://example.com/raid" }],
+        }),
+      ],
+    });
+
+    renderWithTheme(<SiteDetailPanel site={site} />);
+
+    const section = screen.getByRole("heading", { name: "Events" }).closest("section")!;
+    const [flood, raid, ...rest] = within(section).getAllByRole("listitem");
+    expect(rest).toEqual([]);
+    expect(flood).toHaveTextContent("Flood");
+    expect(flood).toHaveTextContent("2004");
+    expect(flood).toHaveTextContent("The river rose.");
+    expect(flood).not.toHaveTextContent("Also at");
+    expect(raid).toHaveTextContent("Night raid");
+    expect(raid).toHaveTextContent("October 2023");
+    expect(raid).toHaveTextContent("Moderately Damaged");
+    expect(raid).toHaveTextContent("Also at: Old Harbor, Clock Tower");
+    expect(within(raid).getByRole("link", { name: "Raid report" })).toHaveAttribute("href", "https://example.com/raid");
+  });
+
+  it("says so when a site has no events", () => {
+    renderWithTheme(<SiteDetailPanel site={makeSite()} />);
+    expect(screen.getByText("No events yet")).toBeInTheDocument();
   });
 });

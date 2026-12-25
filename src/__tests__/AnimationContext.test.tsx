@@ -1,12 +1,19 @@
 import { describe, it, expect, vi } from "vitest";
 import { renderHook, act, waitFor } from "@testing-library/react";
 import { AnimationProvider, useAnimation } from "../contexts/AnimationContext";
+import { makeEvent, makeSite } from "../test-utils/makeSite";
+
+// Starts seven days before the first event: 2023-10-07.
+const datedSites = [makeSite({ events: [makeEvent({ date: "2023-10-14" }), makeEvent({ id: "last", date: "2024-06-01" })] })];
+const Provider = ({ children }: { children?: React.ReactNode }): React.ReactElement => (
+  <AnimationProvider sites={datedSites}>{children}</AnimationProvider>
+);
 
 describe("AnimationContext", () => {
   // Smoke test
   it("provides animation context to children", () => {
     const { result } = renderHook(() => useAnimation(), {
-      wrapper: AnimationProvider,
+      wrapper: Provider,
     });
 
     expect(result.current).toBeDefined();
@@ -30,7 +37,7 @@ describe("AnimationContext", () => {
   // Initial state
   it("initializes with correct start date and state", () => {
     const { result } = renderHook(() => useAnimation(), {
-      wrapper: AnimationProvider,
+      wrapper: Provider,
     });
 
     expect(result.current.isPlaying).toBe(false);
@@ -41,7 +48,7 @@ describe("AnimationContext", () => {
   // Play/pause functionality
   it("toggles playing state with play and pause", () => {
     const { result } = renderHook(() => useAnimation(), {
-      wrapper: AnimationProvider,
+      wrapper: Provider,
     });
 
     // Initial state should be paused
@@ -63,7 +70,7 @@ describe("AnimationContext", () => {
   // Reset functionality
   it("resets to start date when reset is called", () => {
     const { result } = renderHook(() => useAnimation(), {
-      wrapper: AnimationProvider,
+      wrapper: Provider,
     });
 
     // Set to a different timestamp
@@ -83,7 +90,7 @@ describe("AnimationContext", () => {
   // Speed control
   it("updates animation speed", () => {
     const { result } = renderHook(() => useAnimation(), {
-      wrapper: AnimationProvider,
+      wrapper: Provider,
     });
 
     expect(result.current.speed).toBe(1);
@@ -104,7 +111,7 @@ describe("AnimationContext", () => {
   // Timestamp setting
   it("sets timestamp within valid range", () => {
     const { result } = renderHook(() => useAnimation(), {
-      wrapper: AnimationProvider,
+      wrapper: Provider,
     });
 
     // Set valid date
@@ -117,7 +124,7 @@ describe("AnimationContext", () => {
   // Edge case - clamp timestamp to start date
   it("clamps timestamp to start date when set before range", () => {
     const { result } = renderHook(() => useAnimation(), {
-      wrapper: AnimationProvider,
+      wrapper: Provider,
     });
 
     // Try to set date before start
@@ -132,7 +139,7 @@ describe("AnimationContext", () => {
   // Edge case - clamp timestamp to end date
   it("clamps timestamp to end date when set after range", () => {
     const { result } = renderHook(() => useAnimation(), {
-      wrapper: AnimationProvider,
+      wrapper: Provider,
     });
 
     const futureDate = new Date();
@@ -143,7 +150,7 @@ describe("AnimationContext", () => {
       result.current.setTimestamp(futureDate);
     });
 
-    // Should clamp to end date (current date)
+    // Should clamp to end date
     expect(result.current.currentTimestamp.getTime()).toBeLessThanOrEqual(
       result.current.endDate.getTime()
     );
@@ -152,7 +159,7 @@ describe("AnimationContext", () => {
   // Date range validation
   it("provides correct start and end dates", () => {
     const { result } = renderHook(() => useAnimation(), {
-      wrapper: AnimationProvider,
+      wrapper: Provider,
     });
 
     expect(result.current.startDate).toEqual(new Date("2023-10-07"));
@@ -162,34 +169,20 @@ describe("AnimationContext", () => {
     );
   });
 
+  it("spans the last year without events", () => {
+    const { result } = renderHook(() => useAnimation(), { wrapper: AnimationProvider });
+    const { startDate, endDate } = result.current;
+
+    expect(Math.abs(Date.now() - endDate.getTime())).toBeLessThan(60_000);
+    expect(endDate.getFullYear() - startDate.getFullYear()).toBe(1);
+  });
+
   // 7-day buffer validation
   it("applies 7-day buffer at both start and end of timeline", () => {
-    // Create test sites with known destruction dates
+    // The first date is an older event of a site that has a later one
     const testSites = [
-      {
-        id: "1",
-        name: "First Site",
-        type: "mosque",
-        coordinates: [31.5, 34.5],
-        status: "destroyed",
-        dateDestroyed: "2024-01-01", // Earliest date
-        description: "Test site 1",
-        historicalSignificance: "Test",
-        culturalValue: "Test",
-        sources: [],
-      },
-      {
-        id: "2",
-        name: "Last Site",
-        type: "mosque",
-        coordinates: [31.5, 34.5],
-        status: "destroyed",
-        dateDestroyed: "2024-12-31", // Latest date
-        description: "Test site 2",
-        historicalSignificance: "Test",
-        culturalValue: "Test",
-        sources: [],
-      },
+      makeSite({ id: "1", events: [makeEvent({ date: "2024-01-01" }), makeEvent({ id: "b", date: "2024-03-01" })] }),
+      makeSite({ id: "2", events: [makeEvent({ id: "c", date: "2024-12-31" })] }),
     ];
 
     const { result } = renderHook(() => useAnimation(), {
@@ -215,7 +208,7 @@ describe("AnimationContext", () => {
   describe("Map Sync", () => {
     it("initializes with sync disabled", () => {
       const { result } = renderHook(() => useAnimation(), {
-        wrapper: AnimationProvider,
+        wrapper: Provider,
       });
 
       expect(result.current.syncMapEnabled).toBe(false);
@@ -224,7 +217,7 @@ describe("AnimationContext", () => {
 
     it("enables sync when setSyncMapEnabled is called and play is triggered", () => {
       const { result } = renderHook(() => useAnimation(), {
-        wrapper: AnimationProvider,
+        wrapper: Provider,
       });
 
       act(() => {
@@ -244,7 +237,7 @@ describe("AnimationContext", () => {
 
     it("disables sync temporarily when setSyncActive is called", async () => {
       const { result } = renderHook(() => useAnimation(), {
-        wrapper: AnimationProvider,
+        wrapper: Provider,
       });
 
       // Enable sync
@@ -272,7 +265,7 @@ describe("AnimationContext", () => {
 
     it("restores syncActive to syncMapEnabled on reset", async () => {
       const { result } = renderHook(() => useAnimation(), {
-        wrapper: AnimationProvider,
+        wrapper: Provider,
       });
 
       // Enable sync
@@ -306,7 +299,7 @@ describe("AnimationContext", () => {
 
     it("does not restore syncActive if syncMapEnabled is false", () => {
       const { result } = renderHook(() => useAnimation(), {
-        wrapper: AnimationProvider,
+        wrapper: Provider,
       });
 
       // Sync disabled
@@ -322,7 +315,7 @@ describe("AnimationContext", () => {
 
     it("syncs syncActive with syncMapEnabled when toggled", () => {
       const { result } = renderHook(() => useAnimation(), {
-        wrapper: AnimationProvider,
+        wrapper: Provider,
       });
 
       // Enable sync (not active until play)
@@ -362,7 +355,7 @@ describe("AnimationContext", () => {
   describe("Zoom to Site Toggle", () => {
     it("initializes with zoom enabled by default", () => {
       const { result } = renderHook(() => useAnimation(), {
-        wrapper: AnimationProvider,
+        wrapper: Provider,
       });
 
       expect(result.current.zoomToSiteEnabled).toBe(true);
@@ -370,7 +363,7 @@ describe("AnimationContext", () => {
 
     it("toggles zoom to site when setZoomToSiteEnabled is called", () => {
       const { result } = renderHook(() => useAnimation(), {
-        wrapper: AnimationProvider,
+        wrapper: Provider,
       });
 
       // Initial state: enabled
@@ -391,7 +384,7 @@ describe("AnimationContext", () => {
 
     it("maintains zoom state across play/pause cycles", () => {
       const { result } = renderHook(() => useAnimation(), {
-        wrapper: AnimationProvider,
+        wrapper: Provider,
       });
 
       // Disable zoom
@@ -415,7 +408,7 @@ describe("AnimationContext", () => {
 
     it("maintains zoom state across timestamp changes", () => {
       const { result } = renderHook(() => useAnimation(), {
-        wrapper: AnimationProvider,
+        wrapper: Provider,
       });
 
       // Disable zoom
@@ -433,7 +426,7 @@ describe("AnimationContext", () => {
 
     it("maintains zoom state across reset", () => {
       const { result } = renderHook(() => useAnimation(), {
-        wrapper: AnimationProvider,
+        wrapper: Provider,
       });
 
       // Disable zoom
@@ -452,7 +445,7 @@ describe("AnimationContext", () => {
 
     it("zoom state is independent of sync map state", () => {
       const { result } = renderHook(() => useAnimation(), {
-        wrapper: AnimationProvider,
+        wrapper: Provider,
       });
 
       // Enable sync, disable zoom

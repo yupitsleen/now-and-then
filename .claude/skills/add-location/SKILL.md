@@ -5,14 +5,15 @@ description: Use when adding a place (country, region, city) to Then & Now, or a
 
 # Add a location
 
-A location is one config entry plus a file of sourced sites. The code is quick; the facts are the work.
+A location is a site group: one entry in `siteGroups.ts`, a file of sites, and the events that happened there. A
+site is only a place; what happened to it is an event, which several sites can share. The code is quick; the facts are the work.
 Wrong facts about destruction and deaths do real harm, so nothing goes in from memory or a search summary.
 
-To add only a site, do steps 1, 2, 4 and 5.
+To add only a site, do steps 1, 2, 4 and 5, and add its id to the group's `siteIds`.
 
 ## 1. Pick sites
 
-Start with **two sites whose dates are years apart**: one site cannot exercise the timeline.
+Start with **two sites whose events are years apart**: one event cannot exercise the timeline.
 
 - Prefer events after 2014, when the satellite archive starts, so before and after can be compared.
 - Prefer losses visible from above, and buildings with a published position.
@@ -27,8 +28,10 @@ drop the claim or tell the user which facts rest on an excerpt.
 |---|---|
 | `coordinates` | Compare two independent sources (OpenStreetMap, Wikipedia, a local listing), then look at the satellite view. Wikipedia has been over 1 km off. |
 | `coordinatesApproximate` | `true` when no source gives the building, or the sources and imagery disagree. Never move a pin to rubble that no source identifies. |
-| `status` | `destroyed`, `heavily-damaged`, `damaged`, `abandoned`. Follow descriptions of the damage, not headlines: "destroyed" is often used for a building still standing. |
-| `dateDestroyed` | `YYYY-MM-DD`, or `YYYY-MM` when sources give only the month. Never invent a day. |
+| event `status` | Optional. The condition after the event: `destroyed`, `heavily-damaged`, `damaged`, `abandoned`. Follow descriptions of the damage, not headlines: "destroyed" is often used for a building still standing. |
+| event `date` | `YYYY-MM-DD`, or `YYYY-MM` or `YYYY` when sources give no more. Never invent a day or month. |
+| event `name` | What happened, e.g. "Destruction of X" or "Gas explosion at X". Never empty. |
+| `eventIds` | The site's events. `[]` when nothing is recorded. |
 | `yearBuilt` | The present building. When sources disagree, pick one and name the other in a code comment. |
 | `nameArabic` | Only for places where Arabic is used, copied from a source. |
 | `description` | Attribute disputed claims, death tolls and blame, and include the accused party's response. Say if it was rebuilt. |
@@ -43,13 +46,14 @@ The id is the URL segment: lowercase, hyphenated (`west-bank`).
 | File | Change |
 |---|---|
 | `src/data/<name>Sites.ts` | New `Site[]`; copy the shape of `lebanonSites.ts` |
-| `src/data/locationSites.ts` | Import and entry |
-| `src/config/locations.ts` | Name, maps, `defaultDates` (null bounds unless sites outside a window should start hidden), colors |
+| `src/data/events.ts` | The sites' events, each `id` listed in its site's `eventIds` |
+| `src/data/groupSites.ts` | Import and add to `allSites` |
+| `src/data/siteGroups.ts` | Id, name, maps, colors, `siteIds` |
 | `src/components/Icons/FlagIcon.tsx` | SVG flag in a 60x30 box; reuse a shared one if the flag is the same |
 | `scripts/check-links.mjs` | Import and add to `sites` |
 | `.github/workflows/deploy.yml` | Add to `mkdir` and add a `cp` line. **Nothing fails if you forget; the page just 404s in production.** |
 | `src/data/validateSites.test.ts` | Bounding-box test for the place |
-| `src/config/locations.test.ts` | URL case |
+| `src/data/siteGroups.test.ts` | URL case |
 | `e2e/locations.spec.ts` | Heading and first site are visible |
 
 **Maps:** show the whole place, not one city, so later sites fit. Whole-number zooms only; Leaflet rounds the rest.
@@ -62,8 +66,8 @@ The id is the URL segment: lowercase, hyphenated (`west-bank`).
 Tests do not catch these. Open `/<id>` with the `dev` preview and confirm:
 
 - Both maps and the mini-map contain every site before one is selected.
-- Every site has a dot on the timeline, and the axis labels do not overlap.
-- Next and Previous step through the sites, and the pin sits on the right building.
+- Every event has a dot on the timeline, and the axis labels do not overlap.
+- Next and Previous step through the events, and the pin sits on the right building.
 - The before and after images differ. Remote areas can show the same old photo in both; tell the user if so.
 - The flag is right in the header and the menu, and there are no console errors.
 

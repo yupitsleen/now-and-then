@@ -73,8 +73,6 @@ export interface Translations {
     playTooltip: string;
     speed: string;
     syncMap: string;
-    showUnknownDates: string;
-    showUnknownDatesTooltip: string;
     zoomToSite: string;
     showMapMarkers: string;
     comparisonMode: string;
@@ -119,15 +117,14 @@ export interface Translations {
     type: string;
     status: string;
     yearBuilt: string;
-    dateDestroyed: string;
     viewDetails: string;
     heritageSites: string;
     expandTable: string;
     selectExportFormat: string;
     export: string;
     siteName: string;
-    destructionDate: string;
-    surveyDate: string;
+    event: string;
+    eventDate: string;
     showing: string;
     site: string;
     sites: string;
@@ -158,7 +155,7 @@ export interface Translations {
     siteType: string;
     selectTypes: string;
     selectStatus: string;
-    destructionDate: string;
+    eventDate: string;
     yearBuilt: string;
     showingCount: string;
     apply: string;
@@ -203,14 +200,14 @@ export interface Translations {
     coordinatesApproximate: string;
     siteType: string;
     yearBuilt: string;
-    status: string;
-    dateDestroyed: string;
-    surveyDate: string;
+    events: string;
+    alsoAt: string;
+    noEvents: string;
     lastUpdated: string;
     description: string;
-    whatWasLost: string;
-    beforeDestruction: string;
-    afterDestruction: string;
+    culturalValue: string;
+    before: string;
+    after: string;
     seeMore: string;
   };
 

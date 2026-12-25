@@ -1,139 +1,39 @@
 import { describe, it, expect } from "vitest";
 import { renderHook } from "@testing-library/react";
 import { useTimelineData } from "./useTimelineData";
-import type { Site } from "../types";
+import { makeEvent, makeSite } from "../test-utils/makeSite";
+import type { SiteWithEvents } from "../types";
+import type { TimelineEvent } from "../utils/d3Timeline";
+
+const timelineEvents = (sites: SiteWithEvents[]): TimelineEvent[] =>
+  renderHook(() => useTimelineData(sites)).result.current.events;
 
 describe("useTimelineData", () => {
-  const mockSiteWithDestructionDate: Site = {
-    id: "1",
-    name: "Site with destruction date",
-    nameArabic: "",
-    type: "mosque",
-    yearBuilt: "1200",
-    coordinates: [31.5, 34.5],
-    status: "destroyed",
-    dateDestroyed: "2023-10-15",
-    sourceAssessmentDate: "2023-11-01",
-    lastUpdated: "2024-01-01",
-    description: "Test site",
-    historicalSignificance: "Test significance",
-    culturalValue: "Test value",
-    sources: [],
-  };
+  it("lists every event of every site, oldest first", () => {
+    const events = timelineEvents([
+      makeSite({ id: "a", events: [makeEvent({ id: "a1", date: "2004-05-01" }), makeEvent({ id: "a2", date: "2023-12-01" })] }),
+      makeSite({ id: "b", events: [makeEvent({ id: "b1", date: "2023-10-01", name: "Fire", status: "damaged" })] }),
+      makeSite({ id: "none", events: [] }),
+    ]);
 
-  const mockSiteWithOnlySurveyDate: Site = {
-    id: "2",
-    name: "Site with only survey date",
-    nameArabic: "",
-    type: "church",
-    yearBuilt: "1300",
-    coordinates: [31.6, 34.6],
-    status: "damaged",
-    dateDestroyed: undefined,
-    sourceAssessmentDate: "2023-12-01",
-    lastUpdated: "2024-01-01",
-    description: "Test site 2",
-    historicalSignificance: "Test significance 2",
-    culturalValue: "Test value 2",
-    sources: [],
-  };
-
-  const mockSiteWithNoDates: Site = {
-    id: "3",
-    name: "Site with no dates",
-    nameArabic: "",
-    type: "archaeological_site",
-    yearBuilt: "BCE 500",
-    coordinates: [31.7, 34.7],
-    status: "threatened",
-    dateDestroyed: undefined,
-    sourceAssessmentDate: undefined,
-    lastUpdated: "2024-01-01",
-    description: "Test site 3",
-    historicalSignificance: "Test significance 3",
-    culturalValue: "Test value 3",
-    sources: [],
-  };
-
-  describe("filtering behavior", () => {
-    it("includes sites with destruction dates", () => {
-      const { result } = renderHook(() =>
-        useTimelineData([mockSiteWithDestructionDate])
-      );
-
-      expect(result.current.events).toHaveLength(1);
-      expect(result.current.events[0].siteId).toBe("1");
-      expect(result.current.totalEvents).toBe(1);
-    });
-
-    it("includes sites with only survey dates (sourceAssessmentDate)", () => {
-      const { result } = renderHook(() =>
-        useTimelineData([mockSiteWithOnlySurveyDate])
-      );
-
-      expect(result.current.events).toHaveLength(1);
-      expect(result.current.events[0].siteId).toBe("2");
-      expect(result.current.totalEvents).toBe(1);
-    });
-
-    it("excludes sites with no dates", () => {
-      const { result } = renderHook(() =>
-        useTimelineData([mockSiteWithNoDates])
-      );
-
-      expect(result.current.events).toHaveLength(0);
-      expect(result.current.totalEvents).toBe(0);
-    });
-
-    it("includes both destruction dates and survey dates", () => {
-      const { result } = renderHook(() =>
-        useTimelineData(
-          [mockSiteWithDestructionDate, mockSiteWithOnlySurveyDate, mockSiteWithNoDates]
-        )
-      );
-
-      expect(result.current.events).toHaveLength(2);
-      expect(result.current.totalEvents).toBe(2);
-    });
-
-    it("respects pre-filtered sites (filtering done by useFilteredSites)", () => {
-      // If sites are pre-filtered to exclude ones with only survey dates
-      const preFilteredSites = [mockSiteWithDestructionDate];
-
-      const { result } = renderHook(() =>
-        useTimelineData(preFilteredSites)
-      );
-
-      expect(result.current.events).toHaveLength(1);
-      expect(result.current.events[0].siteId).toBe("1");
-      expect(result.current.totalEvents).toBe(1);
-    });
+    expect(events.map(({ eventId, siteIds }) => [eventId, siteIds])).toEqual([
+      ["a1", ["a"]],
+      ["b1", ["b"]],
+      ["a2", ["a"]],
+    ]);
+    expect(events[1]).toMatchObject({ name: "Fire", status: "damaged", datePrecision: "day" });
   });
 
-  describe("event sorting", () => {
-    it("sorts events chronologically", () => {
-      const site1: Site = {
-        ...mockSiteWithDestructionDate,
-        id: "site1",
-        dateDestroyed: "2023-12-01",
-      };
-      const site2: Site = {
-        ...mockSiteWithDestructionDate,
-        id: "site2",
-        dateDestroyed: "2023-10-01",
-      };
-      const site3: Site = {
-        ...mockSiteWithDestructionDate,
-        id: "site3",
-        dateDestroyed: "2023-11-01",
-      };
+  it("merges an event shared by several sites, keeping only the sites given", () => {
+    const shared = makeEvent({ id: "raid" });
+    const first = makeSite({ id: "first", events: [shared] });
+    const second = makeSite({ id: "second", events: [shared] });
 
-      const { result } = renderHook(() => useTimelineData([site1, site2, site3]));
+    expect(timelineEvents([first, second]).map((e) => e.siteIds)).toEqual([["first", "second"]]);
+    expect(timelineEvents([second]).map((e) => e.siteIds)).toEqual([["second"]]);
+  });
 
-      expect(result.current.events).toHaveLength(3);
-      expect(result.current.events[0].siteId).toBe("site2"); // Oct
-      expect(result.current.events[1].siteId).toBe("site3"); // Nov
-      expect(result.current.events[2].siteId).toBe("site1"); // Dec
-    });
+  it("is empty without events", () => {
+    expect(timelineEvents([makeSite()])).toEqual([]);
   });
 });

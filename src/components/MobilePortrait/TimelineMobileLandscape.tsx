@@ -1,17 +1,17 @@
 import { useMemo } from "react";
-import type { Site } from "../../types";
+import type { SiteWithEvents } from "../../types";
 import type { WaybackImagery } from "../../types/waybackTimelineTypes";
-import { formatDateStandard, sortByEffectiveDestructionDate } from "../../utils/format";
+import { formatDateStandard } from "../../utils/format";
+import { latestEvent, sortByLatestEvent } from "../../utils/events";
 import { ComparisonMapView } from "../Map/ComparisonMapView";
 import { SiteStepper } from "./SiteStepper";
 import { useThemeClasses } from "../../hooks/useThemeClasses";
-import { useTranslation } from "../../contexts/LocaleContext";
 
 interface TimelineMobileLandscapeProps {
-  sites: Site[];
+  sites: SiteWithEvents[];
   highlightedSiteId: string | null;
   onSiteHighlight: (siteId: string | null) => void;
-  onSiteClick: (site: Site) => void;
+  onSiteClick: (site: SiteWithEvents) => void;
   before: WaybackImagery;
   after: WaybackImagery;
 }
@@ -41,9 +41,9 @@ export function TimelineMobileLandscape({
   after,
 }: TimelineMobileLandscapeProps) {
   const t = useThemeClasses();
-  const translate = useTranslation();
-  const orderedSites = useMemo(() => sortByEffectiveDestructionDate(sites), [sites]);
+  const orderedSites = useMemo(() => sortByLatestEvent(sites), [sites]);
   const highlightedSite = sites.find((site) => site.id === highlightedSiteId) ?? null;
+  const event = highlightedSite && latestEvent(highlightedSite);
 
   return (
     <div className="h-[100svh] flex overflow-hidden p-2 gap-2">
@@ -72,11 +72,9 @@ export function TimelineMobileLandscape({
               <span className={`text-xs font-semibold leading-tight ${t.text.heading}`}>
                 {highlightedSite.name}
               </span>
-              <span className={`text-xs ${t.text.subheading}`}>
-                {highlightedSite.dateDestroyed
-                  ? formatDateStandard(highlightedSite.dateDestroyed)
-                  : translate("common.unknown")}
-              </span>
+              {event && (
+                <span className={`text-xs ${t.text.subheading}`}>{formatDateStandard(event.date)}</span>
+              )}
             </>
           )}
         </button>

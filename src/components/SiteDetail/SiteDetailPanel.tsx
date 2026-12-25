@@ -1,13 +1,15 @@
-import type { Site } from "../../types";
+import type { SiteWithEvents } from "../../types";
 import { StatusBadge } from "../StatusBadge";
-import { formatLabel, translateSiteType, translateStatus } from "../../utils/format";
-import { cn } from "../../styles/theme";
+import { formatDateLong, formatLabel, translateSiteType, translateStatus } from "../../utils/format";
+import { latestEvent } from "../../utils/events";
+import { otherSitesWithEvent } from "../../data/groupSites";
+import { cn, getStatusHexColor } from "../../styles/theme";
 import { SiteImage, SiteImagePlaceholder } from "./SiteImage";
 import { useThemeClasses } from "../../hooks/useThemeClasses";
-import { useTranslation } from "../../contexts/LocaleContext";
+import { useLocale, useTranslation } from "../../contexts/LocaleContext";
 
 interface SiteDetailPanelProps {
-  site: Site;
+  site: SiteWithEvents;
   onViewOnMap?: (siteId: string) => void;
 }
 
@@ -18,19 +20,16 @@ interface SiteDetailPanelProps {
 export function SiteDetailPanel({ site, onViewOnMap }: SiteDetailPanelProps) {
   const t = useThemeClasses();
   const translate = useTranslation();
+  const { localeConfig } = useLocale();
 
-  // Translate site type and status
   const siteTypeLabel = translateSiteType(translate, site.type);
-  const siteStatusLabel = translateStatus(translate, site.status);
-
-  // For display: show actual destruction date or "Unknown"
-  const displayDestructionDate = site.dateDestroyed || null;
+  const latest = latestEvent(site);
 
   return (
     <div className="space-y-6">
       {/* Header Section */}
       <div className="space-y-3">
-        <StatusBadge status={site.status} className="inline-block" />
+        {latest && <StatusBadge event={latest} className="inline-block" />}
 
         {/* Site Names */}
         <div className="text-center">
@@ -65,18 +64,56 @@ export function SiteDetailPanel({ site, onViewOnMap }: SiteDetailPanelProps) {
           <span className={`text-sm font-semibold ${t.text.body}`}>{translate("siteDetail.yearBuilt")}:</span>
           <p className={`mt-1 ${t.text.heading}`}>{site.yearBuilt}</p>
         </div>
-        <InfoItem label={translate("siteDetail.status")} value={siteStatusLabel} t={t} />
-        <div>
-          <span className={`text-sm font-semibold ${t.text.body}`}>{translate("siteDetail.dateDestroyed")}:</span>
-          <p className={`mt-1 ${t.text.heading}`}>
-            {displayDestructionDate || translate("common.unknown")}
-          </p>
-        </div>
-        {site.sourceAssessmentDate && (
-          <InfoItem label={translate("siteDetail.surveyDate")} value={site.sourceAssessmentDate} t={t} />
-        )}
         <InfoItem label={translate("siteDetail.lastUpdated")} value={site.lastUpdated} t={t} />
       </div>
+
+      <section>
+        <h4 className={`text-lg font-semibold mb-2 ${t.text.heading}`}>{translate("siteDetail.events")}</h4>
+        {site.events.length === 0 ? (
+          <p className={t.text.muted}>{translate("siteDetail.noEvents")}</p>
+        ) : (
+          <ul className="space-y-3">
+            {site.events.map((event) => {
+              const otherSites = otherSitesWithEvent(event.id, site.id);
+              return (
+                <li
+                  key={event.id}
+                  className={`border-s-4 ps-4 py-2 ${t.bg.tertiary}`}
+                  style={{ borderColor: getStatusHexColor(event.status) }}
+                >
+                  <p className={`font-medium ${t.text.heading}`}>{event.name}</p>
+                  <p className={`text-sm mt-1 ${t.text.muted}`}>
+                    {formatDateLong(event.date, localeConfig.bcp47)}
+                    {event.status && <> · {translateStatus(translate, event.status)}</>}
+                  </p>
+                  {event.description && <p className={`text-sm mt-1 ${t.text.body}`}>{event.description}</p>}
+                  {otherSites.length > 0 && (
+                    <p className={`text-sm mt-1 ${t.text.body}`}>
+                      {translate("siteDetail.alsoAt")}: {otherSites.map(({ name }) => name).join(", ")}
+                    </p>
+                  )}
+                  {event.sources?.map((source, index) => (
+                    <p key={index} className={`text-sm mt-1 ${t.text.muted}`}>
+                      {source.url ? (
+                        <a
+                          href={source.url}
+                          target="_blank"
+                          rel="noopener noreferrer"
+                          className="text-brand hover:underline"
+                        >
+                          {source.title}
+                        </a>
+                      ) : (
+                        source.title
+                      )}
+                    </p>
+                  ))}
+                </li>
+              );
+            })}
+          </ul>
+        )}
+      </section>
 
       {/* Description */}
       <section>
@@ -94,10 +131,10 @@ export function SiteDetailPanel({ site, onViewOnMap }: SiteDetailPanelProps) {
         </section>
       )}
 
-      {/* Cultural Value / What Was Lost */}
+      {/* Cultural value */}
       {site.culturalValue && (
         <section>
-          <h4 className={`text-lg font-semibold mb-2 ${t.text.heading}`}>{translate("siteDetail.whatWasLost")}</h4>
+          <h4 className={`text-lg font-semibold mb-2 ${t.text.heading}`}>{translate("siteDetail.culturalValue")}</h4>
           <p className={`leading-relaxed ${t.text.body}`}>{site.culturalValue}</p>
         </section>
       )}
@@ -111,22 +148,22 @@ export function SiteDetailPanel({ site, onViewOnMap }: SiteDetailPanelProps) {
             {site.images?.before ? (
               <SiteImage
                 image={site.images.before}
-                alt={`${site.name} - ${translate("siteDetail.beforeDestruction")}`}
-                label={translate("siteDetail.beforeDestruction")}
+                alt={`${site.name} - ${translate("siteDetail.before")}`}
+                label={translate("siteDetail.before")}
               />
             ) : (
-              <SiteImagePlaceholder label={translate("siteDetail.beforeDestruction")} />
+              <SiteImagePlaceholder label={translate("siteDetail.before")} />
             )}
 
             {/* After image */}
             {site.images?.after ? (
               <SiteImage
                 image={site.images.after}
-                alt={`${site.name} - ${translate("siteDetail.afterDestruction")}`}
-                label={translate("siteDetail.afterDestruction")}
+                alt={`${site.name} - ${translate("siteDetail.after")}`}
+                label={translate("siteDetail.after")}
               />
             ) : (
-              <SiteImagePlaceholder label={translate("siteDetail.afterDestruction")} />
+              <SiteImagePlaceholder label={translate("siteDetail.after")} />
             )}
 
             {/* Satellite image (optional, only show if provided) */}

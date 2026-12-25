@@ -1,15 +1,15 @@
-import type { Site } from "../types";
-import { getEffectiveDestructionDate } from "./format";
+import type { SiteWithEvents } from "../types";
+import { eventInRange, latestEvent } from "./events";
 
 /**
- * Filter sites by type and status
+ * Filter sites by type, and by the status their latest event left them in
  * Returns all sites if no filters are selected
  */
 export const filterSitesByTypeAndStatus = (
-  sites: Site[],
-  selectedTypes: Array<Site["type"]>,
-  selectedStatuses: Array<Site["status"]>
-): Site[] => {
+  sites: SiteWithEvents[],
+  selectedTypes: Array<SiteWithEvents["type"]>,
+  selectedStatuses: string[]
+): SiteWithEvents[] => {
   return sites.filter((site) => {
     // Type filter (only filter if types are selected)
     if (selectedTypes.length > 0 && !selectedTypes.includes(site.type)) {
@@ -17,8 +17,9 @@ export const filterSitesByTypeAndStatus = (
     }
 
     // Status filter (only filter if statuses are selected)
-    if (selectedStatuses.length > 0 && !selectedStatuses.includes(site.status)) {
-      return false;
+    if (selectedStatuses.length > 0) {
+      const status = latestEvent(site)?.status;
+      if (!status || !selectedStatuses.includes(status)) return false;
     }
 
     return true;
@@ -26,36 +27,16 @@ export const filterSitesByTypeAndStatus = (
 };
 
 /**
- * Filter sites by destruction date range
- * Returns all sites if no date range is specified
- * Uses effective destruction date (dateDestroyed or sourceAssessmentDate fallback)
+ * Sites with any event in the range. Without a range every site is returned,
+ * including those with no events.
  */
-export const filterSitesByDestructionDate = (
-  sites: Site[],
+export const filterSitesByEventDate = (
+  sites: SiteWithEvents[],
   startDate: Date | null,
   endDate: Date | null
-): Site[] => {
+): SiteWithEvents[] => {
   if (!startDate && !endDate) return sites;
-
-  return sites.filter((site) => {
-    // Use effective destruction date (fallback to sourceAssessmentDate)
-    const effectiveDate = getEffectiveDestructionDate(site);
-    if (!effectiveDate) return false;
-
-    const destroyedDate = new Date(effectiveDate);
-
-    // Check start date
-    if (startDate && destroyedDate < startDate) {
-      return false;
-    }
-
-    // Check end date
-    if (endDate && destroyedDate > endDate) {
-      return false;
-    }
-
-    return true;
-  });
+  return sites.filter((site) => site.events.some((event) => eventInRange(event, startDate, endDate)));
 };
 
 /**
@@ -65,7 +46,6 @@ export const filterSitesByDestructionDate = (
  * - Explicit years: "800 BCE", "1200 CE", "1950"
  * - Ranges: "800-900 CE" (returns midpoint)
  * - Approximations: "circa 1200", "~1500", "ca. 1200"
- * - Islamic calendar: "750 AH" (converts to Gregorian)
  * - Centuries: "7th century" (returns midpoint)
  *
  * Exported for use in calculations and filters
@@ -97,14 +77,6 @@ export const parseYearBuilt = (yearBuilt: string): number | null => {
   // Handle approximations (circa, ~, ca.) - strip markers and continue parsing
   const approximationMatch = normalized.match(/(?:circa|ca\.|~)\s*(.+)/i);
   const parseString = approximationMatch ? approximationMatch[1] : normalized;
-
-  // Handle Islamic calendar (AH/Hijri) - approximate conversion
-  // AH year 1 ≈ 622 CE, Islamic year ≈ 0.97 Gregorian years
-  const ahMatch = parseString.match(/(\d+)\s*AH/i);
-  if (ahMatch) {
-    const hijriYear = parseInt(ahMatch[1]);
-    return Math.round(622 + (hijriYear * 0.97));
-  }
 
   // Try to extract explicit year with BCE/BC
   const bceMatch = parseString.match(/(\d+)\s*(BCE|BC)/i);
@@ -141,10 +113,10 @@ export const parseYearBuilt = (yearBuilt: string): number | null => {
  * Returns all sites if no year range is specified
  */
 export const filterSitesByCreationYear = (
-  sites: Site[],
+  sites: SiteWithEvents[],
   startYear: number | null,
   endYear: number | null
-): Site[] => {
+): SiteWithEvents[] => {
   if (!startYear && !endYear) return sites;
 
   return sites.filter((site) => {
@@ -172,9 +144,9 @@ export const filterSitesByCreationYear = (
  * Returns all sites if search term is empty
  */
 export const filterSitesBySearch = (
-  sites: Site[],
+  sites: SiteWithEvents[],
   searchTerm: string
-): Site[] => {
+): SiteWithEvents[] => {
   if (!searchTerm || searchTerm.trim().length === 0) return sites;
 
   const lowerSearch = searchTerm.toLowerCase().trim();

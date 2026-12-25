@@ -1,8 +1,11 @@
 import { describe, it, expect, vi, afterEach } from "vitest";
+import { fireEvent } from "@testing-library/react";
 import { renderWithTheme, screen, cleanup } from "../../test-utils/renderWithTheme";
 import { SiteDetailView } from "./SiteDetailView";
-import { AnimationProvider } from "../../contexts/AnimationContext";
-import type { Site } from "../../types";
+import { AnimationProvider, useAnimation } from "../../contexts/AnimationContext";
+import { getStatusHexColor } from "../../utils/colorHelpers";
+import { makeEvent } from "../../test-utils/makeSite";
+import type { SiteWithEvents } from "../../types";
 
 // Mock Leaflet library
 vi.mock("leaflet", () => ({
@@ -31,8 +34,8 @@ vi.mock("react-leaflet", () => ({
       {children}
     </div>
   ),
-  CircleMarker: ({ children, center }: { children?: React.ReactNode; center: [number, number]; [key: string]: unknown }) => (
-    <div data-testid="circle-marker" data-center={JSON.stringify(center)}>
+  CircleMarker: ({ children, center, pathOptions }: { children?: React.ReactNode; center: [number, number]; pathOptions: { fillColor: string }; [key: string]: unknown }) => (
+    <div data-testid="circle-marker" data-center={JSON.stringify(center)} data-fill={pathOptions.fillColor}>
       {children}
     </div>
   ),
@@ -69,7 +72,7 @@ vi.mock("./TimeToggle", () => ({
   ),
 }));
 
-const mockSites: Site[] = [
+const mockSites: SiteWithEvents[] = [
   {
     id: "1",
     name: "Great Omari Mosque",
@@ -77,8 +80,8 @@ const mockSites: Site[] = [
     type: "mosque",
     yearBuilt: "7th century",
     coordinates: [31.52, 34.46],
-    status: "destroyed",
-    dateDestroyed: "2023-12-07",
+    eventIds: [],
+    events: [makeEvent({ id: "1-event", date: "2023-12-07", status: "destroyed" })],
     description: "Historic mosque",
     historicalSignificance: "Significant",
     culturalValue: "High",
@@ -90,7 +93,8 @@ const mockSites: Site[] = [
     type: "mosque",
     yearBuilt: "14th century",
     coordinates: [31.5, 34.45],
-    status: "damaged",
+    eventIds: [],
+    events: [],
     description: "Historic mosque",
     historicalSignificance: "Significant",
     culturalValue: "High",
@@ -359,6 +363,32 @@ describe("SiteDetailView", () => {
       // Should have multiple circle markers (one for each site in mockSites)
       const circleMarkers = screen.queryAllByTestId("circle-marker");
       expect(circleMarkers.length).toBeGreaterThan(0);
+    });
+
+    it("colors markers by date only once the timeline has moved", () => {
+      const twoEvents = [
+        {
+          ...mockSites[0],
+          events: [
+            makeEvent({ id: "old", date: "2004", status: "damaged" }),
+            makeEvent({ id: "new", date: "2023-12-07", status: "destroyed" }),
+          ],
+        },
+      ];
+      const GoTo2010 = (): React.ReactElement => {
+        const { setTimestamp } = useAnimation();
+        return <button onClick={() => setTimestamp(new Date("2010-01-01"))}>2010</button>;
+      };
+      renderWithTheme(
+        <AnimationProvider sites={twoEvents}>
+          <SiteDetailView sites={twoEvents} highlightedSiteId={null} />
+          <GoTo2010 />
+        </AnimationProvider>
+      );
+
+      expect(screen.getByTestId("circle-marker")).toHaveAttribute("data-fill", getStatusHexColor("destroyed"));
+      fireEvent.click(screen.getByText("2010"));
+      expect(screen.getByTestId("circle-marker")).toHaveAttribute("data-fill", getStatusHexColor("damaged"));
     });
 
     it("calls onSiteClick when popup action is triggered", () => {

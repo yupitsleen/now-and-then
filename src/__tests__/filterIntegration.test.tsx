@@ -19,19 +19,20 @@ import { SitesTable } from "../components/SitesTable";
 import { MapContainer } from "react-leaflet";
 import {
   filterSitesByTypeAndStatus,
-  filterSitesByDestructionDate,
+  filterSitesByEventDate,
   filterSitesByCreationYear,
   filterSitesBySearch,
 } from "../utils/siteFilters";
-import type { Site, FilterState } from "../types";
+import { makeEvent } from "../test-utils/makeSite";
+import type { SiteWithEvents, FilterState } from "../types";
 
 // Helper function to apply all filters (replicates useFilteredSites logic)
-function applyFilters(sites: Site[], filters: FilterState) {
+function applyFilters(sites: SiteWithEvents[], filters: FilterState) {
   let filtered = filterSitesByTypeAndStatus(sites, filters.selectedTypes, filters.selectedStatuses);
-  filtered = filterSitesByDestructionDate(
+  filtered = filterSitesByEventDate(
     filtered,
-    filters.destructionDateStart,
-    filters.destructionDateEnd
+    filters.eventDateStart,
+    filters.eventDateEnd
   );
   filtered = filterSitesByCreationYear(
     filtered,
@@ -58,7 +59,7 @@ global.ResizeObserver = class ResizeObserver {
 Element.prototype.scrollIntoView = vi.fn();
 
 // Test data - 4 sites with different types and statuses
-const createTestSites = (): Site[] => [
+const createTestSites = (): SiteWithEvents[] => [
   {
     id: "mosque-1",
     name: "Al-Omari Mosque",
@@ -66,8 +67,8 @@ const createTestSites = (): Site[] => [
     type: "mosque",
     yearBuilt: "1200",
     coordinates: [31.5, 34.5],
-    status: "destroyed",
-    dateDestroyed: "2023-10-15", // Changed from empty string to actual date
+    eventIds: [],
+    events: [makeEvent({ id: "mosque-1-event", date: "2023-10-15", status: "destroyed" })],
     lastUpdated: "2024-01-01",
     description: "Historic mosque",
     historicalSignificance: "High",
@@ -80,8 +81,8 @@ const createTestSites = (): Site[] => [
     type: "church",
     yearBuilt: "425",
     coordinates: [31.6, 34.6],
-    status: "damaged",
-    dateDestroyed: "2023-11-20",
+    eventIds: [],
+    events: [makeEvent({ id: "church-1-event", date: "2023-11-20", status: "damaged" })],
     lastUpdated: "2024-01-01",
     description: "Ancient church",
     historicalSignificance: "High",
@@ -94,8 +95,8 @@ const createTestSites = (): Site[] => [
     type: "museum",
     yearBuilt: "1950",
     coordinates: [31.7, 34.7],
-    status: "destroyed",
-    dateDestroyed: "2024-01-05",
+    eventIds: [],
+    events: [makeEvent({ id: "museum-1-event", date: "2024-01-05", status: "destroyed" })],
     lastUpdated: "2024-01-01",
     description: "Modern museum",
     historicalSignificance: "Medium",
@@ -107,8 +108,8 @@ const createTestSites = (): Site[] => [
 const emptyFilters: FilterState = {
   selectedTypes: [],
   selectedStatuses: [],
-  destructionDateStart: null,
-  destructionDateEnd: null,
+  eventDateStart: null,
+  eventDateEnd: null,
   creationYearStart: null,
   creationYearEnd: null,
   searchTerm: "",
@@ -130,7 +131,7 @@ describe("Filter Integration - Timeline Component", () => {
       </AnimationProvider>
     );
 
-    // Wait for D3 to render all destruction date dots
+    // Wait for D3 to render all event date dots
     await waitFor(() => {
       const dots = container.querySelectorAll(".event-marker");
       expect(dots.length).toBe(3);
@@ -222,11 +223,11 @@ describe("Filter Integration - Timeline Component", () => {
     expect(filteredResult.filteredSites[0].id).toBe("mosque-1");
   });
 
-  it("shows sites within destruction date range filter", async () => {
+  it("shows sites within event date range filter", async () => {
     const dateRangeFilter: FilterState = {
       ...emptyFilters,
-      destructionDateStart: new Date("2023-10-01"),
-      destructionDateEnd: new Date("2023-12-31"),
+      eventDateStart: new Date("2023-10-01"),
+      eventDateEnd: new Date("2023-12-31"),
     };
 
     const filteredResult = applyFilters(testSites, dateRangeFilter);

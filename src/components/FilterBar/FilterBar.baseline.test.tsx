@@ -7,7 +7,8 @@ import { ThemeProvider } from "../../contexts/ThemeContext";
 import { LocaleProvider } from "../../contexts/LocaleContext";
 import { SITE_TYPES } from "../../constants/filters";
 import { createEmptyFilterState } from "../../types/filters";
-import type { Site } from "../../types";
+import { makeEvent } from "../../test-utils/makeSite";
+import type { SiteWithEvents } from "../../types";
 
 /**
  * Baseline (characterization) tests for FilterBar.
@@ -34,15 +35,15 @@ const Wrapper = ({ children }: { children: React.ReactNode }) => (
   </LocaleProvider>
 );
 
-function makeSite(overrides: Partial<Site>): Site {
+function makeSite(overrides: Partial<SiteWithEvents>): SiteWithEvents {
   return {
     id: "1",
     name: "Test Site",
     type: "mosque",
     yearBuilt: "1900",
     coordinates: [31.5, 34.5],
-    status: "destroyed",
-    dateDestroyed: "2023-10-15",
+    eventIds: [],
+    events: [makeEvent({ id: "1-event", date: "2023-10-15", status: "destroyed" })],
     lastUpdated: "2024-01-01",
     description: "d",
     historicalSignificance: "h",
@@ -104,7 +105,7 @@ describe("FilterBar — baseline behavior", () => {
     expect(screen.getByPlaceholderText("Search...")).toBeInTheDocument();
     expect(screen.getByRole("button", { name: /select types/i })).toBeInTheDocument();
     expect(screen.getByRole("button", { name: /select status/i })).toBeInTheDocument();
-    expect(screen.getByRole("button", { name: /destruction date range/i })).toBeInTheDocument();
+    expect(screen.getByRole("button", { name: /^event date/i })).toBeInTheDocument();
     expect(screen.getByRole("button", { name: /year built range/i })).toBeInTheDocument();
   });
 
@@ -117,7 +118,7 @@ describe("FilterBar — baseline behavior", () => {
 
   it("the status filter offers only statuses present in the data (0-count hidden)", async () => {
     // Two "destroyed" sites and nothing else → only "destroyed" is offered.
-    const sites = [makeSite({ status: "destroyed" }), makeSite({ id: "2", status: "destroyed" })];
+    const sites = [makeSite({}), makeSite({ id: "2" })];
     setup({ sites });
     fireEvent.click(screen.getByRole("button", { name: /select status/i }));
     const checkboxes = await screen.findAllByRole("checkbox");
@@ -136,12 +137,6 @@ describe("FilterBar — baseline behavior", () => {
     await user.type(search, "mosque");
     await user.click(screen.getByRole("button", { name: /clear search/i }));
     expect(search).toHaveValue("");
-  });
-
-  it("toggling show-unknown-dates fires onFilterChange", async () => {
-    const { onFilterChange, user } = setup(); // createEmptyFilterState starts it at true
-    await user.click(screen.getByRole("button", { name: /show unknown dates/i }));
-    expect(onFilterChange).toHaveBeenCalledWith({ showUnknownDates: false });
   });
 
   it("Clear All fires onClearAll when filters are active", async () => {
@@ -171,7 +166,7 @@ describe("FilterBar — sidebar variant", () => {
     setup({ variant: "sidebar" });
     expect(screen.getByRole("heading", { name: /^type$/i })).toBeInTheDocument();
     expect(screen.getByRole("heading", { name: /^status$/i })).toBeInTheDocument();
-    expect(screen.getByRole("heading", { name: /destruction date range/i })).toBeInTheDocument();
+    expect(screen.getByRole("heading", { name: /^event date/i })).toBeInTheDocument();
     expect(screen.getByRole("heading", { name: /year built range/i })).toBeInTheDocument();
   });
 
@@ -191,7 +186,7 @@ describe("FilterBar — sidebar variant", () => {
   });
 
   it("offers only statuses present in the data (0-count hidden)", () => {
-    const sites = [makeSite({ status: "destroyed" }), makeSite({ id: "2", status: "destroyed" })];
+    const sites = [makeSite({}), makeSite({ id: "2" })];
     setup({ variant: "sidebar", sites });
     expect(within(facet(/^status$/i)).getAllByRole("checkbox")).toHaveLength(1);
   });
@@ -207,12 +202,6 @@ describe("FilterBar — sidebar variant", () => {
     expect(screen.getByText(/showing 12 of 118 sites/i)).toBeInTheDocument();
     await user.click(screen.getByRole("button", { name: /clear all/i }));
     expect(onClearAll).toHaveBeenCalled();
-  });
-
-  it("toggling show-unknown-dates fires onFilterChange", async () => {
-    const { onFilterChange, user } = setup({ variant: "sidebar" });
-    await user.click(screen.getByRole("checkbox", { name: /show unknown dates/i }));
-    expect(onFilterChange).toHaveBeenCalledWith({ showUnknownDates: false });
   });
 
   it("collapses away entirely — the host owns the re-open control", async () => {

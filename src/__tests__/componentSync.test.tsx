@@ -6,7 +6,8 @@ import { TimelineScrubber } from "../components/Timeline/TimelineScrubber";
 import { MapMarkers } from "../components/Map/MapMarkers";
 import { MapContainer } from "react-leaflet";
 import { SitesTable } from "../components/SitesTable";
-import type { Site } from "../types";
+import { makeEvent } from "../test-utils/makeSite";
+import type { SiteWithEvents } from "../types";
 
 /**
  * Integration tests for component synchronization
@@ -30,15 +31,15 @@ global.ResizeObserver = class ResizeObserver {
 // Mock scrollIntoView for table tests (not available in jsdom)
 Element.prototype.scrollIntoView = vi.fn();
 
-const createMockSite = (overrides?: Partial<Site>): Site => ({
+const createMockSite = (overrides?: Partial<SiteWithEvents>): SiteWithEvents => ({
   id: "test-site-1",
   name: "Test Mosque",
   nameArabic: "مسجد الاختبار",
   type: "mosque",
   yearBuilt: "1950",
   coordinates: [31.5, 34.5],
-  status: "destroyed",
-  dateDestroyed: "2023-10-15",
+  eventIds: [],
+  events: [makeEvent({ id: `${overrides?.id ?? "test-site-1"}-event`, date: "2023-10-15", status: "destroyed" })],
   description: "A test mosque for sync testing",
   culturalSignificance: "Test significance",
   architecturalStyle: "Test style",
@@ -57,10 +58,8 @@ describe("Component Synchronization", () => {
         <AnimationProvider>
           <TimelineScrubber
             sites={[site]}
-            destructionDateStart={null}
-            destructionDateEnd={null}
-            onDestructionDateStartChange={() => {}}
-            onDestructionDateEndChange={() => {}}
+            eventDateStart={null}
+            eventDateEnd={null}
             highlightedSiteId={null}
             onSiteHighlight={onSiteHighlight}
           />
@@ -118,17 +117,15 @@ describe("Component Synchronization", () => {
     });
 
     it("timeline dot should visually highlight when site is selected elsewhere", async () => {
-      const site1 = createMockSite({ id: "site-1", dateDestroyed: "2023-10-15" });
-      const site2 = createMockSite({ id: "site-2", dateDestroyed: "2023-11-20" });
+      const site1 = createMockSite({ id: "site-1", events: [makeEvent({ id: "site-1-event", date: "2023-10-15" })] });
+      const site2 = createMockSite({ id: "site-2", events: [makeEvent({ id: "site-2-event", date: "2023-11-20" })] });
 
       const { container, rerender } = renderWithTheme(
         <AnimationProvider>
           <TimelineScrubber
             sites={[site1, site2]}
-            destructionDateStart={null}
-            destructionDateEnd={null}
-            onDestructionDateStartChange={() => {}}
-            onDestructionDateEndChange={() => {}}
+            eventDateStart={null}
+            eventDateEnd={null}
             highlightedSiteId={null}
             onSiteHighlight={() => {}}
           />
@@ -155,10 +152,8 @@ describe("Component Synchronization", () => {
         <AnimationProvider>
           <TimelineScrubber
             sites={[site1, site2]}
-            destructionDateStart={null}
-            destructionDateEnd={null}
-            onDestructionDateStartChange={() => {}}
-            onDestructionDateEndChange={() => {}}
+            eventDateStart={null}
+            eventDateEnd={null}
             highlightedSiteId="site-1"
             onSiteHighlight={() => {}}
           />
@@ -313,10 +308,8 @@ describe("Component Synchronization", () => {
         <AnimationProvider>
           <TimelineScrubber
             sites={[site]}
-            destructionDateStart={null}
-            destructionDateEnd={null}
-            onDestructionDateStartChange={() => {}}
-            onDestructionDateEndChange={() => {}}
+            eventDateStart={null}
+            eventDateEnd={null}
             highlightedSiteId={currentHighlightedId}
             onSiteHighlight={onSiteHighlight}
           />
@@ -409,10 +402,8 @@ describe("Component Synchronization", () => {
         <AnimationProvider>
           <TimelineScrubber
             sites={[site]}
-            destructionDateStart={null}
-            destructionDateEnd={null}
-            onDestructionDateStartChange={() => {}}
-            onDestructionDateEndChange={() => {}}
+            eventDateStart={null}
+            eventDateEnd={null}
             highlightedSiteId={null}
             onSiteHighlight={() => {}}
           />
@@ -439,17 +430,15 @@ describe("Component Synchronization", () => {
   describe("Edge Cases", () => {
     it("handles multiple clicks across components", async () => {
       const site1 = createMockSite({ id: "site-1" });
-      const site2 = createMockSite({ id: "site-2", dateDestroyed: "2023-11-20" });
+      const site2 = createMockSite({ id: "site-2", events: [makeEvent({ id: "site-2-event", date: "2023-11-20" })] });
       const onSiteHighlight = vi.fn();
 
       const { container } = renderWithTheme(
         <AnimationProvider>
           <TimelineScrubber
             sites={[site1, site2]}
-            destructionDateStart={null}
-            destructionDateEnd={null}
-            onDestructionDateStartChange={() => {}}
-            onDestructionDateEndChange={() => {}}
+            eventDateStart={null}
+            eventDateEnd={null}
             highlightedSiteId={null}
             onSiteHighlight={onSiteHighlight}
           />
@@ -467,25 +456,22 @@ describe("Component Synchronization", () => {
       fireEvent.click(dots[0]);
 
       // Should handle the click
-      expect(onSiteHighlight).toHaveBeenCalledWith(site1.id);
+      expect(onSiteHighlight).toHaveBeenCalledWith(site1.id, "site-1-event");
       expect(onSiteHighlight).toHaveBeenCalledTimes(1);
     });
 
-    it("handles site with no destruction date (no timeline dot)", () => {
+    it("handles a site with no events (no timeline dot)", () => {
       const siteWithoutDate = createMockSite({
         id: "no-date",
-        dateDestroyed: undefined,
-        status: "damaged" // Not destroyed, so no dot
+        events: [],
       });
 
       const { container } = renderWithTheme(
         <AnimationProvider>
           <TimelineScrubber
             sites={[siteWithoutDate]}
-            destructionDateStart={null}
-            destructionDateEnd={null}
-            onDestructionDateStartChange={() => {}}
-            onDestructionDateEndChange={() => {}}
+            eventDateStart={null}
+            eventDateEnd={null}
             highlightedSiteId={null}
             onSiteHighlight={() => {}}
           />

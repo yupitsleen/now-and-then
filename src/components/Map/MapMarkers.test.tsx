@@ -3,7 +3,9 @@ import { fireEvent } from "@testing-library/react";
 import { renderWithTheme } from "../../test-utils/renderWithTheme";
 import { MapContainer } from "react-leaflet";
 import { MapMarkers } from "./MapMarkers";
-import type { Site } from "../../types";
+import { getStatusHexColor } from "../../utils/colorHelpers";
+import { makeEvent } from "../../test-utils/makeSite";
+import type { SiteWithEvents } from "../../types";
 
 /**
  * Tests for MapMarkers component
@@ -13,15 +15,15 @@ import type { Site } from "../../types";
  */
 
 // Helper to create mock sites
-const createMockSite = (overrides?: Partial<Site>): Site => ({
+const createMockSite = (overrides?: Partial<SiteWithEvents>): SiteWithEvents => ({
   id: "test-site-1",
   name: "Test Mosque",
   nameArabic: "مسجد الاختبار",
   type: "mosque",
   yearBuilt: "1950",
   coordinates: [31.5, 34.5],
-  status: "destroyed",
-  dateDestroyed: "2023-10-15",
+  eventIds: [],
+  events: [makeEvent({ id: "test-site-1-event", date: "2023-10-15", status: "destroyed" })],
   description: "A test mosque for unit testing",
   culturalSignificance: "Test significance",
   architecturalStyle: "Test style",
@@ -186,34 +188,34 @@ describe("MapMarkers", () => {
     });
   });
 
-  describe("Timeline Integration", () => {
-    // ponytail: destroyed-at-timestamp is asserted as "fill differs from intact", not exact hexes
-    it("renders marker differently before vs after destruction timestamp", () => {
-      const site = createMockSite({
-        dateDestroyed: "2023-10-15",
-        status: "destroyed",
-      });
+  describe("Marker color", () => {
+    const site = createMockSite({
+      events: [
+        makeEvent({ id: "old", date: "2004", status: "damaged" }),
+        makeEvent({ id: "new", date: "2023-10-15", status: "destroyed" }),
+      ],
+    });
+    const fillOf = (props: Partial<React.ComponentProps<typeof MapMarkers>>): string | null | undefined =>
+      renderWithTheme(
+        <MapContainer center={[31.5, 34.5]} zoom={10}>
+          <MapMarkers sites={[site]} {...props} />
+        </MapContainer>
+      )
+        .container.querySelector("path.leaflet-interactive")
+        ?.getAttribute("fill");
 
-      const renderAt = (timestamp: Date): string | null | undefined => {
-        const { container } = renderWithTheme(
-          <MapContainer center={[31.5, 34.5]} zoom={10}>
-            <MapMarkers
-              sites={[site]}
-              currentTimestamp={timestamp}
-            />
-          </MapContainer>
-        );
-        const marker = container.querySelector("path.leaflet-interactive");
-        expect(marker).toBeInTheDocument();
-        return marker?.getAttribute("fill");
-      };
+    it("follows the latest event without a timeline date", () => {
+      expect(fillOf({})).toBe(getStatusHexColor("destroyed"));
+    });
 
-      const intactFill = renderAt(new Date("2023-09-01")); // Before destruction
-      const destroyedFill = renderAt(new Date("2023-11-01")); // After destruction
+    it("follows the latest event so far with a timeline date", () => {
+      expect(fillOf({ currentTimestamp: new Date("2003-01-01") })).toBe("#6b7280");
+      expect(fillOf({ currentTimestamp: new Date("2010-01-01") })).toBe(getStatusHexColor("damaged"));
+      expect(fillOf({ currentTimestamp: new Date("2023-11-01") })).toBe(getStatusHexColor("destroyed"));
+    });
 
-      expect(intactFill).toBeTruthy();
-      expect(destroyedFill).toBeTruthy();
-      expect(destroyedFill).not.toBe(intactFill);
+    it("is gray for a site without events", () => {
+      expect(fillOf({ sites: [createMockSite({ events: [] })] })).toBe("#6b7280");
     });
   });
 

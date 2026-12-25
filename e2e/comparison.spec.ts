@@ -26,13 +26,36 @@ test.describe('Comparison Mode - Critical Workflows', () => {
     await expect(map).toBeVisible({ timeout: 5000 });
   });
 
+  test('with map sync on, only a site with an event moves the imagery dates', async ({ page }) => {
+    await page.goto('/');
+    const sidebar = page.getByRole('complementary');
+    const before = page.getByTestId('date-label-before');
+    const after = page.getByTestId('date-label-after');
+    await expect(after).toBeVisible({ timeout: 30000 });
+    await sidebar.getByRole('tab', { name: /^settings$/i }).click();
+    await sidebar.getByRole('radio', { name: 'Sync Map Version', exact: true }).check();
+    await sidebar.getByRole('tab', { name: /^sites$/i }).click();
+    const dates = [await before.inputValue(), await after.inputValue()];
+
+    const cemetery = sidebar.getByRole('row', { name: /Deir el-Balah Bronze Age Cemetery/ });
+    await cemetery.click();
+    await expect(cemetery).toHaveClass(/ring-2/);
+    expect([await before.inputValue(), await after.inputValue()]).toEqual(dates);
+
+    // Destroyed 2023-12-07
+    await sidebar.getByRole('row', { name: /Great Omari Mosque/ }).click();
+    await expect(after).not.toHaveValue(dates[1]);
+    expect(await after.inputValue() > '2023-12-07').toBe(true);
+    expect(await before.inputValue() < '2023-12-07').toBe(true);
+  });
+
   /*
    * FIXME — rebuild as real journeys in the workflow phase (docs/REDESIGN_TEST_PLAN.md →
    * "Select site → comparison view"). The original versions of the three tests below guarded
    * on `.timeline-dot` / `[data-testid="timeline-dot"]`, selectors that do not exist: timeline
    * dots are D3-rendered inside an aria-hidden SVG, so `count()` was always 0 and every
    * assertion was silently skipped. Real site selection happens via the Previous/Next event
-   * buttons (aria-label "Go to next/previous destruction event"); rebuild these to select a
+   * buttons (aria-label "Go to next/previous event"); rebuild these to select a
    * site that way, then assert dual maps render, differing imagery periods, and the site name.
    */
   test.fixme('selecting a site enables dual-map comparison', async () => {});

@@ -1,10 +1,10 @@
 import type { ReactNode } from "react";
 import { useTheme } from "../../contexts/ThemeContext";
 import { useLocale } from "../../contexts/LocaleContext";
-import { LOCATION } from "../../config/locations";
+import { CURRENT_GROUP } from "../../data/siteGroups";
 import { useNavigate } from "react-router-dom";
 import { Z_INDEX } from "../../constants/layout";
-import { LocationPicker } from "./LocationPicker";
+import { GroupPicker } from "./GroupPicker";
 import logo from "../../assets/HeritageTrackerLogo.png";
 
 /**
@@ -27,7 +27,7 @@ export function AppHeader({
 }) {
   const { isDark } = useTheme();
   const { t, getLabel } = useLocale();
-  const place = getLabel(LOCATION.name, LOCATION.nameArabic);
+  const place = getLabel(CURRENT_GROUP.name, CURRENT_GROUP.nameArabic);
   const navigate = useNavigate();
 
   // ponytail: split on "&" — every locale keeps the latin "Then & Now".
@@ -75,7 +75,7 @@ export function AppHeader({
         </button>
 
         <div className="absolute inset-y-0 right-0">
-          <LocationPicker compact={centered} />
+          <GroupPicker compact={centered} />
         </div>
       </header>
     </div>

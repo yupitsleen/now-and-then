@@ -2,14 +2,15 @@ import { describe, it, expect, vi } from "vitest";
 import { userEvent } from "@testing-library/user-event";
 import { renderWithTheme, screen } from "../../test-utils/renderWithTheme";
 import { FilterBar } from "./FilterBar";
-import type { Site, FilterState } from "../../types";
+import { makeEvent } from "../../test-utils/makeSite";
+import type { SiteWithEvents, FilterState } from "../../types";
 
 describe("FilterBar", () => {
   const mockFilters: FilterState = {
     selectedTypes: [],
     selectedStatuses: [],
-    destructionDateStart: null,
-    destructionDateEnd: null,
+    eventDateStart: null,
+    eventDateEnd: null,
     creationYearStart: null,
     creationYearEnd: null,
     searchTerm: "",
@@ -30,15 +31,15 @@ describe("FilterBar", () => {
   });
 
   describe("Default Date Values", () => {
-    const mockSites: Site[] = [
+    const mockSites: SiteWithEvents[] = [
       {
         id: "1",
         name: "Ancient Mosque",
         type: "mosque",
         yearBuilt: "800 BCE",
         coordinates: [31.5, 34.5],
-        status: "destroyed",
-        dateDestroyed: "2023-10-15",
+        eventIds: [],
+        events: [makeEvent({ id: "1-event", date: "2023-10-15", status: "destroyed" })],
         description: "Test site",
         historicalSignificance: "High",
         culturalValue: "High",
@@ -50,8 +51,8 @@ describe("FilterBar", () => {
         type: "church",
         yearBuilt: "12th century",
         coordinates: [31.6, 34.6],
-        status: "damaged",
-        dateDestroyed: "2023-12-20",
+        eventIds: [],
+        events: [makeEvent({ id: "2-event", date: "2023-12-20", status: "damaged" })],
         description: "Test site",
         historicalSignificance: "High",
         culturalValue: "High",
@@ -63,8 +64,8 @@ describe("FilterBar", () => {
         type: "museum",
         yearBuilt: "1950",
         coordinates: [31.7, 34.7],
-        status: "destroyed",
-        dateDestroyed: "2024-01-05",
+        eventIds: [],
+        events: [makeEvent({ id: "3-event", date: "2024-01-05", status: "destroyed" })],
         description: "Test site",
         historicalSignificance: "Medium",
         culturalValue: "Medium",
@@ -72,14 +73,14 @@ describe("FilterBar", () => {
       },
     ];
 
-    it("calculates destruction date range from sites data", () => {
+    it("calculates event date range from sites data", () => {
       renderWithTheme(
           <FilterBar {...mockProps} sites={mockSites} />
       );
 
-      // Check that the destruction date filter button exists
-      const destructionDateButton = screen.getByText("Destruction Date Range");
-      expect(destructionDateButton).toBeInTheDocument();
+      // Check that the event date filter button exists
+      const eventDateButton = screen.getByText("Event date");
+      expect(eventDateButton).toBeInTheDocument();
     });
 
     it("calculates year built range from sites data", () => {
@@ -99,15 +100,16 @@ describe("FilterBar", () => {
       expect(container).toBeInTheDocument();
     });
 
-    it("handles sites without destruction dates", () => {
-      const sitesWithoutDates: Site[] = [
+    it("handles sites without events", () => {
+      const sitesWithoutDates: SiteWithEvents[] = [
         {
           id: "1",
           name: "Test Site",
           type: "mosque",
           yearBuilt: "1900",
           coordinates: [31.5, 34.5],
-          status: "damaged",
+          eventIds: [],
+          events: [],
           description: "Test",
           historicalSignificance: "High",
           culturalValue: "High",
@@ -122,15 +124,15 @@ describe("FilterBar", () => {
     });
 
     it("handles sites with various year formats", () => {
-      const sitesWithVariousYears: Site[] = [
+      const sitesWithVariousYears: SiteWithEvents[] = [
         {
           id: "1",
           name: "BCE Site",
           type: "archaeological",
           yearBuilt: "800 BCE",
           coordinates: [31.5, 34.5],
-          status: "destroyed",
-          dateDestroyed: "2023-10-15",
+          eventIds: [],
+          events: [makeEvent({ id: "1-event", date: "2023-10-15", status: "destroyed" })],
           description: "Test",
           historicalSignificance: "High",
           culturalValue: "High",
@@ -142,8 +144,8 @@ describe("FilterBar", () => {
           type: "church",
           yearBuilt: "7th century",
           coordinates: [31.6, 34.6],
-          status: "damaged",
-          dateDestroyed: "2023-11-20",
+          eventIds: [],
+          events: [makeEvent({ id: "2-event", date: "2023-11-20", status: "damaged" })],
           description: "Test",
           historicalSignificance: "High",
           culturalValue: "High",
@@ -155,8 +157,8 @@ describe("FilterBar", () => {
           type: "museum",
           yearBuilt: "2000",
           coordinates: [31.7, 34.7],
-          status: "destroyed",
-          dateDestroyed: "2024-01-05",
+          eventIds: [],
+          events: [makeEvent({ id: "3-event", date: "2024-01-05", status: "destroyed" })],
           description: "Test",
           historicalSignificance: "Medium",
           culturalValue: "Medium",

@@ -2,7 +2,8 @@ import { renderHook, act } from "@testing-library/react";
 import { describe, it, expect, vi, beforeEach, afterEach } from "vitest";
 import { useTableExport } from "../useTableExport";
 import * as exportFormats from "../../config/exportFormats";
-import type { Site } from "../../types";
+import { makeEvent } from "../../test-utils/makeSite";
+import type { SiteWithEvents } from "../../types";
 
 // Mock exportSites
 vi.mock("../../config/exportFormats", async () => {
@@ -16,7 +17,7 @@ vi.mock("../../config/exportFormats", async () => {
 const mockExportSites = vi.mocked(exportFormats.exportSites);
 
 // Mock sites for testing
-const mockSites: Site[] = [
+const mockSites: SiteWithEvents[] = [
   {
     id: "site-1",
     name: "Al-Omari Mosque",
@@ -24,8 +25,8 @@ const mockSites: Site[] = [
     type: "mosque",
     yearBuilt: "1277",
     coordinates: [31.5203, 34.4668],
-    status: "destroyed",
-    dateDestroyed: "2023-12-07",
+    eventIds: [],
+    events: [makeEvent({ id: "site-1-event", date: "2023-12-07", status: "destroyed" })],
     lastUpdated: "2024-01-15",
     description: "Historic mosque",
     historicalSignificance: "Ancient mosque",
@@ -38,8 +39,8 @@ const mockSites: Site[] = [
     type: "church",
     yearBuilt: "425",
     coordinates: [31.5, 34.5],
-    status: "severely_damaged",
-    dateDestroyed: "2024-01-10",
+    eventIds: [],
+    events: [makeEvent({ id: "site-2-event", date: "2024-01-10", status: "severely_damaged" })],
     lastUpdated: "2024-01-20",
     description: "Ancient church",
     historicalSignificance: "Historic church",

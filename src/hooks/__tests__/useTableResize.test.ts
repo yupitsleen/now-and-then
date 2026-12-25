@@ -33,6 +33,16 @@ describe("useTableResize", () => {
   });
 
   describe("Column Width Constraints", () => {
+    it.each([
+      [359, ["type", "name"]],
+      [360, ["type", "name", "event"]],
+      [480, ["type", "name", "event", "eventDate"]],
+      [650, ["type", "name", "event", "eventDate", "yearBuilt"]],
+    ])("shows the columns that fit in %ipx", (width, columns) => {
+      const { result } = renderHook(() => useTableResize(width));
+      expect(result.current.getVisibleColumns()).toEqual(columns);
+    });
+
     it("enforces minimum column width (200px)", () => {
       const { result } = renderHook(() =>
         useTableResize(

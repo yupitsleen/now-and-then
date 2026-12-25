@@ -31,9 +31,7 @@ export interface ImageWithAttribution {
   description?: string; // Additional context about the image
 }
 
-/**
- * Heritage site (MVP simplified schema)
- */
+/** A place. What happened to it is a SiteEvent. */
 export interface Site {
   id: string;
   name: string;
@@ -49,40 +47,10 @@ export interface Site {
    */
   coordinatesApproximate?: boolean;
 
-  status: string; // Now accepts any string - use STATUS_REGISTRY for valid statuses
-
-  /**
-   * Date when the site was destroyed or damaged.
-   *
-   * "YYYY-MM-DD" when sources support day precision; "YYYY-MM" when sources
-   * only support the month — never invent a day. Leave undefined if only a
-   * survey/assessment date is available.
-   */
-  dateDestroyed?: string;
+  /** What happened here, see data/events.ts. May be empty; several sites can share an event. */
+  eventIds: string[];
 
   lastUpdated: string; // ISO date string - tracks when WE last modified this data row
-
-  /**
-   * Survey Date - Date when verification source assessed/surveyed the site (ISO date string).
-   *
-   * **Purpose:** Archival timestamp for when damage was documented, not when it occurred.
-   *
-   * **Usage:**
-   * - Acts as fallback timeline date when `dateDestroyed` is unknown
-   * - Display as "Survey Date" in UI (not "Source Assessment Date")
-   * - Used by `getEffectiveDestructionDate()` for timeline positioning
-   *
-   * **Examples:**
-   * - Site destroyed in Oct 2023, surveyed in May 2024 → use `dateDestroyed`
-   * - Site damage date unknown, surveyed in Oct 2025 → use `sourceAssessmentDate`
-   *
-   * **Display Guidelines:**
-   * - Tables: Show in "Survey Date" column (separate from destruction date)
-   * - Site Detail: Show "Survey Date: [date]" when destruction date is "Unknown"
-   * - Timeline: Include dot for survey date (hollow if no destruction date)
-   */
-  sourceAssessmentDate?: string;
-
   description: string;
   historicalSignificance: string;
   culturalValue: string;
@@ -103,4 +71,52 @@ export interface Site {
     estimatedBuildingCount?: string;
     collectionRationale?: string;
   };
+}
+
+/** Something that happened at one or more sites. */
+export interface SiteEvent {
+  id: string;
+  /** Never empty. createEvent() fills in "Event at [site name]". */
+  name: string;
+  /** "YYYY-MM-DD", "YYYY-MM" or "YYYY". Never invent precision the sources don't give. */
+  date: string;
+  /** Condition after the event, a STATUS_REGISTRY key. Colors the marker. */
+  status?: string;
+  description?: string;
+  sources?: Source[];
+}
+
+/** A site joined with its events, oldest first. */
+export type SiteWithEvents = Site & { events: SiteEvent[] };
+
+/** From the flag. Reach components as Tailwind classes (bg-brand, text-accent, ...) */
+export interface SiteGroupColors {
+  /** Buttons, focus rings, footer, "before" imagery */
+  brand: string;
+  brandHover: string;
+  /** `brand` for dark mode and the always-black header. Aim for 4.5:1 on #121212. */
+  brandOnDark: string;
+  /** Dark-mode footer and pressed toggles */
+  brandMuted: string;
+  /** Triangle, timeline dots, "after" imagery */
+  accent: string;
+  accentOnDark: string;
+  accentMuted: string;
+}
+
+/** A named set of sites, shown one at a time. Sites don't name their groups. */
+export interface SiteGroup {
+  /** Also the web address: "gaza", "cuba" */
+  id: string;
+  /** Shown in the header, footer, tab title and exports */
+  name: string;
+  /** Set only where the interface is offered in Arabic */
+  nameArabic?: string;
+  siteIds: string[];
+  /** Main maps when no site is selected: [latitude, longitude] */
+  center: [number, number];
+  zoom: number;
+  /** Small locator map beside the timeline */
+  miniMap: { center: [number, number]; zoom: number };
+  colors: SiteGroupColors;
 }

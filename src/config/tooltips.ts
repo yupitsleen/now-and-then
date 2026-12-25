@@ -42,8 +42,8 @@ export const TIMELINE_TOOLTIPS = {
   // Note: Play tooltip uses translation key: timeline.playTooltip
   PAUSE: "Pause timeline animation",
   RESET: "Reset timeline to start and clear site selection",
-  PREV_EVENT: "Jump to previous destruction event",
-  NEXT_EVENT: "Jump to next destruction event",
+  PREV_EVENT: "Jump to previous event",
+  NEXT_EVENT: "Jump to next event",
   SPEED: "Timeline animation playback speed",
   SYNC_MAP: "Automatically update satellite imagery to match timeline date",
   ZOOM_TO_SITE: "Automatically zoom map to selected heritage site",
@@ -67,8 +67,8 @@ export const WAYBACK_TOOLTIPS = {
 export const FILTER_TOOLTIPS = {
   CLEAR_SEARCH: "Clear search",
   TYPE_FILTER: "Filter by heritage site type (mosque, church, archaeological site, etc.)",
-  STATUS_FILTER: "Filter by damage status (destroyed, heavily damaged, etc.)",
-  DATE_FILTER: "Filter by date of destruction",
+  STATUS_FILTER: "Filter by the status after the latest event",
+  DATE_FILTER: "Filter by event date",
   YEAR_FILTER: "Filter by year built (supports BCE dates)",
   CLEAR_ALL: "Remove all active filters",
   OPEN_MOBILE: "Open filters panel",

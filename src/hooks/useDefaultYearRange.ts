@@ -1,5 +1,5 @@
 import { useMemo } from "react";
-import type { Site } from "../types";
+import type { SiteWithEvents } from "../types";
 import { parseYearBuilt } from "../utils/siteFilters";
 
 /**
@@ -14,7 +14,7 @@ import { parseYearBuilt } from "../utils/siteFilters";
  * const { defaultStartYear, defaultEndYear, defaultStartEra } = useDefaultYearRange(sites);
  * ```
  */
-export function useDefaultYearRange(sites: Site[]) {
+export function useDefaultYearRange(sites: SiteWithEvents[]) {
   return useMemo(() => {
     const creationYears = sites
       .filter(site => site.yearBuilt)

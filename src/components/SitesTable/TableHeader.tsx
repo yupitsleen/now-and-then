@@ -51,34 +51,24 @@ export function TableHeader({
             <SortIcon field="name" currentField={sortField} direction={sortDirection} />
           </th>
         )}
-        {visibleColumns.has("status") && (
+        {visibleColumns.has("event") && (
           <th
             className={`${COMPACT_TABLE.headerX} ${COMPACT_TABLE.headerY} ${COMPACT_TABLE.headerText} cursor-pointer select-none transition-colors duration-200 hover:bg-gray-700/30`}
-            onClick={() => onSort("status")}
+            onClick={() => onSort("event")}
             style={{ width: "130px" }}
           >
-            {translate("table.status")}
-            <SortIcon field="status" currentField={sortField} direction={sortDirection} />
+            {translate("table.event")}
+            <SortIcon field="event" currentField={sortField} direction={sortDirection} />
           </th>
         )}
-        {visibleColumns.has("dateDestroyed") && (
+        {visibleColumns.has("eventDate") && (
           <th
             className={`${COMPACT_TABLE.headerX} ${COMPACT_TABLE.headerY} ${COMPACT_TABLE.headerText} cursor-pointer select-none transition-colors duration-200 hover:bg-gray-700/30`}
-            onClick={() => onSort("dateDestroyed")}
+            onClick={() => onSort("eventDate")}
             style={{ width: "130px" }}
           >
-            {translate("table.destructionDate")}
-            <SortIcon field="dateDestroyed" currentField={sortField} direction={sortDirection} />
-          </th>
-        )}
-        {visibleColumns.has("sourceAssessmentDate") && (
-          <th
-            className={`${COMPACT_TABLE.headerX} ${COMPACT_TABLE.headerY} ${COMPACT_TABLE.headerText} cursor-pointer select-none transition-colors duration-200 hover:bg-gray-700/30`}
-            onClick={() => onSort("sourceAssessmentDate")}
-            style={{ width: "130px" }}
-          >
-            {translate("table.surveyDate")}
-            <SortIcon field="sourceAssessmentDate" currentField={sortField} direction={sortDirection} />
+            {translate("table.eventDate")}
+            <SortIcon field="eventDate" currentField={sortField} direction={sortDirection} />
           </th>
         )}
         {visibleColumns.has("yearBuilt") && (

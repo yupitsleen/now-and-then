@@ -4,7 +4,7 @@
  * Defines extensible column system for CSV exports.
  */
 
-import type { Site } from "./index";
+import type { SiteWithEvents } from "./index";
 
 /**
  * CSV column identifier
@@ -13,9 +13,9 @@ export type CSVColumnId =
   | "name"
   | "nameArabic"
   | "type"
-  | "status"
+  | "event"
   | "yearBuilt"
-  | "dateDestroyed"
+  | "eventDate"
   | "description"
   | "coordinates"
   | "historicalSignificance"
@@ -35,7 +35,7 @@ export interface CSVColumnConfig {
   labelArabic?: string;
 
   /** Extract value from site */
-  getValue: (site: Site) => string | undefined | null;
+  getValue: (site: SiteWithEvents) => string | undefined | null;
 
   /** Whether column is included by default */
   defaultIncluded: boolean;
